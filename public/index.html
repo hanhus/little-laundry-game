@@ -1941,6 +1941,144 @@ body.shop-closed-v17 #closedOverlayV17{opacity:1}
 })();
 </script>
 
+
+<style id="v56-mobile-panorama">
+@media (max-width:600px) and (orientation:portrait){
+  :root{ --v56-dock:48px; --v56-actions:42px; }
+
+  /* Compact HUD / top controls */
+  header{ min-height:58px!important; max-height:72px!important; padding:4px 6px!important; }
+  header img, header .text-3xl, header .text-4xl{ transform:scale(.72); transform-origin:center; }
+  header button{ min-height:30px!important; padding:3px 7px!important; font-size:9px!important; }
+
+  /* The shop becomes a horizontal viewport. User swipes left/right to inspect it. */
+  #gameStage{
+    overflow:hidden!important;
+    padding-bottom:calc(var(--v56-dock) + var(--v56-actions) + 8px)!important;
+    touch-action:pan-x pan-y!important;
+  }
+  #isoContainer{
+    overflow-x:auto!important;
+    overflow-y:hidden!important;
+    -webkit-overflow-scrolling:touch!important;
+    overscroll-behavior-x:contain!important;
+    touch-action:pan-x!important;
+    scrollbar-width:none!important;
+  }
+  #isoContainer::-webkit-scrollbar{display:none!important;}
+  #isoScene{
+    min-width:1050px!important;
+    width:1050px!important;
+    transform-origin:left top!important;
+  }
+
+  /* Much smaller scenery */
+  #isoScene .shop-building,#isoScene .storefront,#isoScene .shop-front,
+  #isoScene [class*="storefront"],#isoScene [class*="shop-building"],#isoScene [class*="entrance"]{
+    transform:scale(.42)!important;
+    transform-origin:left top!important;
+  }
+
+  /* Machines are intentionally tiny on phone; position is preserved. */
+  #isoScene .machine,#isoScene .washer,#isoScene .dryer,
+  #isoScene [class*="machine"],#isoScene [class*="washer"],#isoScene [class*="dryer"]{
+    transform:scale(.44)!important;
+    transform-origin:center bottom!important;
+  }
+
+  /* NPCs/bubbles smaller, but text still readable */
+  #isoScene .npc,#isoScene [class*="customer"],#isoScene [class*="npc"]{
+    transform:scale(.62)!important;
+    transform-origin:center bottom!important;
+  }
+  #isoScene .speech-bubble,#isoScene [class*="bubble"]{
+    max-width:150px!important;font-size:9px!important;line-height:1.2!important;
+  }
+
+  /* Windows/top scenery */
+  #streetWindow{ height:115px!important; }
+  #streetWindow *{ font-size:8px!important; }
+
+  /* Logical mobile action row:
+     Shop state | Orders | Phone | Decor | Upgrade */
+  #v54QuickBar,.v54-quickbar,#mobileQuickBar,.mobile-quickbar{
+    position:fixed!important;left:5px!important;right:5px!important;
+    bottom:calc(var(--v56-dock) + env(safe-area-inset-bottom,0px) + 3px)!important;
+    height:var(--v56-actions)!important;
+    display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
+    gap:3px!important;padding:0!important;z-index:300!important;
+  }
+  #v54QuickBar button,.v54-quickbar button,#mobileQuickBar button,.mobile-quickbar button{
+    height:40px!important;min-width:0!important;padding:2px!important;margin:0!important;
+    border-radius:10px!important;font-size:7.5px!important;line-height:9px!important;
+    white-space:normal!important;
+  }
+  #v54QuickBar button > :first-child,.v54-quickbar button > :first-child,
+  #mobileQuickBar button > :first-child,.mobile-quickbar button > :first-child{
+    font-size:14px!important;line-height:15px!important;
+  }
+
+  /* Main dock: 6 destinations, compact and always visible */
+  body>nav,nav.safe-area-bottom{
+    position:fixed!important;left:0!important;right:0!important;bottom:0!important;
+    height:calc(var(--v56-dock) + env(safe-area-inset-bottom,0px))!important;
+    min-height:var(--v56-dock)!important;
+    display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;
+    padding:2px 1px env(safe-area-inset-bottom,0px)!important;z-index:310!important;
+  }
+  body>nav .dock-btn,nav.safe-area-bottom .dock-btn{
+    min-width:0!important;padding:1px 0!important;gap:0!important;
+  }
+  body>nav .dock-btn>span:first-child,nav.safe-area-bottom .dock-btn>span:first-child{
+    font-size:15px!important;line-height:17px!important;
+  }
+  body>nav .dock-btn>span:nth-child(2),nav.safe-area-bottom .dock-btn>span:nth-child(2){
+    font-size:7px!important;line-height:8px!important;
+  }
+
+  /* Remove redundant large in-map action buttons when compact rows exist */
+  #phoneBtnV16{display:none!important;}
+
+  /* Phone/reviews remain usable */
+  #phoneV16.open,#modalPhone.active,#modalPhone.flex{
+    width:100vw!important;height:var(--vvh,100dvh)!important;max-height:var(--vvh,100dvh)!important;
+  }
+  #chatV16 .chat-compose{bottom:0!important;z-index:500!important;}
+}
+</style>
+
+<script id="v56-pan-runtime">
+(function(){
+ function mobile(){return matchMedia('(max-width:600px) and (orientation:portrait)').matches}
+ function setupPan(){
+   if(!mobile()) return;
+   const box=document.getElementById('isoContainer');
+   if(!box || box.dataset.v56) return;
+   box.dataset.v56='1';
+
+   /* Start near the useful central shop area instead of extreme left. */
+   requestAnimationFrame(()=>{ box.scrollLeft=Math.max(0,(box.scrollWidth-box.clientWidth)*0.18); });
+
+   /* Prevent decoration drag from stealing ordinary horizontal swipes.
+      Existing machine dragging can still be used by entering decoration mode. */
+   let sx=0,sy=0,moved=false;
+   box.addEventListener('touchstart',e=>{
+     const t=e.touches[0]; sx=t.clientX; sy=t.clientY; moved=false;
+   },{passive:true});
+   box.addEventListener('touchmove',e=>{
+     const t=e.touches[0];
+     if(Math.abs(t.clientX-sx)>8 || Math.abs(t.clientY-sy)>8) moved=true;
+   },{passive:true});
+   box.addEventListener('click',e=>{
+     if(moved){e.preventDefault();e.stopPropagation();moved=false;}
+   },true);
+ }
+ addEventListener('load',()=>setTimeout(setupPan,500));
+ addEventListener('resize',setupPan,{passive:true});
+ new MutationObserver(setupPan).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
+
 </head>
 <body class="flex flex-col h-screen w-screen overflow-hidden select-none bg-slate-950">
 
