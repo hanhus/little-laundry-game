@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Little Laundry">
 <meta name="theme-color" content="#1a1c2e">
-<title>Little Laundry</title>
+<title>Little Laundry V48 - Web Edition</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1775,7 +1775,7 @@ body.shop-closed-v17 #closedOverlayV17{opacity:1}
 </style>
 
 
-<style id="v55-mobile-compact-fix">
+<style media="not all" id="v55-mobile-compact-fix" data-disabled-v58="1">
 /* V55: compact portrait controls + smaller storefront/machines */
 @media (max-width: 600px) and (orientation: portrait) {
   html, body { width:100%; max-width:100%; overflow-x:hidden !important; }
@@ -1899,7 +1899,7 @@ body.shop-closed-v17 #closedOverlayV17{opacity:1}
   }
 }
 </style>
-<script id="v55-mobile-runtime-fix">
+<script type="application/x-v58-disabled" id="v55-mobile-runtime-fix" data-disabled-v58="1">
 (function(){
   function setVVH(){
     var h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
@@ -1942,7 +1942,7 @@ body.shop-closed-v17 #closedOverlayV17{opacity:1}
 </script>
 
 
-<style id="v56-mobile-panorama">
+<style media="not all" id="v56-mobile-panorama" data-disabled-v58="1">
 @media (max-width:600px) and (orientation:portrait){
   :root{ --v56-dock:48px; --v56-actions:42px; }
 
@@ -2047,7 +2047,7 @@ body.shop-closed-v17 #closedOverlayV17{opacity:1}
 }
 </style>
 
-<script id="v56-pan-runtime">
+<script type="application/x-v58-disabled" id="v56-pan-runtime" data-disabled-v58="1">
 (function(){
  function mobile(){return matchMedia('(max-width:600px) and (orientation:portrait)').matches}
  function setupPan(){
@@ -2080,7 +2080,7 @@ body.shop-closed-v17 #closedOverlayV17{opacity:1}
 </script>
 
 
-<style id="v57-emergency-mobile-fix">
+<style media="not all" id="v57-emergency-mobile-fix" data-disabled-v58="1">
 @media (max-width:600px) and (orientation:portrait){
   /* IMPORTANT: pan the CAMERA/viewport only. Never translate game objects. */
   #gameStage{overflow:hidden!important;touch-action:pan-x pan-y!important;}
@@ -2175,7 +2175,7 @@ body.shop-closed-v17 #closedOverlayV17{opacity:1}
   }
 }
 </style>
-<script id="v57-runtime-fix">
+<script type="application/x-v58-disabled" id="v57-runtime-fix" data-disabled-v58="1">
 (function(){
   function mobile(){ return matchMedia('(max-width:600px) and (orientation:portrait)').matches; }
 
@@ -2267,6 +2267,248 @@ body.shop-closed-v17 #closedOverlayV17{opacity:1}
   addEventListener('load',()=>{setTimeout(boot,250);setTimeout(boot,1000);});
   addEventListener('resize',boot,{passive:true});
   new MutationObserver(boot).observe(document.documentElement,{subtree:true,childList:true});
+})();
+</script>
+
+
+<style id="v58-mobile-clean-fix">
+@media (max-width:600px) and (orientation:portrait){
+  /* ---- ONE CAMERA, ONE WORLD ---- */
+  #gameStage{
+    overflow:hidden!important;
+    padding-bottom:92px!important;
+    touch-action:pan-y!important;
+  }
+  #isoContainer{
+    position:relative!important;
+    width:100%!important;
+    max-width:100%!important;
+    overflow-x:auto!important;
+    overflow-y:hidden!important;
+    -webkit-overflow-scrolling:touch!important;
+    overscroll-behavior-x:contain!important;
+    touch-action:pan-x!important;
+    scrollbar-width:none!important;
+  }
+  #isoContainer::-webkit-scrollbar{display:none!important}
+  #isoScene{
+    width:980px!important;
+    min-width:980px!important;
+    transform:none!important;
+    touch-action:pan-x!important;
+  }
+
+  /* Exact storefront id from the real game source. Previous patches targeted
+     classes that this door does not have, which is why it stayed huge. */
+  #shopEntranceV4{
+    width:168px!important;height:186px!important;
+    transform:scale(.38)!important;
+    transform-origin:50% 100%!important;
+    pointer-events:none!important;
+  }
+
+  /* Exact machine class from source. Keep world coordinates; only shrink artwork. */
+  #isoScene .iso-machine{
+    transform:scale(.46)!important;
+    transform-origin:50% 100%!important;
+    touch-action:pan-x!important;
+  }
+
+  /* Keep NPCs usable, but compact */
+  #isoScene .iso-character{transform:scale(.72)!important;transform-origin:50% 100%!important}
+
+  /* Compact bottom UI */
+  #v54QuickBar,.v54-quickbar,#mobileQuickBar,.mobile-quickbar{
+    left:4px!important;right:4px!important;bottom:54px!important;
+    height:39px!important;display:grid!important;
+    grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:3px!important;
+    z-index:330!important;
+  }
+  #v54QuickBar button,.v54-quickbar button,#mobileQuickBar button,.mobile-quickbar button{
+    min-width:0!important;height:38px!important;padding:2px!important;
+    font-size:7px!important;line-height:8px!important;border-radius:9px!important;
+  }
+  body>nav,nav.safe-area-bottom{
+    height:54px!important;min-height:54px!important;
+    grid-template-columns:repeat(6,minmax(0,1fr))!important;
+    padding:2px 0 env(safe-area-inset-bottom,0px)!important;z-index:340!important;
+  }
+  body>nav .dock-btn,nav.safe-area-bottom .dock-btn{min-width:0!important;padding:1px!important}
+  body>nav .dock-btn>span:first-child,nav.safe-area-bottom .dock-btn>span:first-child{font-size:15px!important}
+  body>nav .dock-btn>span:nth-child(2),nav.safe-area-bottom .dock-btn>span:nth-child(2){font-size:7px!important}
+
+  /* ---- PHONE / REVIEWS: mobile gets the SAME list -> tap -> reply flow as PC ---- */
+  #phoneV16{
+    position:fixed!important;
+    inset:0!important;
+    width:100vw!important;
+    height:var(--v58vh,100dvh)!important;
+    max-height:none!important;
+    border:0!important;border-radius:0!important;
+    z-index:2000!important;background:#f7f8fb!important;
+  }
+  #phoneV16.open{display:flex!important;flex-direction:column!important}
+  #phoneV16 .phone-head{flex:0 0 48px!important;padding:8px 12px!important}
+  #reviewListV16{
+    flex:1 1 auto!important;min-height:0!important;
+    overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;
+    padding:10px 10px calc(12px + env(safe-area-inset-bottom,0px))!important;
+  }
+  #reviewListV16 .review-card{
+    flex:0 0 auto!important;min-height:92px!important;
+    padding:11px!important;border-radius:13px!important;
+  }
+  #reviewListV16 .review-card b{font-size:13px!important}
+  #reviewListV16 .review-card p{font-size:12px!important;line-height:1.35!important}
+  #reviewListV16 .review-card small{font-size:10px!important}
+
+  #chatV16.open{
+    display:flex!important;flex:1 1 auto!important;min-height:0!important;height:auto!important;
+    flex-direction:column!important;overflow:hidden!important;
+  }
+  #chatV16 .chat-profile{flex:0 0 auto!important;font-size:12px!important}
+  #chatLogV16{
+    flex:1 1 auto!important;min-height:0!important;
+    overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;
+    padding:10px!important;padding-bottom:12px!important;
+  }
+  #chatV16 .bubble{font-size:12px!important;max-width:82%!important}
+  #chatV16 .chat-compose{
+    display:grid!important;visibility:visible!important;opacity:1!important;
+    grid-template-columns:minmax(0,1fr) 64px!important;
+    flex:0 0 auto!important;position:relative!important;inset:auto!important;
+    gap:6px!important;padding:8px!important;
+    padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;
+    background:#fff!important;border-top:1px solid #e8e8ee!important;
+    z-index:2100!important;
+  }
+  #chatInputV16{
+    display:block!important;visibility:visible!important;opacity:1!important;
+    width:100%!important;min-width:0!important;height:44px!important;
+    font-size:16px!important;padding:8px 10px!important;
+    pointer-events:auto!important;touch-action:manipulation!important;
+    -webkit-user-select:text!important;user-select:text!important;
+  }
+  #chatV16 .chat-compose button{
+    display:block!important;visibility:visible!important;opacity:1!important;
+    width:64px!important;height:44px!important;padding:0!important;
+    pointer-events:auto!important;touch-action:manipulation!important;
+  }
+}
+</style>
+
+<script id="v58-mobile-clean-runtime">
+(function(){
+ const isMobile=()=>matchMedia('(max-width:600px) and (orientation:portrait)').matches;
+
+ function vh(){
+   const h=window.visualViewport?visualViewport.height:innerHeight;
+   document.documentElement.style.setProperty('--v58vh',h+'px');
+ }
+ vh(); addEventListener('resize',vh,{passive:true});
+ if(window.visualViewport) visualViewport.addEventListener('resize',vh,{passive:true});
+
+ function disableOldMobileRuntime(){
+   /* Old runtime scripts already executed by the time DOMContentLoaded fires.
+      Neutralize their injected inline scale and data flags. */
+   if(!isMobile())return;
+   const scene=document.getElementById('isoScene');
+   if(scene){
+     scene.querySelectorAll('.iso-machine').forEach(el=>{
+       el.removeAttribute('data-v55scaled');
+       /* Coordinates stay left/top. CSS V58 supplies only the visual scale. */
+       el.style.transform='';
+       el.style.transformOrigin='';
+     });
+   }
+ }
+
+ function cameraOnlyPan(){
+   if(!isMobile())return;
+   const box=document.getElementById('isoContainer');
+   const scene=document.getElementById('isoScene');
+   if(!box||!scene||box.dataset.v58camera)return;
+   box.dataset.v58camera='1';
+
+   let x0=0,y0=0,sl0=0,panning=false;
+   scene.addEventListener('touchstart',function(e){
+     if(e.touches.length!==1)return;
+     /* Decoration mode is the ONLY time machines may be dragged. */
+     if(window.DecorV11 && DecorV11.active)return;
+     const t=e.touches[0];x0=t.clientX;y0=t.clientY;sl0=box.scrollLeft;panning=false;
+   },{capture:true,passive:true});
+
+   scene.addEventListener('touchmove',function(e){
+     if(window.DecorV11 && DecorV11.active)return;
+     const t=e.touches[0],dx=t.clientX-x0,dy=t.clientY-y0;
+     if(Math.abs(dx)>6 && Math.abs(dx)>Math.abs(dy)){
+       panning=true;
+       box.scrollLeft=sl0-dx;
+       /* Kill the game's pointer/touch drag before it can move a machine. */
+       e.stopImmediatePropagation();
+     }
+   },{capture:true,passive:true});
+
+   scene.addEventListener('touchend',function(e){
+     if(panning)e.stopImmediatePropagation();
+     panning=false;
+   },{capture:true,passive:true});
+ }
+
+ function hardLockMachineDragOutsideDecor(){
+   if(!isMobile())return;
+   const scene=document.getElementById('isoScene');
+   if(!scene||scene.dataset.v58lock)return;
+   scene.dataset.v58lock='1';
+   ['pointerdown','pointermove','pointerup'].forEach(type=>{
+     scene.addEventListener(type,function(e){
+       const machine=e.target.closest?.('.iso-machine');
+       if(!machine)return;
+       if(window.DecorV11 && DecorV11.active)return;
+       /* allow taps/clicks, but pointer movement cannot reposition equipment */
+       if(type==='pointermove')e.stopImmediatePropagation();
+     },true);
+   });
+ }
+
+ function repairReviewChat(){
+   if(!isMobile())return;
+   const phone=document.getElementById('phoneV16');
+   if(!phone)return;
+
+   /* PC behavior is already correct: review card invokes ReviewV16.open(id).
+      After open() rebuilds chatV16, guarantee its composer exists and is visible. */
+   const chat=document.getElementById('chatV16');
+   if(!chat)return;
+   const input=document.getElementById('chatInputV16');
+   if(input){
+     input.setAttribute('inputmode','text');
+     input.setAttribute('enterkeyhint','send');
+     input.setAttribute('autocomplete','off');
+     input.onkeydown=function(ev){
+       if(ev.key==='Enter'){ev.preventDefault();window.ReviewV16?.send?.();}
+     };
+   }
+   const send=chat.querySelector('.chat-compose button');
+   if(send && !send.dataset.v58send){
+     send.dataset.v58send='1';
+     send.addEventListener('touchend',function(ev){
+       ev.preventDefault();ev.stopPropagation();window.ReviewV16?.send?.();
+     },{passive:false});
+   }
+   const log=document.getElementById('chatLogV16');
+   if(log)requestAnimationFrame(()=>log.scrollTop=log.scrollHeight);
+ }
+
+ function boot(){
+   disableOldMobileRuntime();
+   cameraOnlyPan();
+   hardLockMachineDragOutsideDecor();
+   repairReviewChat();
+ }
+ addEventListener('DOMContentLoaded',()=>{setTimeout(boot,50);setTimeout(boot,800)});
+ addEventListener('load',()=>setTimeout(boot,300));
+ new MutationObserver(()=>{repairReviewChat();}).observe(document.documentElement,{subtree:true,childList:true});
 })();
 </script>
 
