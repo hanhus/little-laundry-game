@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Little Laundry">
 <meta name="theme-color" content="#1a1c2e">
-<title>Little Laundry V48 - Web Edition</title>
+<title>Little Laundry</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2076,6 +2076,197 @@ body.shop-closed-v17 #closedOverlayV17{opacity:1}
  addEventListener('load',()=>setTimeout(setupPan,500));
  addEventListener('resize',setupPan,{passive:true});
  new MutationObserver(setupPan).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
+
+
+<style id="v57-emergency-mobile-fix">
+@media (max-width:600px) and (orientation:portrait){
+  /* IMPORTANT: pan the CAMERA/viewport only. Never translate game objects. */
+  #gameStage{overflow:hidden!important;touch-action:pan-x pan-y!important;}
+  #isoContainer{
+    width:100vw!important;max-width:100vw!important;
+    overflow-x:auto!important;overflow-y:hidden!important;
+    -webkit-overflow-scrolling:touch!important;
+    touch-action:pan-x!important;
+    overscroll-behavior-x:contain!important;
+    scrollbar-width:none!important;
+  }
+  #isoContainer::-webkit-scrollbar{display:none!important;}
+  #isoScene{min-width:1100px!important;width:1100px!important;}
+
+  /* Do NOT globally scale anything matching "entrance".
+     Only visually shrink the actual storefront artwork. */
+  #isoScene .shop-building,
+  #isoScene .storefront,
+  #isoScene .shop-front,
+  #isoScene [class*="storefront"],
+  #isoScene [class*="shop-building"]{
+    transform:scale(.31)!important;
+    transform-origin:left bottom!important;
+  }
+
+  /* Smaller machines, fixed coordinates */
+  #isoScene .machine,
+  #isoScene .washer,
+  #isoScene .dryer,
+  #isoScene [data-machine-id],
+  #isoScene [data-kind="washer"],
+  #isoScene [data-kind="dryer"]{
+    transform:scale(.36)!important;
+    transform-origin:center bottom!important;
+  }
+
+  /* No accidental object dragging during ordinary play */
+  body:not(.decor-mode) #isoScene .machine,
+  body:not(.decor-mode) #isoScene .washer,
+  body:not(.decor-mode) #isoScene .dryer,
+  body:not(.decor-mode) #isoScene [data-machine-id]{
+    touch-action:pan-x!important;
+  }
+
+  /* Day/stat card must not cover the controls */
+  #dayModal,.day-modal,#dailySummary,.daily-summary,
+  [class*="day-summary"],[class*="daily-summary"]{
+    max-width:calc(100vw - 24px)!important;
+    max-height:55dvh!important;
+    overflow:auto!important;
+    z-index:450!important;
+  }
+
+  /* Reviews/chat on real phones */
+  #phoneV16.open,#modalPhone.active,#modalPhone.flex{
+    position:fixed!important;inset:0!important;
+    width:100vw!important;height:var(--vvh,100dvh)!important;
+    max-width:none!important;max-height:none!important;
+    z-index:1000!important;
+  }
+  #chatV16.open{
+    position:absolute!important;inset:0!important;
+    display:flex!important;flex-direction:column!important;
+    min-height:0!important;background:#f7f7fb!important;
+  }
+  #chatV16 .chat-head{flex:0 0 auto!important;}
+  #chatV16 .chat-log{
+    flex:1 1 auto!important;min-height:0!important;
+    overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;
+    padding-bottom:12px!important;
+  }
+  #chatV16 .chat-compose{
+    position:relative!important;flex:0 0 auto!important;
+    bottom:auto!important;
+    display:grid!important;grid-template-columns:minmax(0,1fr) 68px!important;
+    gap:7px!important;
+    padding:8px!important;
+    padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;
+    background:#fff!important;border-top:1px solid #ddd!important;
+    z-index:1100!important;visibility:visible!important;opacity:1!important;
+  }
+  #chatInputV16{
+    display:block!important;visibility:visible!important;opacity:1!important;
+    width:100%!important;height:44px!important;min-height:44px!important;
+    font-size:16px!important;pointer-events:auto!important;touch-action:manipulation!important;
+    position:relative!important;z-index:1101!important;
+  }
+  #chatV16 .chat-compose button{
+    display:block!important;visibility:visible!important;opacity:1!important;
+    width:68px!important;height:44px!important;pointer-events:auto!important;
+    position:relative!important;z-index:1102!important;
+  }
+}
+</style>
+<script id="v57-runtime-fix">
+(function(){
+  function mobile(){ return matchMedia('(max-width:600px) and (orientation:portrait)').matches; }
+
+  /* Remove V56's visual object transform mutations. CSS above owns sizing now. */
+  function clearBadRuntimeScales(){
+    if(!mobile()) return;
+    const scene=document.getElementById('isoScene');
+    if(!scene) return;
+    scene.querySelectorAll('[data-v55scaled]').forEach(el=>{
+      el.removeAttribute('data-v55scaled');
+      /* only remove the scale injected by V55, preserve translate/rotate if present */
+      if(el.style.transform){
+        el.style.transform=el.style.transform
+          .replace(/\s*scale\(\.68\)/g,'')
+          .replace(/\s*scale\(0\.68\)/g,'');
+      }
+    });
+  }
+
+  /* Swipe = scroll viewport. Stop object drag handlers from seeing a swipe,
+     except when the player explicitly enters decoration mode. */
+  function installCameraPan(){
+    if(!mobile()) return;
+    const box=document.getElementById('isoContainer');
+    if(!box || box.dataset.v57pan) return;
+    box.dataset.v57pan='1';
+
+    let sx=0, sy=0, scrolling=false;
+    box.addEventListener('touchstart',e=>{
+      if(document.body.classList.contains('decor-mode')) return;
+      const t=e.touches[0]; sx=t.clientX; sy=t.clientY; scrolling=false;
+    },{passive:true,capture:true});
+
+    box.addEventListener('touchmove',e=>{
+      if(document.body.classList.contains('decor-mode')) return;
+      const t=e.touches[0], dx=t.clientX-sx, dy=t.clientY-sy;
+      if(Math.abs(dx)>7 && Math.abs(dx)>Math.abs(dy)){
+        scrolling=true;
+        /* browser native horizontal scroll does the camera movement */
+        e.stopPropagation();
+      }
+    },{passive:true,capture:true});
+
+    box.addEventListener('touchend',e=>{
+      if(scrolling){
+        e.stopPropagation();
+        setTimeout(()=>scrolling=false,0);
+      }
+    },{passive:true,capture:true});
+  }
+
+  /* Make review composer robust even if older paint() rebuilt the chat DOM. */
+  function repairChat(){
+    if(!mobile()) return;
+    const chat=document.getElementById('chatV16');
+    if(!chat) return;
+    let input=document.getElementById('chatInputV16');
+    let compose=chat.querySelector('.chat-compose');
+
+    if(!compose && input){
+      compose=input.parentElement;
+      if(compose) compose.classList.add('chat-compose');
+    }
+    if(!input || !compose) return;
+
+    input.setAttribute('inputmode','text');
+    input.setAttribute('autocomplete','off');
+    input.style.pointerEvents='auto';
+
+    let send=compose.querySelector('button');
+    if(send){
+      send.style.pointerEvents='auto';
+      if(!send.dataset.v57){
+        send.dataset.v57='1';
+        send.addEventListener('touchend',function(ev){
+          ev.preventDefault();
+          if(window.ReviewV16 && typeof ReviewV16.send==='function') ReviewV16.send();
+          else send.click();
+        },{passive:false});
+      }
+    }
+  }
+
+  function boot(){
+    clearBadRuntimeScales();
+    installCameraPan();
+    repairChat();
+  }
+  addEventListener('load',()=>{setTimeout(boot,250);setTimeout(boot,1000);});
+  addEventListener('resize',boot,{passive:true});
+  new MutationObserver(boot).observe(document.documentElement,{subtree:true,childList:true});
 })();
 </script>
 
