@@ -1774,6 +1774,173 @@ body.shop-closed-v17 #closedOverlayV17{opacity:1}
 .v35review{padding:13px;border-bottom:1px solid #e8eaf0;background:#fff}.v35reviewtop{display:flex;justify-content:space-between;font-weight:800}.v35stars{color:#f59e0b}.v35review p{margin:7px 0;color:#555f70}
 </style>
 
+
+<style id="v55-mobile-compact-fix">
+/* V55: compact portrait controls + smaller storefront/machines */
+@media (max-width: 600px) and (orientation: portrait) {
+  html, body { width:100%; max-width:100%; overflow-x:hidden !important; }
+
+  /* Leave real room for Safari + the game dock. */
+  #gameStage {
+    min-height: 0 !important;
+    padding-bottom: 118px !important;
+    overflow: hidden !important;
+  }
+
+  /* Storefront/entrance: mobile is scenery, not the main object. */
+  #isoScene .shop-building,
+  #isoScene .storefront,
+  #isoScene .shop-front,
+  #isoScene [class*="storefront"],
+  #isoScene [class*="shop-building"],
+  #isoScene [class*="entrance"] {
+    transform: scale(.58) !important;
+    transform-origin: left top !important;
+  }
+
+  /* Machines: reduce visual footprint without changing their game coordinates. */
+  #isoScene .machine,
+  #isoScene .washer,
+  #isoScene .dryer,
+  #isoScene [class*="machine"],
+  #isoScene [class*="washer"],
+  #isoScene [class*="dryer"] {
+    --mobile-object-scale: .68;
+  }
+  #isoScene .machine > *,
+  #isoScene .washer > *,
+  #isoScene .dryer > * {
+    max-width: 100%;
+  }
+
+  /* V54 quick controls: smaller and guaranteed to fit one phone width. */
+  #v54QuickBar, .v54-quickbar, #mobileQuickBar, .mobile-quickbar {
+    position: fixed !important;
+    left: 6px !important;
+    right: 6px !important;
+    bottom: calc(61px + env(safe-area-inset-bottom, 0px)) !important;
+    width: auto !important;
+    height: 50px !important;
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0,1fr)) !important;
+    gap: 4px !important;
+    z-index: 160 !important;
+    padding: 0 !important;
+    pointer-events: auto !important;
+  }
+  #v54QuickBar button, .v54-quickbar button,
+  #mobileQuickBar button, .mobile-quickbar button {
+    min-width:0 !important; width:100% !important; height:48px !important;
+    padding:4px 2px !important; margin:0 !important;
+    border-radius:13px !important; font-size:9px !important;
+    line-height:1.05 !important; white-space:normal !important;
+    overflow:hidden !important;
+  }
+  #v54QuickBar button > :first-child, .v54-quickbar button > :first-child,
+  #mobileQuickBar button > :first-child, .mobile-quickbar button > :first-child {
+    font-size:18px !important; line-height:18px !important;
+  }
+
+  /* Original six-button dock also becomes genuinely mobile-sized. */
+  body > nav, nav.safe-area-bottom {
+    min-height:56px !important;
+    height:56px !important;
+    padding:3px 2px calc(3px + env(safe-area-inset-bottom,0px)) !important;
+    display:grid !important;
+    grid-template-columns:repeat(6,minmax(0,1fr)) !important;
+    gap:0 !important;
+    overflow:visible !important;
+    z-index:155 !important;
+  }
+  body > nav .dock-btn, nav.safe-area-bottom .dock-btn {
+    min-width:0 !important; padding:2px 0 !important; gap:0 !important;
+  }
+  body > nav .dock-btn > span:first-child,
+  nav.safe-area-bottom .dock-btn > span:first-child { font-size:18px !important; line-height:20px !important; }
+  body > nav .dock-btn > span:nth-child(2),
+  nav.safe-area-bottom .dock-btn > span:nth-child(2) {
+    font-size:8px !important; line-height:10px !important;
+    white-space:nowrap !important;
+  }
+
+  /* Phone/review chat: keep composer above iOS keyboard and make it touchable. */
+  #phoneV16.open, #modalPhone.active, #modalPhone.flex {
+    height: var(--vvh, 100dvh) !important;
+    max-height: var(--vvh, 100dvh) !important;
+  }
+  #chatV16.open { height:100% !important; min-height:0 !important; }
+  #chatV16 .chat-log {
+    min-height:0 !important;
+    overflow-y:auto !important;
+    -webkit-overflow-scrolling:touch !important;
+    padding-bottom:76px !important;
+  }
+  #chatV16 .chat-compose {
+    position:sticky !important; bottom:0 !important; z-index:300 !important;
+    display:grid !important; grid-template-columns:minmax(0,1fr) 66px !important;
+    gap:7px !important; padding:8px !important;
+    padding-bottom:calc(8px + env(safe-area-inset-bottom,0px)) !important;
+    background:white !important; pointer-events:auto !important;
+  }
+  #chatInputV16 {
+    width:100% !important; min-width:0 !important; height:42px !important;
+    font-size:16px !important; touch-action:manipulation !important;
+    pointer-events:auto !important; user-select:text !important; -webkit-user-select:text !important;
+  }
+  #chatV16 .chat-compose button {
+    height:42px !important; min-width:0 !important; pointer-events:auto !important;
+    touch-action:manipulation !important;
+  }
+
+  /* Notifications must not cover the whole top toolbar. */
+  .toast, [class*="toast"], #toastContainer > * {
+    max-width:min(76vw,300px) !important;
+    font-size:11px !important;
+  }
+}
+</style>
+<script id="v55-mobile-runtime-fix">
+(function(){
+  function setVVH(){
+    var h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    document.documentElement.style.setProperty('--vvh', h + 'px');
+  }
+  setVVH();
+  addEventListener('resize', setVVH, {passive:true});
+  if(window.visualViewport){
+    visualViewport.addEventListener('resize', setVVH, {passive:true});
+    visualViewport.addEventListener('scroll', setVVH, {passive:true});
+  }
+
+  /* Scale the visual inside machine wrappers, preserving absolute x/y positioning. */
+  function compactObjects(){
+    if(innerWidth > 600) return;
+    var scene=document.getElementById('isoScene'); if(!scene) return;
+    scene.querySelectorAll('.machine,.washer,.dryer,[class*="machine"],[class*="washer"],[class*="dryer"]').forEach(function(el){
+      if(el.dataset.v55scaled) return;
+      /* only scale positioned game objects, not modal/menu rows with similar class names */
+      var cs=getComputedStyle(el);
+      if(cs.position==='absolute' || el.closest('#isoScene')){
+        var old=el.style.transform || '';
+        if(!/scale\(/.test(old)){
+          el.style.transform = old + ' scale(.68)';
+          el.style.transformOrigin='center bottom';
+        }
+        el.dataset.v55scaled='1';
+      }
+    });
+  }
+  addEventListener('load', function(){setTimeout(compactObjects,700); setTimeout(compactObjects,1800);});
+  new MutationObserver(function(){compactObjects();}).observe(document.documentElement,{subtree:true,childList:true});
+
+  /* iOS: focus composer and keep latest messages visible. */
+  document.addEventListener('touchend', function(e){
+    var input=e.target.closest && e.target.closest('#chatInputV16');
+    if(input){ setTimeout(function(){ input.focus(); },0); }
+  }, {passive:true});
+})();
+</script>
+
 </head>
 <body class="flex flex-col h-screen w-screen overflow-hidden select-none bg-slate-950">
 
