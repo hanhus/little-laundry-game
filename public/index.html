@@ -2271,246 +2271,961 @@ body.shop-closed-v17 #closedOverlayV17{opacity:1}
 </script>
 
 
-<style id="v58-mobile-clean-fix">
-@media (max-width:600px) and (orientation:portrait){
-  /* ---- ONE CAMERA, ONE WORLD ---- */
-  #gameStage{
-    overflow:hidden!important;
-    padding-bottom:92px!important;
-    touch-action:pan-y!important;
-  }
-  #isoContainer{
-    position:relative!important;
-    width:100%!important;
-    max-width:100%!important;
-    overflow-x:auto!important;
-    overflow-y:hidden!important;
-    -webkit-overflow-scrolling:touch!important;
-    overscroll-behavior-x:contain!important;
-    touch-action:pan-x!important;
-    scrollbar-width:none!important;
-  }
-  #isoContainer::-webkit-scrollbar{display:none!important}
-  #isoScene{
-    width:980px!important;
-    min-width:980px!important;
-    transform:none!important;
-    touch-action:pan-x!important;
+<style id="v59-mobile-complete-ui">
+/* ==========================================================================
+   LITTLE LAUNDRY V59 - COMPREHENSIVE MOBILE INTERFACE & ERGONOMIC LAYOUT
+   ========================================================================== */
+:root {
+  --vvh: 100vh;
+  --mob-nav-h: 58px;
+  --mob-safe-b: env(safe-area-inset-bottom, 0px);
+  --mob-safe-t: env(safe-area-inset-top, 0px);
+}
+
+@media (max-width: 768px), (max-height: 520px) and (max-width: 1024px) {
+  html, body {
+    width: 100% !important;
+    height: 100% !important;
+    overflow: hidden !important;
+    touch-action: manipulation !important;
+    -webkit-overflow-scrolling: touch !important;
   }
 
-  /* Exact storefront id from the real game source. Previous patches targeted
-     classes that this door does not have, which is why it stayed huge. */
-  #shopEntranceV4{
-    width:168px!important;height:186px!important;
-    transform:scale(.38)!important;
-    transform-origin:50% 100%!important;
-    pointer-events:none!important;
+  
+  
+  /* ---- Header HUD ---- */
+  header {
+    height: calc(46px + var(--mob-safe-t)) !important;
+    min-height: calc(46px + var(--mob-safe-t)) !important;
+    padding: calc(var(--mob-safe-t) + 2px) 6px 2px 6px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    z-index: 100 !important;
+    background: rgba(15, 16, 31, 0.98) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+  }
+  header > .flex.items-center.gap-3 {
+    gap: 4px !important;
+    flex-shrink: 1 !important;
+    min-width: 0 !important;
+  }
+  header .w-10.h-10 {
+    width: 26px !important;
+    height: 26px !important;
+    font-size: 13px !important;
+    border-radius: 7px !important;
+    flex-shrink: 0 !important;
+  }
+  header span.font-extrabold {
+    font-size: 10px !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    max-width: 82px !important;
+  }
+  header #shopLevelBadge {
+    font-size: 7.5px !important;
+    padding: 1px 3px !important;
+    line-height: 1 !important;
+    flex-shrink: 0 !important;
+  }
+  header .text-\[10px\],
+  header [class*="text-[10px]"],
+  header #clockText, 
+  header #weatherText {
+    display: none !important;
+  }
+  header .flex.items-center.gap-2 {
+    gap: 2.5px !important;
+    flex-shrink: 0 !important;
+  }
+  header .flex.items-center.gap-2 > div,
+  header .flex.items-center.gap-2 > button {
+    padding: 2px 5px !important;
+    font-size: 9px !important;
+    font-weight: 800 !important;
+    border-radius: 9999px !important;
+    border-color: rgba(255, 255, 255, 0.18) !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 2px !important;
+  }
+  header #langToggleBtn {
+    padding: 2px 4.5px !important;
+    font-size: 8px !important;
   }
 
-  /* Exact machine class from source. Keep world coordinates; only shrink artwork. */
-  #isoScene .iso-machine{
-    transform:scale(.46)!important;
-    transform-origin:50% 100%!important;
-    touch-action:pan-x!important;
+  /* ---- Toast Notifications Positioning ---- */
+  .toast-banner, [class*="toast-banner"], [id*="toast"] {
+    top: calc(86px + var(--mob-safe-t)) !important;
+    max-width: calc(100vw - 20px) !important;
+    z-index: 95 !important;
+    font-size: 10.5px !important;
+    padding: 5px 12px !important;
+    border-radius: 9999px !important;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35) !important;
   }
 
-  /* Keep NPCs usable, but compact */
-  #isoScene .iso-character{transform:scale(.72)!important;transform-origin:50% 100%!important}
+  /* ---- Game Stage & Viewport ---- */
+  #gameStage {
+    position: relative !important;
+    width: 100% !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    padding-bottom: 0 !important;
+    overflow: hidden !important;
+  }
+  #isoContainer {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior-x: contain !important;
+    scrollbar-width: none !important;
+    touch-action: pan-x !important;
+  }
+  #isoContainer::-webkit-scrollbar { display: none !important; }
 
-  /* Compact bottom UI */
-  #v54QuickBar,.v54-quickbar,#mobileQuickBar,.mobile-quickbar{
-    left:4px!important;right:4px!important;bottom:54px!important;
-    height:39px!important;display:grid!important;
-    grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:3px!important;
-    z-index:330!important;
+  #isoScene {
+    width: 1040px !important;
+    min-width: 1040px !important;
+    height: 100% !important;
+    position: relative !important;
+    transform-origin: 50% 36% !important;
+    transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1) !important;
+    touch-action: pan-x !important;
   }
-  #v54QuickBar button,.v54-quickbar button,#mobileQuickBar button,.mobile-quickbar button{
-    min-width:0!important;height:38px!important;padding:2px!important;
-    font-size:7px!important;line-height:8px!important;border-radius:9px!important;
-  }
-  body>nav,nav.safe-area-bottom{
-    height:54px!important;min-height:54px!important;
-    grid-template-columns:repeat(6,minmax(0,1fr))!important;
-    padding:2px 0 env(safe-area-inset-bottom,0px)!important;z-index:340!important;
-  }
-  body>nav .dock-btn,nav.safe-area-bottom .dock-btn{min-width:0!important;padding:1px!important}
-  body>nav .dock-btn>span:first-child,nav.safe-area-bottom .dock-btn>span:first-child{font-size:15px!important}
-  body>nav .dock-btn>span:nth-child(2),nav.safe-area-bottom .dock-btn>span:nth-child(2){font-size:7px!important}
 
-  /* ---- PHONE / REVIEWS: mobile gets the SAME list -> tap -> reply flow as PC ---- */
-  #phoneV16{
-    position:fixed!important;
-    inset:0!important;
-    width:100vw!important;
-    height:var(--v58vh,100dvh)!important;
-    max-height:none!important;
-    border:0!important;border-radius:0!important;
-    z-index:2000!important;background:#f7f8fb!important;
+  /* Overview Zoom Mode */
+  body.mobile-zoom-overview #isoScene {
+    transform: scale(0.42) !important;
   }
-  #phoneV16.open{display:flex!important;flex-direction:column!important}
-  #phoneV16 .phone-head{flex:0 0 48px!important;padding:8px 12px!important}
-  #reviewListV16{
-    flex:1 1 auto!important;min-height:0!important;
-    overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;
-    padding:10px 10px calc(12px + env(safe-area-inset-bottom,0px))!important;
+  body.mobile-zoom-overview #isoContainer {
+    overflow-x: hidden !important;
   }
-  #reviewListV16 .review-card{
-    flex:0 0 auto!important;min-height:92px!important;
-    padding:11px!important;border-radius:13px!important;
-  }
-  #reviewListV16 .review-card b{font-size:13px!important}
-  #reviewListV16 .review-card p{font-size:12px!important;line-height:1.35!important}
-  #reviewListV16 .review-card small{font-size:10px!important}
 
-  #chatV16.open{
-    display:flex!important;flex:1 1 auto!important;min-height:0!important;height:auto!important;
-    flex-direction:column!important;overflow:hidden!important;
+  /* Machines & Characters Hitbox */
+  #isoScene .iso-machine {
+    transform: scale(0.72) !important;
+    transform-origin: 50% 100% !important;
+    cursor: pointer !important;
+    touch-action: manipulation !important;
+    -webkit-tap-highlight-color: transparent !important;
   }
-  #chatV16 .chat-profile{flex:0 0 auto!important;font-size:12px!important}
-  #chatLogV16{
-    flex:1 1 auto!important;min-height:0!important;
-    overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;
-    padding:10px!important;padding-bottom:12px!important;
+  #isoScene .iso-machine:active {
+    filter: brightness(1.2) drop-shadow(0 0 10px rgba(124, 77, 255, 0.6)) !important;
   }
-  #chatV16 .bubble{font-size:12px!important;max-width:82%!important}
-  #chatV16 .chat-compose{
-    display:grid!important;visibility:visible!important;opacity:1!important;
-    grid-template-columns:minmax(0,1fr) 64px!important;
-    flex:0 0 auto!important;position:relative!important;inset:auto!important;
-    gap:6px!important;padding:8px!important;
-    padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;
-    background:#fff!important;border-top:1px solid #e8e8ee!important;
-    z-index:2100!important;
+  #isoScene .iso-character {
+    transform: scale(0.85) !important;
+    transform-origin: 50% 100% !important;
+    cursor: pointer !important;
   }
-  #chatInputV16{
-    display:block!important;visibility:visible!important;opacity:1!important;
-    width:100%!important;min-width:0!important;height:44px!important;
-    font-size:16px!important;padding:8px 10px!important;
-    pointer-events:auto!important;touch-action:manipulation!important;
-    -webkit-user-select:text!important;user-select:text!important;
+  #shopEntranceV4 {
+    transform: scale(0.50) !important;
+    transform-origin: 50% 100% !important;
   }
-  #chatV16 .chat-compose button{
-    display:block!important;visibility:visible!important;opacity:1!important;
-    width:64px!important;height:44px!important;padding:0!important;
-    pointer-events:auto!important;touch-action:manipulation!important;
+
+  /* Hide Desktop-only floating buttons on mobile */
+  #shopToggleV17, #decorModeV11, #bizBtnV22, #phoneBtnV16, #upgradeShopV9,
+  #floorSwitcherV9, #floorSwitchV9, #floor2AccessV9, #floorBadgeV9, #starterLockV9,
+  #lifeBtnV20, #mgBtnV23, #v54QuickBar, .v54-quickbar {
+    display: none !important;
+  }
+
+  /* Hide original Desktop bottom dock on mobile */
+  body > nav:not(.mobile-bottom-dock) {
+    display: none !important;
+  }
+
+  /* ---- Mobile Floating HUD (Top of Stage) ---- */
+  .mobile-stage-hud {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    z-index: 80;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    pointer-events: none;
+  }
+  .mobile-stage-hud > * {
+    pointer-events: auto;
+  }
+
+  .m-status-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 800;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    backdrop-filter: blur(12px);
+    transition: all 0.2s ease;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .m-status-pill.open {
+    background: rgba(16, 185, 129, 0.92);
+    color: white;
+  }
+  .m-status-pill.closed {
+    background: rgba(239, 68, 68, 0.92);
+    color: white;
+  }
+  .m-status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: white;
+    box-shadow: 0 0 5px white;
+    animation: mPulse 1.8s infinite;
+  }
+  @keyframes mPulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.85); }
+  }
+
+  .m-chip {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 9px;
+    border-radius: 9999px;
+    background: rgba(18, 20, 36, 0.85);
+    color: #f1f5f9;
+    font-size: 10.5px;
+    font-weight: 700;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    backdrop-filter: blur(12px);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .m-chip:active {
+    transform: scale(0.95);
+  }
+
+  /* ---- Mobile Zone Quick Jump Bar ---- */
+  .mobile-zone-bar {
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 80;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(15, 16, 31, 0.88);
+    padding: 4px 8px;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    backdrop-filter: blur(14px);
+  }
+  .m-zone-chip {
+    padding: 4px 9px;
+    font-size: 10px;
+    font-weight: 800;
+    color: #cbd5e1;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 9999px;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+    touch-action: manipulation;
+  }
+  .m-zone-chip:active, .m-zone-chip.active {
+    background: rgba(124, 77, 255, 0.85);
+    color: white;
+    transform: scale(0.95);
+  }
+
+  /* ---- Live Order Alert Chip ---- */
+  .mobile-live-alert {
+    position: absolute;
+    top: 44px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 85;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: linear-gradient(135deg, #7c4dff, #ec4899);
+    color: white;
+    padding: 6px 14px;
+    border-radius: 9999px;
+    box-shadow: 0 8px 24px rgba(124, 77, 255, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    animation: alertBounce 2.5s infinite;
+    max-width: 90vw;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    touch-action: manipulation;
+  }
+  .mobile-live-alert.hidden { display: none !important; }
+  @keyframes alertBounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(-3px); }
+  }
+
+  /* ---- Unified Mobile Bottom Dock ---- */
+  .mobile-bottom-dock {
+    position: relative !important;
+    z-index: 120 !important;
+    display: grid !important;
+    grid-template-columns: repeat(5, 1fr) !important;
+    height: calc(var(--mob-nav-h) + var(--mob-safe-b)) !important;
+    min-height: calc(var(--mob-nav-h) + var(--mob-safe-b)) !important;
+    background: rgba(18, 20, 36, 0.96) !important;
+    backdrop-filter: blur(20px) !important;
+    -webkit-backdrop-filter: blur(20px) !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.14) !important;
+    padding: 4px 4px var(--mob-safe-b) 4px !important;
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.3) !important;
+  }
+  .m-dock-btn {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5px;
+    background: none;
+    border: none;
+    color: #94a3b8;
+    padding: 3px 0;
+    border-radius: 12px;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: all 0.15s ease;
+  }
+  .m-dock-btn.active {
+    color: #c084fc !important;
+  }
+  .m-dock-btn:active {
+    transform: scale(0.92);
+  }
+  .m-dock-icon {
+    font-size: 19px;
+    line-height: 20px;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+  }
+  .m-dock-label {
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .m-dock-badge {
+    position: absolute;
+    top: 2px;
+    right: 18%;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    background: #f43f5e;
+    color: white;
+    font-size: 9.5px;
+    font-weight: 900;
+    border-radius: 9999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(244, 63, 94, 0.5);
+    border: 1.5px solid #121424;
+  }
+  .m-dock-badge.hidden { display: none !important; }
+  .m-badge-warn {
+    background: #f59e0b !important;
+    box-shadow: 0 2px 6px rgba(245, 158, 11, 0.5) !important;
+  }
+
+  /* ---- Mobile Quick Action Drawer (Bottom Sheet) ---- */
+  #mobileDrawerOverlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(4px);
+    z-index: 1000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+  #mobileDrawerOverlay.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  #mobileActionDrawer {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1001;
+    background: #18192c;
+    border-radius: 26px 26px 0 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.5);
+    padding: 14px 16px calc(18px + var(--mob-safe-b));
+    transform: translateY(105%);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    max-height: 85dvh;
+    overflow-y: auto;
+  }
+  #mobileActionDrawer.open {
+    transform: translateY(0);
+  }
+  .drawer-handle {
+    width: 36px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.25);
+    border-radius: 9999px;
+    margin: 0 auto 12px;
+  }
+  .drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    color: white;
+  }
+  .drawer-head h3 {
+    font-size: 15px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .drawer-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 9px;
+  }
+  .drawer-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 12px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 16px;
+    color: white;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: all 0.15s ease;
+  }
+  .drawer-btn:active {
+    background: rgba(124, 77, 255, 0.25);
+    border-color: rgba(124, 77, 255, 0.5);
+    transform: scale(0.97);
+  }
+  .drawer-btn-icon {
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+  .drawer-btn-info {
+    text-align: left;
+    line-height: 1.25;
+  }
+  .drawer-btn-info small {
+    display: block;
+    font-size: 9.5px;
+    color: #94a3b8;
+    font-weight: 500;
+    margin-top: 2px;
+  }
+
+  /* ---- Native Modals Bottom Sheets ---- */
+  .modal-layer {
+    padding: 0 !important;
+    align-items: flex-end !important;
+    background: rgba(0, 0, 0, 0.72) !important;
+    backdrop-filter: blur(6px) !important;
+  }
+  .modal-content-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 88dvh !important;
+    border-radius: 26px 26px 0 0 !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    border-bottom: none !important;
+    box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.4) !important;
+    padding-bottom: var(--mob-safe-b) !important;
+  }
+
+  /* Mobile Panels: LifeV20, BizV22, M23 as sheets */
+  #lifePanelV20, #bizPanelV22, #sumV22, #mgV23 {
+    position: fixed !important;
+    inset: auto 0 0 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 85dvh !important;
+    border-radius: 24px 24px 0 0 !important;
+    z-index: 1500 !important;
+    box-shadow: 0 -10px 40px rgba(0,0,0,0.4) !important;
+    padding: 16px !important;
+    padding-bottom: calc(16px + var(--mob-safe-b)) !important;
+  }
+
+  /* Phone V16 Chat Full Viewport */
+  #phoneV16 {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: var(--vvh, 100dvh) !important;
+    max-height: none !important;
+    border-radius: 0 !important;
+    z-index: 2000 !important;
+  }
+  #phoneV16.open {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  #chatV16 .chat-compose {
+    padding-bottom: calc(8px + var(--mob-safe-b)) !important;
   }
 }
 </style>
 
-<script id="v58-mobile-clean-runtime">
+<script id="v59-mobile-runtime">
 (function(){
- const isMobile=()=>matchMedia('(max-width:600px) and (orientation:portrait)').matches;
+  const isMobile = () => window.innerWidth <= 768 || (window.innerHeight <= 520 && window.innerWidth <= 1024);
 
- function vh(){
-   const h=window.visualViewport?visualViewport.height:innerHeight;
-   document.documentElement.style.setProperty('--v58vh',h+'px');
- }
- vh(); addEventListener('resize',vh,{passive:true});
- if(window.visualViewport) visualViewport.addEventListener('resize',vh,{passive:true});
+  // Viewport Height Sync for Mobile
+  function syncVVH() {
+    const h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    document.documentElement.style.setProperty('--vvh', h + 'px');
+  }
+  syncVVH();
+  window.addEventListener('resize', syncVVH, { passive: true });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', syncVVH, { passive: true });
+  }
 
- function disableOldMobileRuntime(){
-   /* Old runtime scripts already executed by the time DOMContentLoaded fires.
-      Neutralize their injected inline scale and data flags. */
-   if(!isMobile())return;
-   const scene=document.getElementById('isoScene');
-   if(scene){
-     scene.querySelectorAll('.iso-machine').forEach(el=>{
-       el.removeAttribute('data-v55scaled');
-       /* Coordinates stay left/top. CSS V58 supplies only the visual scale. */
-       el.style.transform='';
-       el.style.transformOrigin='';
-     });
-   }
- }
+  let activeLiveAlertTarget = null;
 
- function cameraOnlyPan(){
-   if(!isMobile())return;
-   const box=document.getElementById('isoContainer');
-   const scene=document.getElementById('isoScene');
-   if(!box||!scene||box.dataset.v58camera)return;
-   box.dataset.v58camera='1';
+  // Initialize Mobile UI
+  function initMobileUI() {
+    if (!isMobile()) return;
 
-   let x0=0,y0=0,sl0=0,panning=false;
-   scene.addEventListener('touchstart',function(e){
-     if(e.touches.length!==1)return;
-     /* Decoration mode is the ONLY time machines may be dragged. */
-     if(window.DecorV11 && DecorV11.active)return;
-     const t=e.touches[0];x0=t.clientX;y0=t.clientY;sl0=box.scrollLeft;panning=false;
-   },{capture:true,passive:true});
+    const stage = document.getElementById('gameStage');
+    if (!stage) return;
 
-   scene.addEventListener('touchmove',function(e){
-     if(window.DecorV11 && DecorV11.active)return;
-     const t=e.touches[0],dx=t.clientX-x0,dy=t.clientY-y0;
-     if(Math.abs(dx)>6 && Math.abs(dx)>Math.abs(dy)){
-       panning=true;
-       box.scrollLeft=sl0-dx;
-       /* Kill the game's pointer/touch drag before it can move a machine. */
-       e.stopImmediatePropagation();
-     }
-   },{capture:true,passive:true});
+    // 1. Mobile Stage HUD (Status, Day, Zoom)
+    let stageHud = document.getElementById('mobileStageHud');
+    if (!stageHud) {
+      stageHud = document.createElement('div');
+      stageHud.id = 'mobileStageHud';
+      stageHud.className = 'mobile-stage-hud';
+      stageHud.innerHTML = `
+        <button id="mShopStatusBtn" class="m-status-pill open" onclick="window.ShopHoursV17?.toggle()">
+          <span class="m-status-dot"></span>
+          <span id="mShopStatusText">ĐANG MỞ</span>
+        </button>
+        <div id="mDayChip" class="m-chip" onclick="window.BizV22?.showSummary()">
+          <span id="mDayText">📅 Ngày 1</span>
+        </div>
+        <button id="mZoomBtn" class="m-chip m-chip-btn" onclick="window.V59Mobile.toggleZoom()">
+          <span id="mZoomIcon">🔍</span>
+          <span id="mZoomText">Toàn Cảnh</span>
+        </button>
+      `;
+      stage.appendChild(stageHud);
+    }
 
-   scene.addEventListener('touchend',function(e){
-     if(panning)e.stopImmediatePropagation();
-     panning=false;
-   },{capture:true,passive:true});
- }
+    // 2. Mobile Zone Quick Jump Bar
+    let zoneBar = document.getElementById('mobileZoneBar');
+    if (!zoneBar) {
+      zoneBar = document.createElement('div');
+      zoneBar.id = 'mobileZoneBar';
+      zoneBar.className = 'mobile-zone-bar';
+      zoneBar.innerHTML = `
+        <button class="m-zone-chip" onclick="window.V59Mobile.jumpTo('entrance')">🚪 Cửa</button>
+        <button class="m-zone-chip" onclick="window.V59Mobile.jumpTo('counter')">🛎️ Quầy</button>
+        <button class="m-zone-chip" onclick="window.V59Mobile.jumpTo('washers')">🧺 Giặt</button>
+        <button class="m-zone-chip" onclick="window.V59Mobile.jumpTo('dryers')">🌪️ Sấy</button>
+      `;
+      stage.appendChild(zoneBar);
+    }
 
- function hardLockMachineDragOutsideDecor(){
-   if(!isMobile())return;
-   const scene=document.getElementById('isoScene');
-   if(!scene||scene.dataset.v58lock)return;
-   scene.dataset.v58lock='1';
-   ['pointerdown','pointermove','pointerup'].forEach(type=>{
-     scene.addEventListener(type,function(e){
-       const machine=e.target.closest?.('.iso-machine');
-       if(!machine)return;
-       if(window.DecorV11 && DecorV11.active)return;
-       /* allow taps/clicks, but pointer movement cannot reposition equipment */
-       if(type==='pointermove')e.stopImmediatePropagation();
-     },true);
-   });
- }
+    // 3. Live Order Alert Chip
+    let liveAlert = document.getElementById('mobileLiveAlert');
+    if (!liveAlert) {
+      liveAlert = document.createElement('div');
+      liveAlert.id = 'mobileLiveAlert';
+      liveAlert.className = 'mobile-live-alert hidden';
+      liveAlert.onclick = () => window.V59Mobile.handleLiveAlert();
+      stage.appendChild(liveAlert);
+    }
 
- function repairReviewChat(){
-   if(!isMobile())return;
-   const phone=document.getElementById('phoneV16');
-   if(!phone)return;
+    // 4. Unified Mobile Bottom Dock
+    let dock = document.getElementById('mobileDock');
+    if (!dock) {
+      dock = document.createElement('nav');
+      dock.id = 'mobileDock';
+      dock.className = 'mobile-bottom-dock';
+      dock.innerHTML = `
+        <button onclick="window.V59Mobile.switchTab('shop')" class="m-dock-btn active" id="mTabShop">
+          <span class="m-dock-icon">🏪</span>
+          <span class="m-dock-label">Tiệm</span>
+        </button>
+        <button onclick="window.V59Mobile.switchTab('orders')" class="m-dock-btn" id="mTabOrders">
+          <span class="m-dock-icon">📋</span>
+          <span class="m-dock-label">Đơn Giặt</span>
+          <span id="mBadgeOrders" class="m-dock-badge hidden">0</span>
+        </button>
+        <button onclick="window.V59Mobile.switchTab('phone')" class="m-dock-btn" id="mTabPhone">
+          <span class="m-dock-icon">📱</span>
+          <span class="m-dock-label">App ĐT</span>
+          <span id="mBadgePhone" class="m-dock-badge hidden">1</span>
+        </button>
+        <button onclick="window.V59Mobile.switchTab('staff')" class="m-dock-btn" id="mTabStaff">
+          <span class="m-dock-icon">👥</span>
+          <span class="m-dock-label">Nhân Sự</span>
+        </button>
+        <button onclick="window.V59Mobile.toggleDrawer(true)" class="m-dock-btn" id="mTabMenu">
+          <span class="m-dock-icon">⚡</span>
+          <span class="m-dock-label">Quản Lý</span>
+          <span id="mBadgeMenu" class="m-dock-badge m-badge-warn hidden">!</span>
+        </button>
+      `;
+      document.body.appendChild(dock);
+    }
 
-   /* PC behavior is already correct: review card invokes ReviewV16.open(id).
-      After open() rebuilds chatV16, guarantee its composer exists and is visible. */
-   const chat=document.getElementById('chatV16');
-   if(!chat)return;
-   const input=document.getElementById('chatInputV16');
-   if(input){
-     input.setAttribute('inputmode','text');
-     input.setAttribute('enterkeyhint','send');
-     input.setAttribute('autocomplete','off');
-     input.onkeydown=function(ev){
-       if(ev.key==='Enter'){ev.preventDefault();window.ReviewV16?.send?.();}
-     };
-   }
-   const send=chat.querySelector('.chat-compose button');
-   if(send && !send.dataset.v58send){
-     send.dataset.v58send='1';
-     send.addEventListener('touchend',function(ev){
-       ev.preventDefault();ev.stopPropagation();window.ReviewV16?.send?.();
-     },{passive:false});
-   }
-   const log=document.getElementById('chatLogV16');
-   if(log)requestAnimationFrame(()=>log.scrollTop=log.scrollHeight);
- }
+    // 5. Mobile Quick Action Drawer (Bottom Sheet) & Backdrop
+    let overlay = document.getElementById('mobileDrawerOverlay');
+    if (!overlay) {
+      overlay = document.createElement('div');
+      overlay.id = 'mobileDrawerOverlay';
+      overlay.onclick = () => window.V59Mobile.toggleDrawer(false);
+      document.body.appendChild(overlay);
+    }
 
- function boot(){
-   disableOldMobileRuntime();
-   cameraOnlyPan();
-   hardLockMachineDragOutsideDecor();
-   repairReviewChat();
- }
- addEventListener('DOMContentLoaded',()=>{setTimeout(boot,50);setTimeout(boot,800)});
- addEventListener('load',()=>setTimeout(boot,300));
- new MutationObserver(()=>{repairReviewChat();}).observe(document.documentElement,{subtree:true,childList:true});
+    let drawer = document.getElementById('mobileActionDrawer');
+    if (!drawer) {
+      drawer = document.createElement('div');
+      drawer.id = 'mobileActionDrawer';
+      drawer.innerHTML = `
+        <div class="drawer-handle"></div>
+        <div class="drawer-head">
+          <h3>⚡ Quản Lý & Tính Năng Tiệm</h3>
+          <button onclick="window.V59Mobile.toggleDrawer(false)" class="w-8 h-8 rounded-full bg-white/10 text-white flex items-center justify-center font-bold">✕</button>
+        </div>
+        <div class="drawer-grid">
+          <button class="drawer-btn" onclick="window.V59Mobile.drawerAction('maintenance')">
+            <span class="drawer-btn-icon">🔧</span>
+            <div class="drawer-btn-info">
+              <b>Bảo Trì Máy</b>
+              <small id="dMaintSub">Chẩn đoán & sửa chữa</small>
+            </div>
+          </button>
+          <button class="drawer-btn" onclick="window.V59Mobile.drawerAction('upgrade')">
+            <span class="drawer-btn-icon">🏗️</span>
+            <div class="drawer-btn-info">
+              <b>Nâng Cấp Tiệm</b>
+              <small>Mở rộng cấp & tầng mới</small>
+            </div>
+          </button>
+          <button class="drawer-btn" onclick="window.V59Mobile.drawerAction('decor')">
+            <span class="drawer-btn-icon">🛋️</span>
+            <div class="drawer-btn-info">
+              <b id="dDecorLabel">Trang Trí</b>
+              <small>Kéo di chuyển thiết bị</small>
+            </div>
+          </button>
+          <button class="drawer-btn" onclick="window.V59Mobile.drawerAction('finance')">
+            <span class="drawer-btn-icon">📊</span>
+            <div class="drawer-btn-info">
+              <b>Sổ Sách Ngày</b>
+              <small>Doanh thu & tiền điện</small>
+            </div>
+          </button>
+          <button class="drawer-btn" onclick="window.V59Mobile.drawerAction('reviews')">
+            <span class="drawer-btn-icon">💬</span>
+            <div class="drawer-btn-info">
+              <b>Tin Nhắn Đánh Giá</b>
+              <small>Trò chuyện với khách</small>
+            </div>
+          </button>
+          <button class="drawer-btn" onclick="window.V59Mobile.drawerAction('life')">
+            <span class="drawer-btn-icon">✨</span>
+            <div class="drawer-btn-info">
+              <b>Sự Kiện Tiệm</b>
+              <small>Tình huống đời thường</small>
+            </div>
+          </button>
+          <button class="drawer-btn" onclick="window.V59Mobile.drawerAction('settings')">
+            <span class="drawer-btn-icon">⚙️</span>
+            <div class="drawer-btn-info">
+              <b>Cài Đặt Game</b>
+              <small>Âm thanh & sao lưu</small>
+            </div>
+          </button>
+          <button class="drawer-btn" onclick="window.V59Mobile.drawerAction('toggleShop')">
+            <span class="drawer-btn-icon" id="dShopIcon">🟢</span>
+            <div class="drawer-btn-info">
+              <b id="dShopLabel">Mở / Đóng Cửa</b>
+              <small id="dShopSub">Đang nhận khách</small>
+            </div>
+          </button>
+        </div>
+      `;
+      document.body.appendChild(drawer);
+    }
+
+    setupCameraGestures();
+  }
+
+  // Camera swipe gestures & reliable tap
+  function setupCameraGestures() {
+    const box = document.getElementById('isoContainer');
+    const scene = document.getElementById('isoScene');
+    if (!box || !scene || box.dataset.v59gestures) return;
+    box.dataset.v59gestures = '1';
+
+    // Start with comfortable camera view at entrance & washers
+    requestAnimationFrame(() => {
+      box.scrollLeft = 120;
+    });
+
+    // Prevent machine dragging when NOT in decor mode
+    ['pointerdown', 'pointermove'].forEach(type => {
+      scene.addEventListener(type, function(e) {
+        if (!isMobile()) return;
+        const machine = e.target.closest?.('.iso-machine');
+        if (!machine) return;
+        if (window.DecorV11 && DecorV11.active) return; // allow dragging in decor mode
+        if (type === 'pointermove') {
+          e.stopImmediatePropagation();
+        }
+      }, true);
+    });
+  }
+
+  // Real-time synchronization
+  function syncState() {
+    if (!isMobile()) return;
+
+    // 1. Sync Shop Open / Closed Status
+    const shopOpen = window.ShopHoursV17 ? window.ShopHoursV17.open : true;
+    const sBtn = document.getElementById('mShopStatusBtn');
+    const sTxt = document.getElementById('mShopStatusText');
+    if (sBtn && sTxt) {
+      sBtn.className = 'm-status-pill ' + (shopOpen ? 'open' : 'closed');
+      sTxt.textContent = shopOpen ? 'ĐANG MỞ' : 'ĐÃ ĐÓNG';
+    }
+    const dIcon = document.getElementById('dShopIcon');
+    const dLabel = document.getElementById('dShopLabel');
+    const dSub = document.getElementById('dShopSub');
+    if (dIcon && dLabel) {
+      dIcon.textContent = shopOpen ? '🟢' : '🔴';
+      dLabel.textContent = shopOpen ? 'Đóng Tiệm' : 'Mở Cửa Tiệm';
+      if (dSub) dSub.textContent = shopOpen ? 'Đang nhận khách mới' : 'Tạm dừng nhận khách';
+    }
+
+    // 2. Sync Day and Time
+    const dayText = document.getElementById('mDayText');
+    if (dayText) {
+      const dayNum = window.BizV22 ? BizV22.day : (window.GameState ? GameState.day : 1);
+      const m = window.BizV22 ? Math.floor(BizV22.left / 60) : 8;
+      const s = window.BizV22 ? BizV22.left % 60 : 0;
+      dayText.textContent = `📅 Ngày ${dayNum} • ${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    // 3. Sync Decor button text in drawer
+    const dDecorLabel = document.getElementById('dDecorLabel');
+    if (dDecorLabel) {
+      dDecorLabel.textContent = (window.DecorV11 && DecorV11.active) ? 'Xong Trang Trí' : 'Trang Trí';
+    }
+
+    // 4. Sync Orders Badge
+    const oBadge = document.getElementById('mBadgeOrders');
+    if (oBadge && window.GameState) {
+      const count = (GameState.orders || []).length;
+      oBadge.textContent = count;
+      oBadge.classList.toggle('hidden', count === 0);
+    }
+
+    // 5. Sync Broken Machine / Maintenance Badge
+    const mBadge = document.getElementById('mBadgeMenu');
+    const dMaintSub = document.getElementById('dMaintSub');
+    if (mBadge && window.GameState) {
+      const brokenMachines = (GameState.machines || []).filter(m => m.broken);
+      mBadge.classList.toggle('hidden', brokenMachines.length === 0);
+      if (dMaintSub) {
+        dMaintSub.textContent = brokenMachines.length > 0 
+          ? `⚠️ Có ${brokenMachines.length} máy bị hỏng!` 
+          : 'Mọi thiết bị hoạt động tốt';
+        dMaintSub.style.color = brokenMachines.length > 0 ? '#f87171' : '#94a3b8';
+      }
+    }
+
+    // 6. Live Order & Machine Alerts
+    updateLiveAlert();
+  }
+
+  function updateLiveAlert() {
+    const alertEl = document.getElementById('mobileLiveAlert');
+    if (!alertEl || !window.GameState) return;
+
+    // Check broken machines first
+    const broken = (GameState.machines || []).find(m => m.broken);
+    if (broken) {
+      alertEl.className = 'mobile-live-alert';
+      alertEl.innerHTML = `<span>⚠️</span> <span>${broken.name} bị hỏng! Chạm để sửa</span> <span>👉</span>`;
+      activeLiveAlertTarget = { type: 'broken', machine: broken };
+      return;
+    }
+
+    // Check finished machines (ready to fold / finish)
+    const finishedOrder = (GameState.orders || []).find(o => o.step === 'fold');
+    if (finishedOrder) {
+      alertEl.className = 'mobile-live-alert';
+      alertEl.innerHTML = `<span>✨</span> <span>Đồ của ${finishedOrder.customer?.name || 'Khách'} đã xong! Gấp đồ</span> <span>👉</span>`;
+      activeLiveAlertTarget = { type: 'order', order: finishedOrder };
+      return;
+    }
+
+    // Check customer waiting at counter
+    const waitingOrder = (GameState.orders || []).find(o => o.step === 'counter');
+    if (waitingOrder) {
+      alertEl.className = 'mobile-live-alert';
+      alertEl.innerHTML = `<span>🛎️</span> <span>${waitingOrder.customer?.name || 'Khách'} đang đợi • Tiếp nhận</span> <span>👉</span>`;
+      activeLiveAlertTarget = { type: 'order', order: waitingOrder };
+      return;
+    }
+
+    // If none, hide
+    alertEl.className = 'mobile-live-alert hidden';
+    activeLiveAlertTarget = null;
+  }
+
+  // Public Mobile API
+  window.V59Mobile = {
+    switchTab(tab) {
+      this.toggleDrawer(false);
+      document.querySelectorAll('.m-dock-btn').forEach(b => b.classList.remove('active'));
+      const activeBtn = document.getElementById('mTab' + tab.charAt(0).toUpperCase() + tab.slice(1));
+      if (activeBtn) activeBtn.classList.add('active');
+
+      if (tab === 'shop') {
+        if (typeof closeModal === 'function') closeModal();
+        return;
+      }
+      if (typeof switchTab === 'function') {
+        switchTab(tab);
+      }
+    },
+
+    toggleDrawer(open) {
+      const drawer = document.getElementById('mobileActionDrawer');
+      const overlay = document.getElementById('mobileDrawerOverlay');
+      if (drawer && overlay) {
+        drawer.classList.toggle('open', open);
+        overlay.classList.toggle('open', open);
+      }
+    },
+
+    drawerAction(action) {
+      this.toggleDrawer(false);
+      if (action === 'maintenance') {
+        if (typeof switchTab === 'function') switchTab('maintenance');
+      } else if (action === 'upgrade') {
+        if (typeof openProgressionPanel === 'function') openProgressionPanel();
+        else document.getElementById('upgradeShopV9')?.click();
+      } else if (action === 'decor') {
+        if (typeof toggleDecorV11 === 'function') toggleDecorV11();
+        else document.getElementById('decorModeV11')?.click();
+      } else if (action === 'finance') {
+        if (window.BizV22) BizV22.showSummary();
+        else document.getElementById('bizBtnV22')?.click();
+      } else if (action === 'reviews') {
+        if (window.ReviewV16) ReviewV16.toggle();
+        else document.getElementById('phoneBtnV16')?.click();
+      } else if (action === 'life') {
+        document.getElementById('lifePanelV20')?.classList.toggle('open');
+      } else if (action === 'settings') {
+        if (typeof switchTab === 'function') switchTab('settings');
+      } else if (action === 'toggleShop') {
+        if (window.ShopHoursV17) ShopHoursV17.toggle();
+        else document.getElementById('shopToggleV17')?.click();
+      }
+    },
+
+    toggleZoom() {
+      const isOverview = document.body.classList.toggle('mobile-zoom-overview');
+      const icon = document.getElementById('mZoomIcon');
+      const text = document.getElementById('mZoomText');
+      if (icon && text) {
+        icon.textContent = isOverview ? '🔎' : '🔍';
+        text.textContent = isOverview ? 'Cận Cảnh' : 'Toàn Cảnh';
+      }
+      if (!isOverview) {
+        // Center camera when returning to Focus mode
+        const box = document.getElementById('isoContainer');
+        if (box) box.scrollTo({ left: 240, behavior: 'smooth' });
+      }
+    },
+
+    jumpTo(zone) {
+      const box = document.getElementById('isoContainer');
+      if (!box) return;
+      document.body.classList.remove('mobile-zoom-overview');
+      const icon = document.getElementById('mZoomIcon');
+      const text = document.getElementById('mZoomText');
+      if (icon && text) { icon.textContent = '🔍'; text.textContent = 'Toàn Cảnh'; }
+
+      let target = 0;
+      if (zone === 'entrance') target = 0;
+      else if (zone === 'counter') target = 140;
+      else if (zone === 'washers') target = 320;
+      else if (zone === 'dryers') target = 580;
+
+      box.scrollTo({ left: target, behavior: 'smooth' });
+    },
+
+    handleLiveAlert() {
+      if (!activeLiveAlertTarget) return;
+      if (activeLiveAlertTarget.type === 'broken') {
+        if (typeof openMaintenanceModal === 'function') openMaintenanceModal();
+        else if (typeof switchTab === 'function') switchTab('maintenance');
+      } else if (activeLiveAlertTarget.type === 'order') {
+        this.jumpTo('counter');
+        if (typeof openProcessModal === 'function') openProcessModal(activeLiveAlertTarget.order);
+      }
+    }
+  };
+
+  function boot() {
+    initMobileUI();
+    syncState();
+    setInterval(syncState, 600);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => setTimeout(boot, 200));
+  } else {
+    setTimeout(boot, 200);
+  }
+  window.addEventListener('load', () => setTimeout(boot, 400));
 })();
 </script>
+
+
 
 </head>
 <body class="flex flex-col h-screen w-screen overflow-hidden select-none bg-slate-950">
@@ -9780,73 +10495,8 @@ button,input,textarea,select{font-size:16px}@media(min-width:768px){button,input
 </script>
 
 
-<style id="v54-mobile-complete-ui">
-@media (max-width: 600px) and (orientation: portrait){
-  :root{--v54-dock:64px;--v54-quick:58px;--v54-gap:8px}
-  html,body{width:100%;max-width:100%;overflow-x:hidden;overscroll-behavior:none}
-  #gameStage{min-height:calc(100dvh - 132px);padding-bottom:calc(var(--v54-quick) + 6px)!important;overflow:hidden!important}
-  /* Keep the original six-feature dock visible and usable. */
-  body>nav, nav.glass-panel{height:var(--v54-dock)!important;min-height:var(--v54-dock)!important;padding:4px 3px calc(4px + env(safe-area-inset-bottom,0px))!important;display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:0!important;z-index:950!important}
-  nav.glass-panel .dock-btn{min-width:0!important;padding:3px 0!important;gap:0!important;display:flex!important}
-  nav.glass-panel .dock-btn>span:first-child{font-size:20px!important;line-height:22px!important}
-  nav.glass-panel .dock-btn>span:nth-child(2){font-size:8.5px!important;white-space:nowrap!important}
-  /* Old floating controls are replaced by a complete quick-action bar on phone. */
-  #shopToggleV17,#decorModeV11,#bizBtnV22,#phoneBtnV16,#upgradeShopV9{display:none!important}
-  #v54QuickBar{position:absolute;left:8px;right:8px;bottom:8px;height:50px;z-index:890;display:grid;grid-template-columns:1.15fr 1fr .82fr 1fr 1fr;gap:5px;pointer-events:auto}
-  #v54QuickBar button{min-width:0;border:1px solid rgba(255,255,255,.72);border-radius:14px;background:rgba(255,255,255,.94);box-shadow:0 4px 14px rgba(44,35,75,.13);font-size:9px;font-weight:900;color:#514b62;padding:3px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;touch-action:manipulation}
-  #v54QuickBar button .qi{font-size:18px;line-height:20px;margin-bottom:2px}
-  #v54QuickBar .primary{background:linear-gradient(135deg,#7c4ce0,#9b52e7);color:white}
-  #v54QuickBar .open{color:#15803d}.shop-closed-v17 #v54Shop{color:#b91c1c}
-  /* Floor/decoration strip gets its own row and never overlaps notifications. */
-  #floorSwitcherV9{z-index:170!important;max-width:46vw!important}
-  #floorSwitcherV9 button{font-size:9px!important;padding:7px 9px!important}
-  #decorHintV11{display:none!important}
-  /* Notifications: below header, constrained to screen, no giant overlay. */
-  #toastContainer,.toast-container{max-width:calc(100vw - 20px)!important;right:10px!important;left:auto!important}
-  [class*="toast"],[id*="toast"]{max-width:calc(100vw - 20px)}
-  /* Modals behave like phone screens/bottom sheets. */
-  .modal-layer{padding:8px!important;align-items:flex-end!important}
-  .modal-content-card{width:100%!important;max-width:none!important;max-height:88dvh!important;border-radius:22px 22px 10px 10px!important}
-  #modalPhone .modal-content-card{height:88dvh!important}
-  #phoneBody{max-height:none!important;flex:1!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
-  #phoneV16{position:fixed!important;inset:env(safe-area-inset-top,0px) 0 0 0!important;width:100vw!important;height:100dvh!important;max-width:none!important;border-radius:0!important;z-index:1200!important}
-  .review-list,.chat-log{overflow-y:auto!important;-webkit-overflow-scrolling:touch!important}
-  /* NPC text stays readable. */
-  .npc-speech,.speech-bubble,[class*="speech"]{min-width:120px!important;max-width:min(250px,72vw)!important;white-space:normal!important;word-break:normal!important;overflow-wrap:break-word!important}
-}
-</style>
-<script id="v54-mobile-complete-ui-script">
-(function(){
- function mobile(){return matchMedia('(max-width:600px) and (orientation:portrait)').matches}
- function clickId(id){const e=document.getElementById(id); if(e) e.click()}
- function sync(){
-   if(!mobile())return;
-   let q=document.getElementById('v54QuickBar');
-   if(!q){
-     q=document.createElement('div');q.id='v54QuickBar';
-     q.innerHTML=`
-      <button id="v54Shop"><span class="qi">🟢</span><span>MỞ/ĐÓNG</span></button>
-      <button id="v54Decor"><span class="qi">🛋️</span><span>TRANG TRÍ</span></button>
-      <button id="v54Day"><span class="qi">📊</span><span>NGÀY</span></button>
-      <button id="v54Phone" class="primary"><span class="qi">📱</span><span>ĐIỆN THOẠI</span></button>
-      <button id="v54Upgrade"><span class="qi">🏗️</span><span>NÂNG CẤP</span></button>`;
-     document.getElementById('gameStage')?.appendChild(q);
-     q.querySelector('#v54Shop').onclick=()=>clickId('shopToggleV17');
-     q.querySelector('#v54Decor').onclick=()=>clickId('decorModeV11');
-     q.querySelector('#v54Day').onclick=()=>clickId('bizBtnV22');
-     q.querySelector('#v54Phone').onclick=()=>{ if(typeof switchTab==='function')switchTab('phone'); else clickId('phoneBtnV16') };
-     q.querySelector('#v54Upgrade').onclick=()=>clickId('upgradeShopV9');
-   }
-   const oldShop=document.getElementById('shopToggleV17');
-   const s=document.getElementById('v54Shop'); if(s&&oldShop){const open=(oldShop.textContent||'').includes('MỞ');s.querySelector('.qi').textContent=open?'🟢':'🔴';s.classList.toggle('open',open)}
-   const oldDecor=document.getElementById('decorModeV11');
-   const d=document.getElementById('v54Decor');if(d&&oldDecor)d.querySelector('span:last-child').textContent=(oldDecor.textContent||'').includes('XONG')?'XONG':'TRANG TRÍ';
-   const oldDay=document.getElementById('bizBtnV22');const day=document.getElementById('v54Day');if(day&&oldDay)day.querySelector('span:last-child').textContent=(oldDay.textContent||'NGÀY').replace('📊','').trim();
- }
- function boot(){sync();setInterval(sync,800);addEventListener('resize',()=>setTimeout(sync,80));visualViewport?.addEventListener('resize',()=>setTimeout(sync,80))}
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(boot,900));else setTimeout(boot,900);
-})();
-</script>
+<!-- V54 legacy bar neutralized in favor of V59 Mobile Interface -->
+
 
 </body>
 </html>
