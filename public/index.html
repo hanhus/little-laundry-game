@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Little Laundry">
 <meta name="theme-color" content="#1a1c2e">
-<title>Little Laundry V48 - Web Edition</title>
+<title>Little Laundry</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -9041,7 +9041,6 @@ button,input,textarea,select{font-size:16px}@media(min-width:768px){button,input
 })();
 </script>
 
-\n\n
 <style id="v50-real-mobile-portrait">
 /* V50 REAL MOBILE PORTRAIT MODE */
 @media (max-width:600px) and (orientation:portrait){
@@ -9365,6 +9364,135 @@ html.ll-phone:not(.mobile-decor-edit) #isoScene .iso-machine{pointer-events:auto
  };
  setTimeout(()=>{cam();window.renderIsometricWorld?.();},700);
  window.addEventListener('resize',()=>setTimeout(()=>{cam();window.renderIsometricWorld?.()},120));
+})();
+</script>
+
+
+<style id="v53-autofit-mobile">
+/* V53 — runtime measured portrait layout. Desktop is untouched. */
+html.ll-phone{--ll-head:68px;--ll-dock:58px;--ll-toolbar:40px;--ll-win:64px;--ll-machine:.52;--ll-object:.70}
+html.ll-phone,html.ll-phone body{height:100dvh!important;max-height:100dvh!important;overflow:hidden!important}
+html.ll-phone body{grid-template-rows:var(--ll-head) minmax(0,1fr) var(--ll-dock)!important}
+html.ll-phone body>header{height:var(--ll-head)!important;min-height:var(--ll-head)!important;max-height:var(--ll-head)!important;padding:6px 8px!important}
+html.ll-phone #gameStage{height:100%!important;min-height:0!important;overflow:hidden!important;touch-action:manipulation!important}
+
+/* Rear windows: always fit the measured width. */
+html.ll-phone #streetWindow{top:8px!important;left:8px!important;width:calc(100% - 16px)!important;height:var(--ll-win)!important;gap:5px!important;grid-template-columns:repeat(4,minmax(0,1fr))!important}
+html.ll-phone #streetWindow .room-window{min-width:0!important;border-width:2px!important;border-bottom-width:3px!important}
+
+/* One measured toolbar row below the windows. */
+html.ll-phone #floorBadgeV9{top:calc(var(--ll-win) + 14px)!important;left:7px!important;font-size:7px!important;padding:6px 7px!important;z-index:120!important}
+html.ll-phone #decorModeV11{top:calc(var(--ll-win) + 11px)!important;left:66px!important;font-size:7px!important;padding:7px 8px!important;z-index:120!important}
+html.ll-phone #floorSwitchV9{top:calc(var(--ll-win) + 11px)!important;left:50%!important;transform:translateX(-50%)!important;z-index:120!important}
+html.ll-phone #floorSwitchV9 button{font-size:7px!important;padding:7px 8px!important}
+html.ll-phone #upgradeShopV9{top:calc(var(--ll-win) + 11px)!important;right:7px!important;font-size:7px!important;padding:8px 9px!important;z-index:120!important}
+
+/* Hide desktop-only overlays that steal most of a phone screen. */
+html.ll-phone #starterLockV9,html.ll-phone #floor2AccessV9,html.ll-phone #decorHintV11,
+html.ll-phone #phoneBtnV16,html.ll-phone #mgBtnV23{display:none!important;visibility:hidden!important;pointer-events:none!important}
+
+/* Machines have fixed desktop pixel art, so scale the art as well as its coordinates. */
+html.ll-phone #isoScene .iso-machine{transform:scale(var(--ll-machine))!important;transform-origin:50% 100%!important;touch-action:manipulation!important}
+html.ll-phone #isoScene .iso-machine:hover,html.ll-phone #isoScene .iso-machine:active{transform:scale(var(--ll-machine))!important}
+html.ll-phone.mobile-decor-edit #isoScene .iso-machine[data-mobile-drag-armed="1"]{filter:drop-shadow(0 0 8px rgba(126,87,223,.65)) brightness(1.06)!important}
+html.ll-phone #isoScene .iso-station,html.ll-phone #isoScene .reception-desk,html.ll-phone #isoScene .lounge-sofa{transform:scale(var(--ll-object))!important;transform-origin:50% 100%!important}
+html.ll-phone .machine-name{font-size:9px!important;max-width:100px!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+
+/* NPC text must remain readable, never collapse into a 1-word column. */
+html.ll-phone .char-bubble{width:min(158px,45vw)!important;max-width:none!important;min-width:105px!important;white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important;font-size:8px!important;line-height:11px!important;padding:6px 8px!important}
+html.ll-phone .char-nameplate{font-size:7px!important;max-width:105px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+
+/* Entrance is scenery, not the main object on a phone. */
+html.ll-phone #shopEntranceV4{left:2px!important;top:58%!important;width:168px!important;height:186px!important;transform:translateY(-50%) scale(.24)!important;transform-origin:left center!important}
+html.ll-phone #leftEntranceWallV5{width:24px!important}
+html.ll-phone #woodFloorSheenV4{left:22px!important}
+
+/* Alerts are below the management row and cannot cover it. */
+html.ll-phone #v35Alert,html.ll-phone #incidentDockV34{top:calc(var(--ll-win) + var(--ll-toolbar) + 22px)!important;left:10px!important;right:10px!important;width:auto!important;max-width:none!important;z-index:500!important}
+html.ll-phone #v35Alert>* ,html.ll-phone #incidentDockV34>*{max-width:100%!important}
+
+/* Only one in-world persistent control. */
+html.ll-phone #shopToggleV17{left:8px!important;bottom:9px!important;right:auto!important;font-size:7px!important;padding:8px 10px!important;z-index:180!important}
+
+/* Bottom dock uses actual available width. */
+html.ll-phone body>nav{height:var(--ll-dock)!important;min-height:var(--ll-dock)!important;max-height:var(--ll-dock)!important;padding:3px 2px max(3px,env(safe-area-inset-bottom))!important;overflow:hidden!important}
+html.ll-phone body>nav .dock-btn{flex:1 1 16.666%!important;min-width:0!important;max-width:none!important;padding:2px 0!important}
+html.ll-phone body>nav .dock-btn>span:first-child{font-size:17px!important;line-height:19px!important}
+html.ll-phone body>nav .dock-btn>span:nth-child(2){font-size:7px!important;line-height:9px!important}
+
+/* Remove accidental raw escape text area if an older build left one. */
+html.ll-phone body{font-size:0}
+html.ll-phone body>header,html.ll-phone #gameStage,html.ll-phone body>nav,html.ll-phone .modal-layer{font-size:initial}
+</style>
+<script id="v53-runtime-autofit">
+(()=>{
+  const root=document.documentElement;
+  const isPhone=()=>Math.min(innerWidth,visualViewport?.width||innerWidth)<=620 && (visualViewport?.height||innerHeight)>Math.min(innerWidth,visualViewport?.width||innerWidth);
+  let raf=0;
+  function measure(){
+    cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{
+      if(!isPhone())return;
+      root.classList.add('ll-phone');
+      const vw=Math.round(visualViewport?.width||innerWidth);
+      const vh=Math.round(visualViewport?.height||innerHeight);
+      /* UI sizes are derived from the real CSS viewport, not device model names. */
+      const head=Math.round(Math.max(62,Math.min(72,vh*.082)));
+      const dock=Math.round(Math.max(54,Math.min(62,vh*.070)));
+      const win=Math.round(Math.max(54,Math.min(68,vh*.077)));
+      const machine=Math.max(.43,Math.min(.58,vw/760));
+      const object=Math.max(.58,Math.min(.76,vw/540));
+      root.style.setProperty('--ll-head',head+'px');
+      root.style.setProperty('--ll-dock',dock+'px');
+      root.style.setProperty('--ll-win',win+'px');
+      root.style.setProperty('--ll-machine',machine.toFixed(3));
+      root.style.setProperty('--ll-object',object.toFixed(3));
+
+      const stage=document.getElementById('gameStage');
+      if(stage && typeof ISO_COLS!=='undefined'){
+        const w=stage.clientWidth,h=stage.clientHeight;
+        const worldW=(ISO_COLS+ISO_ROWS)*TILE_W/2;
+        const usableTop=win+52;
+        const worldH=(ISO_COLS+ISO_ROWS)*TILE_H/2+90;
+        const sx=(w-12)/worldW;
+        const sy=Math.max(.20,(h-usableTop-18)/worldH);
+        SCALE=Math.max(.245,Math.min(.34,sx,sy*.92));
+        const cy=((ISO_ROWS-1)*TILE_H)/2;
+        SCENE_OFFSET_X=w*.50;
+        SCENE_OFFSET_Y=usableTop+Math.max(68,(h-usableTop)*.25)-(cy*SCALE);
+        const c=document.getElementById('isoContainer');
+        if(c){c.style.transform='none';c.style.translate='none';}
+        window.renderIsometricWorld?.();
+      }
+    });
+  }
+
+  /* Final camera override: older V50/V51/V52 handlers can no longer enlarge it again. */
+  function installCamera(){
+    if(typeof window.updateCameraFit!=='function')return setTimeout(installCamera,80);
+    if(window.updateCameraFit.__v53)return;
+    const desktop=window.updateCameraFit;
+    function fit(){
+      if(!isPhone())return desktop();
+      const stage=document.getElementById('gameStage');if(!stage)return;
+      const w=stage.clientWidth,h=stage.clientHeight;
+      const win=parseFloat(getComputedStyle(root).getPropertyValue('--ll-win'))||60;
+      const worldW=(ISO_COLS+ISO_ROWS)*TILE_W/2;
+      const worldH=(ISO_COLS+ISO_ROWS)*TILE_H/2+90;
+      const top=win+52;
+      SCALE=Math.max(.245,Math.min(.34,(w-12)/worldW,((h-top-16)/worldH)*.92));
+      const cy=((ISO_ROWS-1)*TILE_H)/2;
+      SCENE_OFFSET_X=w*.50;
+      SCENE_OFFSET_Y=top+Math.max(68,(h-top)*.25)-(cy*SCALE);
+    }
+    fit.__v53=true;window.updateCameraFit=fit;
+    measure();
+  }
+  installCamera();
+  addEventListener('resize',measure,{passive:true});
+  addEventListener('orientationchange',()=>setTimeout(measure,120),{passive:true});
+  visualViewport?.addEventListener('resize',measure,{passive:true});
+  document.addEventListener('DOMContentLoaded',measure,{once:true});
+  setTimeout(measure,400);setTimeout(measure,1200);
 })();
 </script>
 
