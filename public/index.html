@@ -9265,5 +9265,108 @@ html.ll-phone .v35box,html.ll-phone .v33-card{width:calc(100vw - 14px)!important
 })();
 </script>
 
+
+<style id="v52-mobile-app-layout">
+/* V52 - dense portrait app layout */
+html.ll-phone body{grid-template-rows:72px minmax(0,1fr) 62px!important;background:#fff8f4!important}
+html.ll-phone body>header{height:72px!important;min-height:72px!important;background:#171827!important;border-bottom:1px solid rgba(255,255,255,.08)!important}
+html.ll-phone #gameStage{background:linear-gradient(180deg,#fff9f4 0 22%,#e4c09a 22.4% 100%)!important;border-radius:0!important}
+html.ll-phone #streetWindow{top:12px!important;height:72px!important;width:94%!important;left:3%!important;grid-template-columns:repeat(4,1fr)!important;gap:5px!important}
+html.ll-phone #streetWindow .room-window:nth-child(4){display:block!important}
+html.ll-phone #streetWindow .room-window:nth-child(n+5){display:none!important}
+/* compact management ribbon like a native portrait game */
+html.ll-phone #floorBadgeV9{top:91px!important;left:8px!important}
+html.ll-phone #decorModeV11{top:88px!important;left:64px!important;font-size:7px!important;padding:7px 8px!important}
+html.ll-phone #floorSwitchV9{top:88px!important}
+html.ll-phone #floorSwitchV9 button{font-size:7px!important;padding:7px 8px!important}
+html.ll-phone #upgradeShopV9{top:88px!important;right:8px!important;font-size:7px!important;padding:8px 9px!important}
+/* play area starts below toolbar and is visually denser */
+html.ll-phone #isoContainer{transform:none!important;will-change:auto!important}
+html.ll-phone #shopEntranceV4{left:3px!important;top:58%!important;transform:translateY(-50%) scale(.28)!important}
+html.ll-phone #leftEntranceWallV5{width:30px!important}
+html.ll-phone #woodFloorSheenV4{left:28px!important}
+html.ll-phone #shopToggleV17{bottom:9px!important;left:9px!important;font-size:7px!important;padding:8px 10px!important}
+/* remove desktop floating duplicates */
+html.ll-phone #phoneBtnV16,html.ll-phone #mgBtnV23,html.ll-phone #starterLockV9,html.ll-phone #floor2AccessV9{display:none!important}
+html.ll-phone body>nav{height:62px!important;min-height:62px!important;box-shadow:0 -5px 20px rgba(40,25,35,.12)!important}
+html.ll-phone body>nav .dock-btn>span:first-child{font-size:18px!important}
+html.ll-phone body>nav .dock-btn>span:nth-child(2){font-size:7px!important;font-weight:800!important}
+/* stop browser gesture from becoming object movement */
+html.ll-phone #isoScene .iso-machine{touch-action:manipulation!important;-webkit-user-select:none!important;user-select:none!important}
+html.ll-phone:not(.mobile-decor-edit) #isoScene .iso-machine{pointer-events:auto!important}
+</style>
+<script id="v52-mobile-input-fix">
+(()=>{
+ const phone=()=>document.documentElement.classList.contains('ll-phone');
+ /* Remove V50 camera panning transform permanently on phones. */
+ function clearLegacyPan(){
+   if(!phone())return;
+   const c=document.getElementById('isoContainer');
+   if(c){c.style.transform='none';c.style.translate='none';}
+ }
+ setInterval(clearLegacyPan,350);
+ window.addEventListener('touchmove',clearLegacyPan,{passive:true});
+
+ /* Mobile machine editing is OFF by default. It is enabled only by the Trang trí button. */
+ function syncDecor(){
+   const on=!!(window.DecorV11&&DecorV11.active);
+   document.documentElement.classList.toggle('mobile-decor-edit',phone()&&on);
+ }
+ const wait=()=>{
+   if(typeof window.toggleDecorV11!=='function')return setTimeout(wait,120);
+   if(window.toggleDecorV11.__v52)return;
+   const old=window.toggleDecorV11;
+   window.toggleDecorV11=function(){ old.apply(this,arguments); syncDecor(); };
+   window.toggleDecorV11.__v52=true;
+   if(window.DecorV11 && phone()) DecorV11.active=false;
+   syncDecor();
+ };
+ wait();
+
+ /* Capture touch before the old V11 drag handler. A machine can move on mobile only
+    after a deliberate 420ms hold while decoration mode is active. */
+ let hold=null,armed=false,sx=0,sy=0;
+ document.addEventListener('pointerdown',e=>{
+   if(!phone())return;
+   const m=e.target.closest?.('.iso-machine'); if(!m)return;
+   armed=false;sx=e.clientX;sy=e.clientY;
+   if(!(window.DecorV11&&DecorV11.active)){
+     /* normal tap: machine remains clickable, but never draggable */
+     if(window.DecorV11) DecorV11.drag=null;
+     return;
+   }
+   e.stopImmediatePropagation();
+   hold=setTimeout(()=>{armed=true; m.dataset.mobileDragArmed='1';
+     /* synthesize the state expected by old movement code */
+     const id=m.dataset.machineId||m.getAttribute('data-id');
+     let machine=id&&window.GameState?GameState.machines.find(x=>x.id===id):null;
+     if(!machine&&window.GameState){const nodes=[...document.querySelectorAll('#isoScene .iso-machine')];machine=GameState.machines[nodes.indexOf(m)];}
+     if(machine&&!machine.busy&&window.DecorV11) DecorV11.drag={machine,el:m};
+     if(navigator.vibrate)navigator.vibrate(18);
+   },420);
+ },true);
+ document.addEventListener('pointermove',e=>{
+   if(!phone()||!hold)return;
+   if(Math.hypot(e.clientX-sx,e.clientY-sy)>10&&!armed){clearTimeout(hold);hold=null;if(window.DecorV11)DecorV11.drag=null;}
+ },true);
+ const end=()=>{if(hold)clearTimeout(hold);hold=null;armed=false;document.querySelectorAll('[data-mobile-drag-armed]').forEach(x=>delete x.dataset.mobileDragArmed);if(window.DecorV11)DecorV11.drag=null;};
+ document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',end,true);
+
+ /* Stronger portrait camera: fit the usable shop width rather than desktop room width. */
+ const cam=()=>{
+   if(!phone()||typeof window.updateCameraFit!=='function')return;
+   const st=document.getElementById('gameStage');if(!st)return;
+   const w=st.clientWidth,h=st.clientHeight;
+   SCALE=Math.max(.30,Math.min(.42,w/1120));
+   const cy=((ISO_ROWS-1)*TILE_H)/2;
+   SCENE_OFFSET_X=w*.54;
+   SCENE_OFFSET_Y=Math.max(150,h*.39)-(cy*SCALE);
+   clearLegacyPan();
+ };
+ setTimeout(()=>{cam();window.renderIsometricWorld?.();},700);
+ window.addEventListener('resize',()=>setTimeout(()=>{cam();window.renderIsometricWorld?.()},120));
+})();
+</script>
+
 </body>
 </html>
