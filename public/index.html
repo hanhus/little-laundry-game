@@ -9041,5 +9041,140 @@ button,input,textarea,select{font-size:16px}@media(min-width:768px){button,input
 })();
 </script>
 
-\n<style id="v48-mobile-portrait-fit-v49">\n/* Mobile portrait adaptation — keeps desktop/tablet layout unchanged. */\nhtml,body{width:100%;height:100%;height:100dvh;max-width:100vw;overflow:hidden}\nbody{min-height:100dvh}\n@media (max-width:600px) and (orientation:portrait){\n  body{width:100vw!important;height:100dvh!important;min-width:0!important;overflow:hidden!important}\n  header{flex:0 0 auto!important;min-height:50px!important;padding:5px 7px!important;gap:4px!important}\n  header h1{font-size:11px!important;max-width:86px!important}\n  header button{min-width:34px!important;min-height:34px!important;padding:5px 7px!important}\n  #gameStage{width:100vw!important;min-height:0!important;overflow:hidden!important}\n  #streetWindow{grid-template-columns:repeat(3,1fr)!important;gap:4px!important;width:94%!important;left:3%!important}\n  #streetWindow .room-window{border-width:3px!important;border-bottom-width:5px!important}\n  #streetWindow .room-window:nth-child(n+4){display:none!important}\n  #leftEntranceWallV5{width:74px!important}\n  #shopEntranceV4{left:4px!important;width:74px!important;height:104px!important;transform:translateY(-50%) scale(.72)!important;transform-origin:left center!important}\n  #woodFloorSheenV4{left:70px!important}\n  #progressHudV9{left:96px!important;top:4px!important;transform:scale(.68)!important;transform-origin:left top!important}\n  #upgradeShopV9{right:5px!important;top:52px!important;transform:scale(.78)!important;transform-origin:right top!important}\n  #decorModeV11{transform:scale(.76)!important;transform-origin:right bottom!important}\n  #decorHintV11{display:none!important}\n  .neon-sign{font-size:8px!important;padding:4px 8px!important;letter-spacing:.7px!important}\n  .machine-name{font-size:7px!important}\n  .char-nameplate{font-size:7px!important}\n  .char-bubble{font-size:8px!important;max-width:125px!important;white-space:normal!important;text-align:center!important}\n  nav{flex:0 0 auto!important;width:100vw!important;min-height:58px!important;padding:4px 2px max(5px,var(--safe-bottom))!important;gap:0!important}\n  nav .dock-btn{padding:3px 4px!important;gap:1px!important;min-width:0!important;flex:1 1 0!important}\n  nav .dock-btn>span:first-child{font-size:18px!important;line-height:20px!important}\n  nav .dock-btn>span:last-child{font-size:8px!important;line-height:10px!important}\n  .modal-layer{padding:0!important}\n  .modal-content-card{width:100vw!important;max-width:100vw!important;max-height:88dvh!important;border-radius:20px 20px 0 0!important}\n}\n@media (max-width:380px) and (orientation:portrait){\n  header h1{display:none!important}\n  #progressHudV9{left:72px!important;transform:scale(.62)!important}\n  nav .dock-btn>span:last-child{font-size:7px!important}\n}\n</style>\n<script id="v49-mobile-portrait-camera">\n(()=>{\n  const isPortraitPhone=()=>matchMedia('(max-width:600px) and (orientation:portrait)').matches;\n  const originalCamera=window.updateCameraFit;\n  if(typeof originalCamera==='function'){\n    window.updateCameraFit=function(){\n      originalCamera();\n      if(!isPortraitPhone()) return;\n      const stage=document.getElementById('gameStage');\n      if(!stage) return;\n      const w=stage.clientWidth,h=stage.clientHeight;\n      /* Portrait phones need the complete 18x11 room fitted by WIDTH. */\n      const roomW=(ISO_COLS+ISO_ROWS)*TILE_W/2;\n      const roomH=(ISO_COLS+ISO_ROWS)*TILE_H/2+145;\n      const usableW=Math.max(280,w-12);\n      const usableH=Math.max(360,h-72);\n      SCALE=Math.min(usableW/roomW,usableH/roomH);\n      SCALE=Math.max(.36,Math.min(SCALE,.72));\n      const centerIsoY=((ISO_ROWS-1)*TILE_H)/2;\n      SCENE_OFFSET_X=w*.50;\n      SCENE_OFFSET_Y=(h*.43)-(centerIsoY*SCALE);\n      const sw=document.getElementById('streetWindow');\n      if(sw){\n        const ww=w*.94,wh=Math.max(68,Math.min(h*.14,105));\n        sw.style.width=ww+'px';sw.style.height=wh+'px';sw.style.left=(w*.03)+'px';sw.style.top=Math.max(4,h*.012)+'px';\n      }\n    };\n  }\n  let timer;\n  const refit=()=>{\n    clearTimeout(timer);\n    timer=setTimeout(()=>{\n      if(typeof window.renderIsometricWorld==='function') window.renderIsometricWorld();\n    },120);\n  };\n  window.addEventListener('orientationchange',refit);\n  if(window.visualViewport) visualViewport.addEventListener('resize',refit);\n})();\n</script>\n</body>
+\n\n
+<style id="v50-real-mobile-portrait">
+/* V50 REAL MOBILE PORTRAIT MODE */
+@media (max-width:600px) and (orientation:portrait){
+  html,body{width:100%!important;height:100%!important;height:100dvh!important;overflow:hidden!important;overscroll-behavior:none!important}
+  body{min-width:0!important;min-height:0!important;display:flex!important;flex-direction:column!important}
+
+  /* Compact HUD: 2 clean rows instead of desktop HUD wrapping vertically */
+  body>header{
+    position:relative!important;flex:0 0 82px!important;height:82px!important;min-height:82px!important;
+    padding:7px 8px!important;display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;
+    grid-template-rows:38px 28px!important;column-gap:6px!important;row-gap:2px!important;align-items:center!important;
+    overflow:hidden!important
+  }
+  body>header>div:first-child{grid-column:1/2!important;grid-row:1/3!important;min-width:0!important;gap:7px!important;align-self:center!important}
+  body>header>div:first-child>div:first-child{width:36px!important;height:36px!important;min-width:36px!important;border-radius:12px!important;font-size:18px!important}
+  body>header>div:first-child>div:last-child{min-width:0!important}
+  body>header>div:first-child>div:last-child>div:first-child{gap:4px!important;flex-wrap:nowrap!important}
+  body>header>div:first-child span.font-extrabold{font-size:11px!important;line-height:13px!important;white-space:nowrap!important;max-width:112px!important;overflow:hidden!important;text-overflow:ellipsis!important}
+  #shopLevelBadge{font-size:7px!important;padding:2px 4px!important;white-space:nowrap!important}
+  #clockText,#weatherText{font-size:8px!important;line-height:11px!important;white-space:nowrap!important}
+  #clockText+span{display:none!important}
+  body>header>div:first-child>div:last-child>div:last-child{display:flex!important;flex-direction:column!important;gap:0!important;align-items:flex-start!important}
+
+  body>header>div:last-child{grid-column:2/3!important;grid-row:1/3!important;display:grid!important;grid-template-columns:repeat(2,auto)!important;gap:4px!important;align-content:center!important;justify-content:end!important}
+  body>header>div:last-child>div,body>header>div:last-child>button{height:30px!important;min-height:30px!important;min-width:0!important;padding:4px 7px!important;border-radius:12px!important;font-size:9px!important}
+  body>header>div:last-child>div span{font-size:10px!important}
+  #langToggleBtn{font-size:8px!important;line-height:9px!important;width:44px!important}
+
+  /* The game gets the rest of the visible browser viewport. */
+  #gameStage{flex:1 1 auto!important;width:100vw!important;height:auto!important;min-height:0!important;overflow:hidden!important;touch-action:none!important;padding-bottom:68px!important}
+
+  /* Rear windows become a slim background strip. */
+  #streetWindow{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:5px!important;width:94vw!important;height:76px!important;left:3vw!important;top:8px!important;border:0!important}
+  #streetWindow .room-window{border-width:3px!important;border-bottom-width:5px!important;border-radius:5px!important}
+  #streetWindow .room-window:nth-child(n+4){display:none!important}
+
+  /* Entrance must not dominate half the phone screen. */
+  #leftEntranceWallV5{width:58px!important}
+  #woodFloorSheenV4{left:56px!important}
+  #shopEntranceV4{left:2px!important;width:86px!important;height:118px!important;transform:translateY(-50%) scale(.52)!important;transform-origin:left center!important;z-index:20!important}
+
+  /* Mobile action strip */
+  #floorBadgeV9{left:7px!important;top:92px!important;font-size:7px!important;padding:4px 6px!important}
+  #decorModeV11{left:74px!important;right:auto!important;top:88px!important;bottom:auto!important;padding:7px 9px!important;font-size:7px!important;border-radius:12px!important;transform:none!important}
+  #floorSwitchV9{left:50%!important;right:auto!important;top:88px!important;bottom:auto!important;transform:translateX(-50%)!important;border-radius:12px!important;overflow:hidden!important}
+  #floorSwitchV9 button{padding:7px 8px!important;font-size:7px!important}
+  #upgradeShopV9{right:7px!important;top:88px!important;bottom:auto!important;padding:8px 9px!important;font-size:7px!important;border-radius:12px!important;transform:none!important}
+  #decorHintV11{display:none!important}
+  #progressHudV9{left:50%!important;top:4px!important;transform:translateX(-50%) scale(.62)!important;transform-origin:center top!important;z-index:80!important}
+
+  /* These desktop overlays make portrait unplayable. Their features remain in nav/upgrade panels. */
+  #starterLockV9,#floor2AccessV9{display:none!important}
+  #phoneBtnV16,#mgBtnV23{display:none!important}
+
+  /* Open/close is the only persistent in-world action. */
+  #shopToggleV17{left:8px!important;right:auto!important;bottom:74px!important;padding:8px 10px!important;font-size:7px!important;border-radius:12px!important;max-width:125px!important;z-index:100!important}
+
+  /* Scale labels/bubbles for fingers + small display */
+  .machine-name{font-size:7px!important;max-width:82px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+  .char-nameplate{font-size:7px!important;max-width:90px!important}
+  .char-bubble{font-size:8px!important;line-height:11px!important;max-width:130px!important;white-space:normal!important;text-align:center!important;padding:5px 7px!important}
+  .neon-sign{font-size:7px!important;padding:4px 7px!important;letter-spacing:.5px!important}
+
+  /* Bottom navigation always visible above Safari/Chrome browser chrome. */
+  body>nav{
+    position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:2147483000!important;
+    height:64px!important;min-height:64px!important;width:100vw!important;
+    padding:4px 2px max(5px,env(safe-area-inset-bottom))!important;display:flex!important;justify-content:space-around!important;
+    background:rgba(255,255,255,.96)!important;backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important
+  }
+  body>nav .dock-btn{flex:1 1 0!important;min-width:0!important;max-width:none!important;padding:3px 1px!important;gap:0!important;border-radius:10px!important}
+  body>nav .dock-btn>span:first-child{font-size:17px!important;line-height:20px!important}
+  body>nav .dock-btn>span:last-child{font-size:7px!important;line-height:9px!important;white-space:nowrap!important}
+
+  /* Panels become mobile sheets */
+  .modal-layer{padding:0!important;align-items:flex-end!important}
+  .modal-content-card{width:100vw!important;max-width:100vw!important;max-height:86dvh!important;border-radius:20px 20px 0 0!important;overflow:auto!important;-webkit-overflow-scrolling:touch!important}
+  #phoneV16{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;border-radius:0!important;z-index:2147483600!important}
+  #mgV23{position:fixed!important;left:0!important;right:0!important;bottom:64px!important;top:auto!important;width:100vw!important;max-width:none!important;max-height:72dvh!important;border-radius:20px 20px 0 0!important;overflow:auto!important;-webkit-overflow-scrolling:touch!important}
+  #v35Alert,#incidentDockV34{left:8px!important;right:8px!important;top:92px!important;width:auto!important}
+  .v35box,.v33-card{width:96vw!important;max-height:82dvh!important;overflow:auto!important}
+}
+@media (max-width:360px) and (orientation:portrait){
+  body>header{flex-basis:76px!important;height:76px!important;min-height:76px!important;padding:5px 6px!important}
+  body>header>div:first-child span.font-extrabold{max-width:88px!important;font-size:10px!important}
+  #shopEntranceV4{transform:translateY(-50%) scale(.46)!important}
+  #decorModeV11{left:58px!important;padding:6px!important}
+  #upgradeShopV9{padding:7px 6px!important}
+}
+</style>
+<script id="v50-mobile-camera-and-touch">
+(()=>{
+ const mobile=()=>window.matchMedia('(max-width:600px) and (orientation:portrait)').matches;
+ let installed=false, panX=0, panY=0, startX=0,startY=0,baseX=0,baseY=0,dragging=false;
+ const applyPan=()=>{const c=document.getElementById('isoContainer');if(c&&mobile())c.style.transform=`translate3d(${panX}px,${panY}px,0)`;};
+ function installTouchPan(){
+   if(installed)return; installed=true;
+   const st=document.getElementById('gameStage'); if(!st)return;
+   st.addEventListener('pointerdown',e=>{
+     if(!mobile() || e.target.closest('button,input,textarea,select,.iso-machine,.customer-character,.npc-character,.char-wrapper'))return;
+     dragging=true;startX=e.clientX;startY=e.clientY;baseX=panX;baseY=panY;st.setPointerCapture?.(e.pointerId);
+   });
+   st.addEventListener('pointermove',e=>{
+     if(!dragging||!mobile())return;
+     panX=Math.max(-180,Math.min(180,baseX+e.clientX-startX));
+     panY=Math.max(-120,Math.min(120,baseY+e.clientY-startY));applyPan();
+   });
+   const stop=()=>dragging=false;st.addEventListener('pointerup',stop);st.addEventListener('pointercancel',stop);
+ }
+ const old=window.updateCameraFit;
+ if(typeof old==='function') window.updateCameraFit=function(){
+   old(); if(!mobile())return;
+   const st=document.getElementById('gameStage');if(!st)return;
+   const w=st.clientWidth,h=st.clientHeight;
+   /* Fit gameplay area to phone width; vertical room can be panned slightly. */
+   const roomW=(ISO_COLS+ISO_ROWS)*TILE_W/2;
+   SCALE=Math.max(.34,Math.min(.52,(w-14)/roomW));
+   const centerIsoY=((ISO_ROWS-1)*TILE_H)/2;
+   SCENE_OFFSET_X=w*.50;
+   SCENE_OFFSET_Y=Math.max(145,h*.40)-(centerIsoY*SCALE);
+ };
+ function refit(){
+   if(!mobile()){const c=document.getElementById('isoContainer');if(c)c.style.transform='';return}
+   panX=0;panY=0;applyPan();
+   if(typeof window.renderIsometricWorld==='function')window.renderIsometricWorld();
+ }
+ const boot=()=>{installTouchPan();setTimeout(refit,80);};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+ window.addEventListener('orientationchange',()=>setTimeout(refit,180));
+ window.addEventListener('resize',()=>setTimeout(refit,100));
+ if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(refit,80));
+})();
+</script>
+
+</body>
 </html>
