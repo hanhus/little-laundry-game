@@ -9176,5 +9176,94 @@ button,input,textarea,select{font-size:16px}@media(min-width:768px){button,input
 })();
 </script>
 
+
+<style id="v51-phone-hard-fix">
+/* V51: JS adds .ll-phone to <html>, so this does not depend on CSS media-query detection. */
+html.ll-phone,html.ll-phone body{width:100%!important;max-width:100%!important;height:100%!important;min-width:0!important;overflow:hidden!important}
+html.ll-phone body{padding:0!important;display:grid!important;grid-template-rows:64px minmax(0,1fr) 58px!important;background:#f6efe8!important}
+html.ll-phone body>header{height:64px!important;min-height:64px!important;max-height:64px!important;padding:5px 7px!important;display:flex!important;align-items:center!important;overflow:hidden!important}
+html.ll-phone body>header>div:first-child{gap:5px!important;min-width:0!important;flex:1 1 auto!important}
+html.ll-phone body>header>div:first-child>div:first-child{width:31px!important;height:31px!important;min-width:31px!important;border-radius:10px!important;font-size:15px!important}
+html.ll-phone body>header>div:first-child>div:last-child{min-width:0!important}
+html.ll-phone body>header .font-extrabold.text-sm{font-size:10px!important;line-height:11px!important;white-space:nowrap!important}
+html.ll-phone #shopLevelBadge{font-size:6px!important;padding:1px 3px!important}
+html.ll-phone #clockText,html.ll-phone #weatherText{font-size:6.5px!important;line-height:9px!important;white-space:nowrap!important}
+html.ll-phone body>header>div:first-child>div:last-child>div:last-child{gap:2px!important;overflow:hidden!important}
+html.ll-phone body>header>div:last-child{gap:3px!important;flex:0 0 auto!important}
+html.ll-phone body>header>div:last-child>div,html.ll-phone #langToggleBtn{height:27px!important;min-height:27px!important;padding:3px 6px!important;border-radius:10px!important;font-size:8px!important}
+html.ll-phone body>header>div:last-child>div span{font-size:8px!important}
+html.ll-phone #langToggleBtn{width:35px!important;padding:2px!important;line-height:8px!important}
+
+html.ll-phone #gameStage{position:relative!important;width:100%!important;height:100%!important;min-height:0!important;overflow:hidden!important;padding:0!important;touch-action:none!important}
+html.ll-phone #streetWindow{width:92%!important;height:58px!important;left:4%!important;top:8px!important;display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:4px!important}
+html.ll-phone #streetWindow .room-window:nth-child(n+4){display:none!important}
+html.ll-phone #streetWindow .room-window{border-width:2px!important;border-bottom-width:3px!important}
+
+/* Mobile toolbar: one row, no overlap */
+html.ll-phone #floorBadgeV9{left:6px!important;top:72px!important;font-size:6px!important;padding:4px 6px!important}
+html.ll-phone #decorModeV11{left:62px!important;right:auto!important;top:69px!important;bottom:auto!important;font-size:6px!important;padding:6px 7px!important;transform:none!important}
+html.ll-phone #floorSwitchV9{left:50%!important;right:auto!important;top:69px!important;bottom:auto!important;transform:translateX(-50%)!important}
+html.ll-phone #floorSwitchV9 button{font-size:6px!important;padding:6px 7px!important}
+html.ll-phone #upgradeShopV9{right:6px!important;top:69px!important;bottom:auto!important;font-size:6px!important;padding:7px!important;transform:none!important}
+html.ll-phone #progressHudV9{top:2px!important;left:50%!important;transform:translateX(-50%) scale(.48)!important;transform-origin:center top!important}
+html.ll-phone #decorHintV11,html.ll-phone #starterLockV9,html.ll-phone #floor2AccessV9,html.ll-phone #phoneBtnV16,html.ll-phone #mgBtnV23{display:none!important;visibility:hidden!important;pointer-events:none!important}
+
+/* Entrance is scenery on phones, not half of the play field. */
+html.ll-phone #leftEntranceWallV5{width:42px!important}
+html.ll-phone #woodFloorSheenV4{left:40px!important}
+html.ll-phone #shopEntranceV4{left:-5px!important;top:52%!important;width:74px!important;height:104px!important;transform:translateY(-50%) scale(.34)!important;transform-origin:left center!important;z-index:14!important}
+html.ll-phone #shopEntranceV4 .entrance-sign,html.ll-phone #shopEntranceV4 .welcome{font-size:6px!important}
+
+/* Persistent open/close only; everything else comes from bottom dock. */
+html.ll-phone #shopToggleV17{left:7px!important;right:auto!important;bottom:7px!important;max-width:110px!important;font-size:6px!important;padding:7px 8px!important;z-index:90!important}
+html.ll-phone .machine-name{font-size:6px!important;max-width:72px!important}
+html.ll-phone .char-nameplate{font-size:6px!important;max-width:76px!important}
+html.ll-phone .char-bubble{font-size:7px!important;line-height:9px!important;max-width:112px!important;padding:4px 6px!important}
+
+/* Real mobile dock, always above the browser viewport edge. */
+html.ll-phone body>nav{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;width:100%!important;height:58px!important;min-height:58px!important;max-height:58px!important;padding:3px 2px max(3px,env(safe-area-inset-bottom))!important;display:flex!important;z-index:2147483000!important;background:rgba(255,255,255,.98)!important;overflow:hidden!important}
+html.ll-phone body>nav .dock-btn{flex:1 1 0!important;min-width:0!important;padding:2px 0!important;gap:0!important}
+html.ll-phone body>nav .dock-btn>span:first-child{font-size:15px!important;line-height:18px!important}
+html.ll-phone body>nav .dock-btn>span:nth-child(2){font-size:6px!important;line-height:8px!important;white-space:nowrap!important}
+
+/* Phone and all modal content use the screen instead of desktop card dimensions. */
+html.ll-phone .modal-layer{position:fixed!important;inset:0!important;padding:0!important;align-items:flex-end!important;z-index:2147483500!important}
+html.ll-phone .modal-content-card{width:100%!important;max-width:100%!important;max-height:82dvh!important;border-radius:18px 18px 0 0!important;overflow:auto!important;-webkit-overflow-scrolling:touch!important}
+html.ll-phone #phoneV16{position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;max-width:none!important;border-radius:0!important;z-index:2147483600!important}
+html.ll-phone #mgV23{position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:58px!important;width:100%!important;max-width:none!important;max-height:72dvh!important;overflow:auto!important;border-radius:18px 18px 0 0!important}
+html.ll-phone #v35Alert,html.ll-phone #incidentDockV34{left:7px!important;right:7px!important;top:70px!important;width:auto!important}
+html.ll-phone .v35box,html.ll-phone .v33-card{width:calc(100vw - 14px)!important;max-height:78dvh!important;overflow:auto!important}
+</style>
+<script id="v51-phone-hard-controller">
+(()=>{
+ const isPhone=()=>Math.min(window.innerWidth,screen.width||9999)<=600 && window.innerHeight>window.innerWidth;
+ function mode(){document.documentElement.classList.toggle('ll-phone',isPhone());}
+ mode();document.addEventListener('DOMContentLoaded',mode);window.addEventListener('resize',()=>setTimeout(mode,30));window.addEventListener('orientationchange',()=>setTimeout(mode,120));
+ if(window.visualViewport)visualViewport.addEventListener('resize',mode);
+
+ /* Override camera after all older versions. */
+ const install=()=>{
+   if(typeof window.updateCameraFit!=='function')return setTimeout(install,100);
+   if(window.updateCameraFit.__v51)return;
+   const desktop=window.updateCameraFit;
+   function v51(){
+     if(!document.documentElement.classList.contains('ll-phone'))return desktop();
+     const stage=document.getElementById('gameStage');if(!stage)return;
+     const w=stage.clientWidth,h=stage.clientHeight;
+     const roomW=(ISO_COLS+ISO_ROWS)*TILE_W/2;
+     SCALE=Math.max(.25,Math.min(.38,(w-18)/roomW));
+     const centerIsoY=((ISO_ROWS-1)*TILE_H)/2;
+     SCENE_OFFSET_X=w*.55;
+     SCENE_OFFSET_Y=Math.max(120,h*.34)-(centerIsoY*SCALE);
+     const sw=document.getElementById('streetWindow');
+     if(sw){sw.style.width='92%';sw.style.height='58px';sw.style.left='4%';sw.style.top='8px'}
+   }
+   v51.__v51=true;window.updateCameraFit=v51;
+   setTimeout(()=>window.renderIsometricWorld?.(),100);
+ };
+ install();
+})();
+</script>
+
 </body>
 </html>
