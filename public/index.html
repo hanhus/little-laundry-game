@@ -10500,5 +10500,150 @@ window.openModal = function(title, bodyHtml){
 .char-wrapper .char-sprite{filter:drop-shadow(0 8px 6px rgba(30,20,20,.16))!important}
 </style>
 
+
+<!-- ============================================================
+     V65 — FIX WASH/DRY MODE SELECTOR + [object Object] MODAL TITLE
+     ============================================================ -->
+<style id="v65-care-selector-fix">
+  #modalGeneric .v13-care-options,
+  #modalGeneric .v13-care-card,
+  #modalGeneric .v13-start{
+    pointer-events:auto !important;
+    touch-action:manipulation !important;
+  }
+
+  #modalGeneric .v13-care-card{
+    position:relative !important;
+    z-index:2 !important;
+    cursor:pointer !important;
+    -webkit-user-select:none !important;
+    user-select:none !important;
+  }
+
+  #modalGeneric .v13-care-card.selected{
+    border:2px solid #8d5bea !important;
+    background:#faf7ff !important;
+    box-shadow:0 0 0 2px rgba(141,91,234,.08) !important;
+  }
+
+  #modalGeneric .v13-start{
+    position:relative !important;
+    z-index:3 !important;
+  }
+
+  #modalGeneric .v13-start:not(:disabled){
+    opacity:1 !important;
+    cursor:pointer !important;
+  }
+</style>
+
+<script id="v65-care-selector-runtime">
+(function(){
+  function safeText(v){
+    if(v == null) return '';
+    if(typeof v === 'string' || typeof v === 'number') return String(v);
+    if(typeof v === 'object'){
+      return String(
+        v.nameVI || v.name || v.fullName || v.customerName ||
+        v.label || v.title || v.nickname || 'Đơn của khách'
+      );
+    }
+    return String(v);
+  }
+
+  /* Fix modal titles such as "[object Object]". */
+  const oldOpenModal = window.openModal;
+  window.openModal = function(title, bodyHtml){
+    return oldOpenModal.call(this, safeText(title), bodyHtml);
+  };
+
+  function chooseCard(card){
+    if(!card || !window.PlayerCareV13) return;
+    const mode = card.dataset.mode;
+    if(!mode) return;
+
+    /* Update state directly, then update the UI. */
+    if(PlayerCareV13.pending) PlayerCareV13.pending.mode = mode;
+
+    document.querySelectorAll('#modalGeneric .v13-care-card').forEach(el=>{
+      el.classList.toggle('selected', el === card);
+      el.setAttribute('aria-pressed', el === card ? 'true' : 'false');
+    });
+
+    const btn = document.getElementById('v13StartCare');
+    if(btn){
+      btn.disabled = false;
+      btn.removeAttribute('disabled');
+    }
+  }
+
+  /*
+    Capture phase is intentional: several older mobile/game handlers stop
+    propagation. This lets the wash selector receive the tap first.
+  */
+  document.addEventListener('click', function(e){
+    const card = e.target.closest?.('#modalGeneric .v13-care-card');
+    if(card){
+      e.preventDefault();
+      e.stopPropagation();
+      chooseCard(card);
+      return;
+    }
+
+    const start = e.target.closest?.('#modalGeneric #v13StartCare');
+    if(start){
+      e.preventDefault();
+      e.stopPropagation();
+      if(start.disabled) return;
+      window.PlayerCareV13?.start?.();
+    }
+  }, true);
+
+  /* iOS fallback: make a short tap select even if a legacy gesture handler
+     prevents the synthetic click. A swipe does not count as a selection. */
+  let touchStart = null;
+  document.addEventListener('touchstart', function(e){
+    const card = e.target.closest?.('#modalGeneric .v13-care-card');
+    if(!card || !e.touches?.length) return;
+    touchStart = {
+      card,
+      x:e.touches[0].clientX,
+      y:e.touches[0].clientY
+    };
+  }, {capture:true, passive:true});
+
+  document.addEventListener('touchend', function(e){
+    if(!touchStart) return;
+    const t = e.changedTouches?.[0];
+    const s = touchStart;
+    touchStart = null;
+    if(!t) return;
+
+    if(Math.abs(t.clientX-s.x) < 12 && Math.abs(t.clientY-s.y) < 12){
+      chooseCard(s.card);
+    }
+  }, {capture:true, passive:true});
+
+  /* Make the choice modal use safe customer text from now on. */
+  if(window.careChoiceV11){
+    const originalCareChoice = window.careChoiceV11;
+    window.careChoiceV11 = function(orderId, phase){
+      const order = GameState?.orders?.find(o=>String(o.id)===String(orderId));
+      if(order){
+        if(order.customer && typeof order.customer === 'object'){
+          order.customerName =
+            order.customerName ||
+            order.customer.nameVI ||
+            order.customer.name ||
+            order.customer.fullName ||
+            'Khách hàng';
+        }
+      }
+      return originalCareChoice.call(this, orderId, phase);
+    };
+  }
+})();
+</script>
+
 </body>
 </html>
