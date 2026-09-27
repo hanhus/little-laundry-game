@@ -1,28 +1,19 @@
 require("dotenv").config();
 
-const path = require("path");
 const express = require("express");
-const { Pool } = require("pg");
+const cors = require("cors");
 const { GoogleGenAI } = require("@google/genai");
-
-// ============================================================
-// LITTLE LAUNDRY WEB SERVER
-// Supabase PostgreSQL + Gemini AI
-// ============================================================
 
 const app = express();
 
-app.use(express.json({ limit: "2mb" }));
+app.use(cors());
+app.use(express.json({ limit: "200kb" }));
 
 // ============================================================
 // CONFIG
 // ============================================================
 
 const PORT = Number(process.env.PORT || 8787);
-
-const DATABASE_URL = process.env.DATABASE_URL;
-
-const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 
 const PRIMARY_MODEL =
   process.env.GEMINI_MODEL ||
@@ -32,635 +23,44 @@ const FALLBACK_MODEL =
   process.env.GEMINI_FALLBACK_MODEL ||
   "gemini-2.5-flash-lite";
 
-// ============================================================
-// CHECK ENVIRONMENT
-// ============================================================
-
-if (!DATABASE_URL) {
+if (!process.env.GEMINI_API_KEY) {
   console.error("");
-  console.error("❌ DATABASE_URL chưa được cấu hình.");
-  console.error("Hãy thêm DATABASE_URL vào Render Environment.");
+  console.error("❌ KHÔNG TÌM THẤY GEMINI_API_KEY");
+  console.error("Hãy kiểm tra file .env");
   console.error("");
-
   process.exit(1);
 }
 
-if (!GEMINI_API_KEY) {
-  console.warn("");
-  console.warn("⚠️ GEMINI_API_KEY chưa được cấu hình.");
-  console.warn("Game vẫn chạy nhưng NPC AI sẽ không hoạt động.");
-  console.warn("");
-}
-
-// ============================================================
-// SUPABASE POSTGRESQL
-// ============================================================
-
-const pool = new Pool({
-  connectionString: DATABASE_URL,
-
-  ssl: {
-    rejectUnauthorized: false
-  },
-
-  max: 10,
-
-  idleTimeoutMillis: 30000,
-
-  connectionTimeoutMillis: 10000
+const ai = new GoogleGenAI({
+  apiKey: process.env.GEMINI_API_KEY
 });
 
 // ============================================================
-// DATABASE INITIALIZATION
+// LITTLE LAUNDRY AI V49
+// GEMINI CONTEXT CHAT
+//
+// - Không personality cố định
+// - Không dialogue tree
+// - Không canned/fallback NPC reply
+// - Đọc lịch sử chat
+// - Đọc review + sự cố + kết quả giặt
+// - AI tự quyết định thái độ
+// - Tự fallback model khi 503 / 429
 // ============================================================
 
-async function initDatabase() {
-  const client = await pool.connect();
-
-  try {
-    console.log("☁️ Connected to Supabase PostgreSQL");
-
-    await client.query(`
-      CREATE TABLE IF NOT EXISTS player_saves (
-        player_id TEXT PRIMARY KEY,
-
-        shop_name TEXT,
-
-        save_data JSONB
-        NOT NULL
-        DEFAULT '{}'::jsonb,
-
-        money INTEGER
-        DEFAULT 150,
-
-        level INTEGER
-        DEFAULT 1,
-
-        exp INTEGER
-        DEFAULT 0,
-
-        game_day INTEGER
-        DEFAULT 1,
-
-        created_at TIMESTAMPTZ
-        DEFAULT NOW(),
-
-        updated_at TIMESTAMPTZ
-        DEFAULT NOW()
-      );
-    `);
-
-    await client.query(`
-      CREATE INDEX IF NOT EXISTS
-      idx_player_saves_updated_at
-      ON player_saves(updated_at);
-    `);
-
-    console.log("✅ player_saves table READY");
-
-  } finally {
-    client.release();
-  }
-}
 
 // ============================================================
-// GEMINI AI
-// ============================================================
-
-const ai = GEMINI_API_KEY
-  ? new GoogleGenAI({
-      apiKey: GEMINI_API_KEY
-    })
-  : null;
-
-// ============================================================
-// STATIC GAME
-// ============================================================
-
-const publicDir = path.join(
-  __dirname,
-  "public"
-);
-
-app.use(
-  express.static(publicDir)
-);
-
-// ============================================================
-// HEALTH CHECK
-// ============================================================
-
-app.get(
-  "/api/health",
-
-  async (req, res) => {
-    try {
-      await pool.query("SELECT 1");
-
-      return res.json({
-        ok: true,
-
-        game:
-          "Little Laundry",
-
-        server:
-          "online",
-
-        database:
-          "supabase-postgresql",
-
-        cloudSave:
-          "ready",
-
-        gemini:
-          ai
-            ? "configured"
-            : "missing_key"
-      });
-
-    } catch (error) {
-      console.error(
-        "❌ HEALTH DATABASE ERROR:",
-        error
-      );
-
-      return res
-        .status(500)
-        .json({
-          ok: false,
-
-          server:
-            "online",
-
-          database:
-            "connection_failed",
-
-          cloudSave:
-            "offline"
-        });
-    }
-  }
-);
-
-// ============================================================
-// CLOUD SAVE
-// ============================================================
-
-app.post(
-  "/api/save",
-
-  async (req, res) => {
-    try {
-      const {
-        playerId,
-        saveData
-      } = req.body || {};
-
-      // ------------------------------------------------------
-      // VALIDATION
-      // ------------------------------------------------------
-
-      if (
-        !playerId ||
-        typeof playerId !== "string"
-      ) {
-        return res
-          .status(400)
-          .json({
-            ok: false,
-            error:
-              "missing_player_id"
-          });
-      }
-
-      if (
-        !saveData ||
-        typeof saveData !== "object"
-      ) {
-        return res
-          .status(400)
-          .json({
-            ok: false,
-            error:
-              "missing_save_data"
-          });
-      }
-
-      const cleanPlayerId =
-        String(playerId)
-          .trim()
-          .slice(0, 150);
-
-      if (!cleanPlayerId) {
-        return res
-          .status(400)
-          .json({
-            ok: false,
-            error:
-              "invalid_player_id"
-          });
-      }
-
-      // ------------------------------------------------------
-      // EXTRACT IMPORTANT VALUES
-      // ------------------------------------------------------
-
-      const shopName =
-        String(
-          saveData.shopName ??
-          saveData.shop_name ??
-          saveData.storeName ??
-          "Little Laundry"
-        )
-          .trim()
-          .slice(0, 100);
-
-      let money =
-        Number(
-          saveData.money ??
-          saveData.cash ??
-          150
-        );
-
-      let level =
-        Number(
-          saveData.level ??
-          1
-        );
-
-      let exp =
-        Number(
-          saveData.exp ??
-          saveData.xp ??
-          0
-        );
-
-      let gameDay =
-        Number(
-          saveData.gameDay ??
-          saveData.day ??
-          1
-        );
-
-      if (!Number.isFinite(money)) {
-        money = 150;
-      }
-
-      if (!Number.isFinite(level)) {
-        level = 1;
-      }
-
-      if (!Number.isFinite(exp)) {
-        exp = 0;
-      }
-
-      if (!Number.isFinite(gameDay)) {
-        gameDay = 1;
-      }
-
-      money = Math.round(money);
-      level = Math.max(1, Math.round(level));
-      exp = Math.max(0, Math.round(exp));
-      gameDay = Math.max(1, Math.round(gameDay));
-
-      // ------------------------------------------------------
-      // UPSERT SAVE
-      // ------------------------------------------------------
-
-      await pool.query(
-        `
-        INSERT INTO player_saves
-        (
-          player_id,
-          shop_name,
-          save_data,
-          money,
-          level,
-          exp,
-          game_day,
-          created_at,
-          updated_at
-        )
-
-        VALUES
-        (
-          $1,
-          $2,
-          $3::jsonb,
-          $4,
-          $5,
-          $6,
-          $7,
-          NOW(),
-          NOW()
-        )
-
-        ON CONFLICT (player_id)
-
-        DO UPDATE SET
-
-          shop_name =
-            EXCLUDED.shop_name,
-
-          save_data =
-            EXCLUDED.save_data,
-
-          money =
-            EXCLUDED.money,
-
-          level =
-            EXCLUDED.level,
-
-          exp =
-            EXCLUDED.exp,
-
-          game_day =
-            EXCLUDED.game_day,
-
-          updated_at =
-            NOW()
-        `,
-
-        [
-          cleanPlayerId,
-
-          shopName,
-
-          JSON.stringify(
-            saveData
-          ),
-
-          money,
-
-          level,
-
-          exp,
-
-          gameDay
-        ]
-      );
-
-      console.log(
-        `💾 CLOUD SAVE: ${cleanPlayerId}`
-      );
-
-      return res.json({
-        ok: true,
-
-        saved: true,
-
-        playerId:
-          cleanPlayerId,
-
-        storage:
-          "supabase",
-
-        savedAt:
-          new Date()
-            .toISOString()
-      });
-
-    } catch (error) {
-      console.error("");
-      console.error(
-        "❌ CLOUD SAVE ERROR"
-      );
-      console.error(error);
-      console.error("");
-
-      return res
-        .status(500)
-        .json({
-          ok: false,
-          error:
-            "save_failed"
-        });
-    }
-  }
-);
-
-// ============================================================
-// CLOUD LOAD
-// ============================================================
-
-app.get(
-  "/api/load/:playerId",
-
-  async (req, res) => {
-    try {
-      const playerId =
-        String(
-          req.params.playerId ||
-          ""
-        )
-          .trim()
-          .slice(0, 150);
-
-      if (!playerId) {
-        return res
-          .status(400)
-          .json({
-            ok: false,
-            error:
-              "missing_player_id"
-          });
-      }
-
-      const result =
-        await pool.query(
-          `
-          SELECT
-
-            player_id,
-
-            shop_name,
-
-            save_data,
-
-            money,
-
-            level,
-
-            exp,
-
-            game_day,
-
-            created_at,
-
-            updated_at
-
-          FROM player_saves
-
-          WHERE player_id = $1
-
-          LIMIT 1
-          `,
-
-          [playerId]
-        );
-
-      if (
-        result.rows.length === 0
-      ) {
-        console.log(
-          `🆕 NEW PLAYER: ${playerId}`
-        );
-
-        return res.json({
-          ok: true,
-
-          found: false,
-
-          playerId,
-
-          saveData: null
-        });
-      }
-
-      const row =
-        result.rows[0];
-
-      console.log(
-        `☁️ CLOUD LOAD: ${playerId}`
-      );
-
-      return res.json({
-        ok: true,
-
-        found: true,
-
-        playerId:
-          row.player_id,
-
-        saveData:
-          row.save_data,
-
-        meta: {
-          shopName:
-            row.shop_name,
-
-          money:
-            row.money,
-
-          level:
-            row.level,
-
-          exp:
-            row.exp,
-
-          gameDay:
-            row.game_day,
-
-          createdAt:
-            row.created_at,
-
-          updatedAt:
-            row.updated_at
-        }
-      });
-
-    } catch (error) {
-      console.error("");
-      console.error(
-        "❌ CLOUD LOAD ERROR"
-      );
-      console.error(error);
-      console.error("");
-
-      return res
-        .status(500)
-        .json({
-          ok: false,
-
-          error:
-            "load_failed"
-        });
-    }
-  }
-);
-
-// ============================================================
-// DELETE SAVE
-// Development / reset endpoint
-// ============================================================
-
-app.delete(
-  "/api/save/:playerId",
-
-  async (req, res) => {
-    try {
-      const playerId =
-        String(
-          req.params.playerId ||
-          ""
-        )
-          .trim()
-          .slice(0, 150);
-
-      if (!playerId) {
-        return res
-          .status(400)
-          .json({
-            ok: false,
-            error:
-              "missing_player_id"
-          });
-      }
-
-      const result =
-        await pool.query(
-          `
-          DELETE FROM player_saves
-
-          WHERE player_id = $1
-          `,
-
-          [playerId]
-        );
-
-      console.log(
-        `🗑️ SAVE RESET: ${playerId}`
-      );
-
-      return res.json({
-        ok: true,
-
-        deleted:
-          result.rowCount > 0
-      });
-
-    } catch (error) {
-      console.error(
-        "❌ DELETE SAVE ERROR:",
-        error
-      );
-
-      return res
-        .status(500)
-        .json({
-          ok: false,
-          error:
-            "delete_failed"
-        });
-    }
-  }
-);
-
-// ============================================================
-// GEMINI HELPERS
+// HELPERS
 // ============================================================
 
 function sleep(ms) {
-  return new Promise(
-    resolve =>
-      setTimeout(
-        resolve,
-        ms
-      )
+  return new Promise(resolve =>
+    setTimeout(resolve, ms)
   );
 }
 
-function getStatus(error) {
+
+function getErrorStatus(error) {
   return (
     error?.status ||
     error?.response?.status ||
@@ -669,152 +69,142 @@ function getStatus(error) {
   );
 }
 
-// ============================================================
-// CLEAN CHAT HISTORY
-// ============================================================
 
 function cleanHistory(history) {
-  if (
-    !Array.isArray(history)
-  ) {
+  if (!Array.isArray(history)) {
     return [];
   }
 
   return history
-    .slice(-40)
-    .map(message => {
+    .slice(-30)
+    .map(item => {
+
       const role =
-        message?.role === "player" ||
-        message?.role === "shop" ||
-        message?.role === "user"
-
+        item?.role === "player"
           ? "SHOP"
-
-          : "CUSTOMER";
+          : item?.role === "npc"
+          ? "CUSTOMER"
+          : "SYSTEM";
 
       return {
         role,
-
-        text:
-          String(
-            message?.text ||
-            message?.message ||
-            ""
-          )
-            .trim()
-            .slice(0, 1200)
+        text: String(
+          item?.text || ""
+        ).slice(0, 1000)
       };
     })
-    .filter(
-      message =>
-        message.text.length > 0
+    .filter(item =>
+      item.text.trim().length > 0
     );
 }
 
+
 // ============================================================
-// CALL GEMINI
+// GEMINI CONFIG
 // ============================================================
 
-async function callGemini(
+function createGenerationConfig(systemInstruction) {
+
+  return {
+    systemInstruction,
+
+    temperature: 1.05,
+
+    maxOutputTokens: 350,
+
+    responseMimeType:
+      "application/json",
+
+    responseSchema: {
+
+      type: "object",
+
+      properties: {
+
+        message: {
+          type: "string"
+        },
+
+        trustDelta: {
+          type: "integer"
+        },
+
+        returnIntent: {
+          type: "string",
+          enum: [
+            "yes",
+            "maybe",
+            "no"
+          ]
+        },
+
+        conversationState: {
+          type: "string",
+          enum: [
+            "active",
+            "ended"
+          ]
+        }
+
+      },
+
+      required: [
+        "message",
+        "trustDelta",
+        "returnIntent",
+        "conversationState"
+      ]
+    }
+  };
+}
+
+
+// ============================================================
+// CALL GEMINI WITH FALLBACK
+// ============================================================
+
+async function callGemini({
   prompt,
   systemInstruction
-) {
-  if (!ai) {
-    throw new Error(
-      "GEMINI_API_KEY_NOT_CONFIGURED"
-    );
-  }
+}) {
 
   const models = [
     PRIMARY_MODEL,
     FALLBACK_MODEL
   ].filter(
-    (
-      model,
-      index,
-      array
-    ) =>
+    (model, index, arr) =>
       model &&
-      array.indexOf(model) ===
-        index
+      arr.indexOf(model) === index
   );
 
   let lastError = null;
 
-  for (
-    const model of models
-  ) {
+  for (const model of models) {
+
+    // Mỗi model thử tối đa 2 lần.
     for (
       let attempt = 1;
       attempt <= 2;
       attempt++
     ) {
+
       try {
+
         console.log(
-          `🤖 Gemini ${model} | attempt ${attempt}`
+          `🤖 Gemini: ${model} | lần ${attempt}`
         );
 
         const response =
           await ai.models.generateContent({
+
             model,
 
             contents: prompt,
 
-            config: {
-              systemInstruction,
-
-              temperature: 1.1,
-
-              maxOutputTokens: 400,
-
-              responseMimeType:
-                "application/json",
-
-              responseSchema: {
-                type:
-                  "object",
-
-                properties: {
-                  message: {
-                    type:
-                      "string"
-                  },
-
-                  trustDelta: {
-                    type:
-                      "integer"
-                  },
-
-                  returnIntent: {
-                    type:
-                      "string",
-
-                    enum: [
-                      "yes",
-                      "maybe",
-                      "no"
-                    ]
-                  },
-
-                  conversationState: {
-                    type:
-                      "string",
-
-                    enum: [
-                      "active",
-                      "ended"
-                    ]
-                  }
-                },
-
-                required: [
-                  "message",
-                  "trustDelta",
-                  "returnIntent",
-                  "conversationState"
-                ]
-              }
-            }
+            config:
+              createGenerationConfig(
+                systemInstruction
+              )
           });
 
         if (
@@ -822,7 +212,7 @@ async function callGemini(
           !response.text
         ) {
           throw new Error(
-            "EMPTY_GEMINI_RESPONSE"
+            "Gemini trả response rỗng."
           );
         }
 
@@ -836,35 +226,46 @@ async function callGemini(
         };
 
       } catch (error) {
+
         lastError = error;
 
         const status =
-          getStatus(error);
+          getErrorStatus(error);
 
         console.warn(
-          `⚠️ Gemini ${model}:`,
-          status ||
-          error?.message
+          `⚠️ Gemini ${model} lỗi`,
+          status || "",
+          error?.message || error
         );
 
-        // Temporary overload
+        // 503: model đang quá tải
+        // 429: rate limit/quota tạm thời
         if (
-          status === 429 ||
-          status === 503
+          status === 503 ||
+          status === 429
         ) {
-          if (
-            attempt < 2
-          ) {
-            await sleep(
-              900
+
+          if (attempt < 2) {
+
+            console.log(
+              "⏳ Chờ một chút rồi thử lại..."
             );
+
+            await sleep(700);
 
             continue;
           }
 
+          console.log(
+            "➡️ Chuyển sang model dự phòng..."
+          );
+
           break;
         }
 
+        // Các lỗi khác:
+        // API key, request không hợp lệ...
+        // Không retry vô ích.
         throw error;
       }
     }
@@ -873,37 +274,69 @@ async function callGemini(
   throw (
     lastError ||
     new Error(
-      "NO_GEMINI_MODEL_AVAILABLE"
+      "Không có Gemini model nào khả dụng."
     )
   );
 }
 
+
 // ============================================================
-// NPC AI CHAT
+// HEALTH CHECK
+// ============================================================
+
+app.get("/", (req, res) => {
+
+  res.json({
+
+    game:
+      "Little Laundry",
+
+    version:
+      "V49",
+
+    ai:
+      "Gemini",
+
+    primaryModel:
+      PRIMARY_MODEL,
+
+    fallbackModel:
+      FALLBACK_MODEL,
+
+    npcChat:
+      "ready"
+  });
+
+});
+
+
+// ============================================================
+// NPC CHAT
 // ============================================================
 
 app.post(
   "/api/npc-chat",
 
   async (req, res) => {
+
     try {
+
       const body =
         req.body || {};
 
       const situation =
         body.situation || {};
 
-      const npc =
+      const legacyNpc =
         body.npc || {};
 
       const playerMessage =
         String(
-          body.playerMessage ||
-          body.message ||
-          ""
+          body.playerMessage || ""
         ).trim();
 
       if (!playerMessage) {
+
         return res
           .status(400)
           .json({
@@ -912,301 +345,279 @@ app.post(
           });
       }
 
+
       // ======================================================
       // CUSTOMER DATA
       // ======================================================
 
-      const customerName =
-        situation.customerName ||
-        npc.name ||
-        situation.name ||
-        "Khách";
+      const customer = {
 
-      const stars =
-        Number(
-          situation.stars ??
-          npc.stars ??
-          0
-        );
+        name:
+          situation.customerName ||
+          legacyNpc.name ||
+          "Khách",
 
-      const originalReview =
-        String(
-          situation.originalReview ??
-          npc.review ??
-          situation.review ??
-          ""
-        );
+        stars:
+          Number(
+            situation.stars ??
+            legacyNpc.stars ??
+            0
+          ),
 
-      const trust =
-        Number(
-          situation.trust ??
-          npc.trust ??
-          50
-        );
+        review:
+          String(
+            situation.originalReview ??
+            legacyNpc.review ??
+            ""
+          ),
 
-      const returnIntent =
-        String(
-          situation.returnIntent ??
-          npc.returnIntent ??
-          "maybe"
-        );
+        trust:
+          Number(
+            situation.trust ??
+            legacyNpc.trust ??
+            50
+          ),
+
+        returnIntent:
+          String(
+            situation.returnIntent ??
+            legacyNpc.returnIntent ??
+            "maybe"
+          ),
+
+        laundryItems:
+          situation.laundryItems ??
+          null,
+
+        serviceEvents:
+          situation.serviceEvents ??
+          null,
+
+        serviceResult:
+          situation.serviceResult ??
+          null
+      };
+
+
+      // ======================================================
+      // CHAT HISTORY
+      // ======================================================
 
       const history =
         cleanHistory(
           body.history
         );
 
-      // ======================================================
-      // CHAT TRANSCRIPT
-      // ======================================================
-
       const transcript =
-        history.length
+        history.length > 0
 
           ? history
               .map(
-                message =>
-                  `${message.role}: ${message.text}`
+                item =>
+                  `${item.role}: ${item.text}`
               )
               .join("\n")
 
-          : "(Chưa có hội thoại trước đó.)";
+          : "(Chưa có lịch sử chat.)";
+
 
       // ======================================================
-      // SITUATION FACTS
+      // REAL GAME FACTS
       // ======================================================
 
       const facts =
         JSON.stringify(
           {
-            customerName,
 
-            stars,
+            customerName:
+              customer.name,
 
-            originalReview,
+            currentRating:
+              customer.stars,
 
-            trust,
+            originalReview:
+              customer.review,
 
-            returnIntent,
+            currentTrust:
+              customer.trust,
+
+            currentReturnIntent:
+              customer.returnIntent,
 
             laundryItems:
-              situation.laundryItems ??
-              situation.items ??
-              null,
-
-            washingMode:
-              situation.washingMode ??
-              null,
-
-            dryingMode:
-              situation.dryingMode ??
-              null,
+              customer.laundryItems,
 
             serviceEvents:
-              situation.serviceEvents ??
-              situation.events ??
-              null,
-
-            incident:
-              situation.incident ??
-              null,
-
-            incidentDecision:
-              situation.incidentDecision ??
-              null,
+              customer.serviceEvents,
 
             serviceResult:
-              situation.serviceResult ??
-              null,
+              customer.serviceResult
 
-            damagedItems:
-              situation.damagedItems ??
-              null,
-
-            compensation:
-              situation.compensation ??
-              null
           },
-
           null,
-
           2
         );
+
 
       // ======================================================
       // SYSTEM INSTRUCTION
       // ======================================================
 
       const systemInstruction = `
-Bạn điều khiển một khách hàng trong game
-mô phỏng tiệm giặt Little Laundry.
+Bạn đang điều khiển một khách hàng Việt Nam
+trong game mô phỏng tiệm giặt Little Laundry.
 
-Bạn đang nhắn tin trực tiếp với shop.
+Đây là cuộc trò chuyện tự do giữa KHÁCH và SHOP.
 
-MỤC TIÊU QUAN TRỌNG:
+====================================================
+NGUYÊN TẮC QUAN TRỌNG NHẤT
+====================================================
 
-Phản hồi phải giống một người Việt thật đang
-nhắn tin với một tiệm giặt.
+KHÔNG có personality cố định.
 
-KHÔNG sử dụng personality cố định.
-
-KHÔNG gán khách vào các role cố định như:
+KHÔNG gán khách vào các nhãn:
 
 friendly
-rude
+sassy
 sarcastic
-angry
+rude
 natural
+angry
 khó chiều
 mỏ hỗn
 
 KHÔNG sử dụng dialogue tree.
 
-KHÔNG chọn câu trả lời từ danh sách mẫu.
+KHÔNG chọn câu từ danh sách có sẵn.
 
-Hãy đọc:
+KHÔNG dùng canned reply.
 
-- tình huống
-- review
-- dịch vụ khách vừa nhận
-- đồ khách mang tới
-- sự cố
-- cách shop xử lý
-- toàn bộ lịch sử chat
-- tin nhắn mới nhất của shop
+Bạn phải tự suy luận phản ứng của khách
+dựa trên tình huống thực tế và cuộc hội thoại.
 
-rồi tự quyết định phản ứng.
+====================================================
+TRƯỚC KHI TRẢ LỜI
+====================================================
 
-================================================
+Phải xem:
 
-NGÔN NGỮ
+1. Review ban đầu của khách.
+2. Số sao khách đánh giá.
+3. Đồ khách đã mang đến.
+4. Kết quả dịch vụ.
+5. Sự cố đã xảy ra.
+6. Những gì khách đã nói.
+7. Những gì shop đã nói.
+8. Đặc biệt là tin nhắn mới nhất của shop.
 
-Khách nói tiếng Việt tự nhiên.
+Không phản ứng chỉ dựa vào vài từ khóa.
 
-Có thể:
+====================================================
+NÓI GIỐNG NGƯỜI THẬT
+====================================================
 
-vui
-bình thường
-ngại
-lạnh nhạt
-đùa
-cà khịa
-nói móc
-khó chịu
-bực
-cãi
-xin lỗi
-tha thứ
-không tha thứ
-kết thúc cuộc trò chuyện
+Hội thoại phải giống người Việt đang nhắn tin.
 
-Nhưng thái độ phải xuất phát từ ngữ cảnh.
+Không nói như chatbot chăm sóc khách hàng.
 
-================================================
+Khách có thể:
 
-HIỂU TIN NHẮN NGẮN
+- vui
+- bình thường
+- ít nói
+- nói nhiều
+- đùa
+- cà khịa
+- nói móc
+- ngạc nhiên
+- khó hiểu
+- khó chịu
+- bực
+- cãi lại
+- xin lỗi
+- tha thứ
+- không tha thứ
+- bỏ qua
+- đổi chủ đề nhẹ
+- mất hứng
+- kết thúc chat
 
-Các tin như:
+Tất cả phải xuất phát từ NGỮ CẢNH.
 
-ok
-ừ
-ủa
-hello
-cảm ơn
-???
-ai biết
-thì v đó
-rồi sao
-=)))
-haha
+====================================================
+TIN NHẮN NGẮN
+====================================================
 
-phải được hiểu dựa trên những gì hai bên
-vừa nói.
+Những tin như:
 
-KHÔNG mặc định tin nhắn ngắn là xúc phạm.
+"ok"
+"ừ"
+"ủa"
+"ủa chị má"
+"ai biết"
+"???"
+"m hiểu cái gì"
+"thì v đó"
+"hello"
+"cảm ơn"
+"tui cảm ơn"
 
-================================================
+không được xử lý độc lập.
 
-TRÁNH CHATBOT
+Phải đọc tin nhắn ngay trước đó.
 
-Không được liên tục nói những câu máy móc như:
+Ví dụ:
+
+CUSTOMER:
+"Cách shop xử lý lần này khá ổn."
+
+SHOP:
+"cảm ơn"
+
+Khách có thể phản ứng bình thường.
+
+Nhưng nếu SHOP tiếp tục:
+
+"tui cảm ơn"
+
+thì hãy hiểu theo diễn biến thực tế,
+không tự động nói:
 
 "Ừm, tui hiểu ý shop."
+
+====================================================
+CẤM FILLER VÔ NGHĨA
+====================================================
+
+Tránh các câu:
+
+"Ừm, tui hiểu ý shop."
+
+"À, vậy thì tui hiểu rồi."
+
+"Ủa, nói vậy rõ hơn đó."
 
 "Mình đang nghe nè."
 
 "Oke, nói tiếp đi."
 
-"Ủa, nói vậy rõ hơn đó."
-
 "Vậy tiếp theo shop xử lý sao?"
 
-Không phải tin nhắn nào cũng phải kết thúc
-bằng câu hỏi.
+nếu ngữ cảnh không thực sự cần.
 
-================================================
+====================================================
+KHÔNG HỎI LIÊN TỤC
+====================================================
 
-PHẢN ỨNG
+Không phải tin nào cũng phải hỏi.
 
-Nếu shop nói chuyện lịch sự,
-khách có thể nói chuyện bình thường.
-
-Nếu shop đùa,
-khách có thể đùa theo.
-
-Nếu shop cà khịa,
-khách có thể cà khịa lại.
-
-Nếu shop trả lời cộc,
-khách có thể thấy khó chịu,
-hoặc cũng có thể bỏ qua tùy tình huống.
-
-Nếu shop xúc phạm,
-khách có thể nổi nóng,
-mất thiện cảm hoặc kết thúc chat.
-
-Nếu shop xin lỗi hợp lý,
-khách có thể dịu xuống.
-
-Nếu shop xử lý sự cố tốt,
-khách có thể ghi nhận.
-
-Nếu shop xử lý tệ,
-khách có thể phàn nàn.
-
-================================================
-
-BỘ NHỚ
-
-Không quên những gì vừa nói.
-
-Không hỏi lại chuyện đã được giải thích.
-
-Không tự mâu thuẫn.
-
-Không lặp lại cùng câu mở đầu.
-
-Không lặp emoji liên tục.
-
-Không lặp punchline.
-
-Không liên tục hỏi:
-
-"shop xử lý sao?"
-
-================================================
-
-ĐỘ DÀI
-
-Độ dài phải thay đổi tự nhiên.
-
-Có thể chỉ:
+Khách có thể chỉ trả lời:
 
 "Ủa?"
 
-"Rồi?"
-
 "=)))"
+
+"Rồi?"
 
 "Ờ."
 
@@ -1214,76 +625,276 @@ Có thể chỉ:
 
 "Biết rồi."
 
-Hoặc một câu.
+hoặc một phản ứng khác phù hợp.
 
-Hoặc 2-3 câu khi tình huống cần giải thích.
+====================================================
+SHOP NÓI CỘC
+====================================================
 
-================================================
+Tin nhắn ngắn không tự động là xúc phạm.
 
-REVIEW
+Ví dụ:
+
+"ok"
+"ừ"
+"rồi"
+
+Có lúc khách thấy bình thường.
+
+Có lúc khách thấy lạnh lùng.
+
+Có lúc khách cà khịa.
+
+Có lúc khách không quan tâm.
+
+Hãy tự suy luận.
+
+====================================================
+SHOP CÀ KHỊA / NÓI MÓC
+====================================================
+
+Nếu shop cà khịa:
+
+khách có thể cà khịa lại.
+
+Nếu shop đùa:
+
+khách có thể đùa theo.
+
+Nếu shop nói hơi hỗn:
+
+khách có thể bật lại.
+
+Không bắt buộc.
+
+Phải dựa vào diễn biến trước đó.
+
+====================================================
+SHOP XÚC PHẠM
+====================================================
+
+Nếu shop xúc phạm khách,
+khách có thể:
+
+- nổi nóng
+- cãi lại
+- nói móc
+- chửi nhẹ lại
+- mất thiện cảm
+- không muốn quay lại
+- kết thúc cuộc trò chuyện
+
+Không dùng lời thù ghét nhắm vào nhóm người.
+
+Không đe dọa bạo lực.
+
+====================================================
+SHOP XIN LỖI
+====================================================
+
+Nếu shop xin lỗi thật sự:
+
+khách có thể dịu xuống.
+
+Nhưng không bắt buộc phải tha thứ ngay.
+
+Nếu sự việc nghiêm trọng,
+khách vẫn có thể còn khó chịu.
+
+====================================================
+NGÔN NGỮ ĐỜI THƯỜNG
+====================================================
+
+Có thể sử dụng tự nhiên:
+
+ủa
+ê
+trời
+bà
+má
+cha nội
+alo
+rồi
+trời ơi
+
+Có thể dùng:
+
+=))
+=)))
+😭
+🙂
+🤣
+😌
+
+nhưng không spam.
+
+Không cố tình nhét tiếng lóng vào mọi câu.
+
+====================================================
+MEMORY
+====================================================
+
+Phải nhớ nội dung vừa nói.
+
+Không hỏi lại việc đã được trả lời.
+
+Không tự mâu thuẫn.
+
+Nếu hai bên đang cãi nhau,
+không tự nhiên quay sang giọng
+"chăm sóc khách hàng".
+
+Nếu vừa làm hòa,
+không tự nổi nóng lại
+nếu không có lý do mới.
+
+====================================================
+KHÔNG LẶP
+====================================================
+
+Không lặp:
+
+- câu
+- cách mở đầu
+- cách kết thúc
+- punchline
+- emoji
+- câu hỏi
+- kiểu cà khịa
+
+Nếu vừa dùng "Ủa" nhiều lần,
+hãy thay đổi cách nói.
+
+====================================================
+ĐỘ DÀI
+====================================================
+
+Độ dài phải tự nhiên.
+
+Có lúc:
+
+1-3 từ.
+
+Có lúc:
+
+1 câu.
+
+Có lúc:
+
+2-3 câu.
+
+Không phải tin nào cũng dài bằng nhau.
+
+====================================================
+REVIEW VÀ TRẢI NGHIỆM
+====================================================
 
 Review ban đầu chỉ là bối cảnh.
 
-Không cần nhắc review trong mọi tin nhắn.
+Không cần nhắc lại review trong mọi tin nhắn.
 
-================================================
+Nếu cuộc trò chuyện làm khách thay đổi cảm nhận,
+thái độ có thể thay đổi dần.
 
+====================================================
 TRUST
+====================================================
 
-trustDelta nằm trong:
+trustDelta phải là số nguyên:
 
--8 đến +8
+-8 đến +8.
 
-Tin nhắn bình thường:
-thường khoảng -1 đến +1.
+Nó phản ánh ảnh hưởng của
+TIN SHOP MỚI NHẤT trong bối cảnh cuộc trò chuyện.
 
-Shop xử lý tốt:
-có thể +2 đến +8.
+Ví dụ:
 
-Shop xử lý tệ:
-có thể -2 đến -8.
+shop xử lý tốt:
+có thể tăng.
 
-================================================
+shop xin lỗi hợp lý:
+có thể tăng.
 
+shop nói bình thường:
+thường gần 0.
+
+shop đổ lỗi vô lý:
+có thể giảm.
+
+shop xúc phạm:
+có thể giảm mạnh.
+
+Không cộng trust chỉ vì shop nói dài.
+
+Không trừ trust chỉ vì shop nói ngắn.
+
+====================================================
 RETURN INTENT
+====================================================
+
+returnIntent:
+
+yes
+maybe
+no
 
 yes:
-khách muốn quay lại.
+hiện có xu hướng quay lại.
 
 maybe:
-khách chưa chắc.
+chưa chắc.
 
 no:
-khách không muốn quay lại.
+hiện không muốn quay lại.
 
-================================================
+Nó có thể thay đổi theo cuộc hội thoại.
 
-CONVERSATION STATE
+====================================================
+KẾT THÚC CHAT
+====================================================
 
-active:
-cuộc trò chuyện vẫn tiếp tục.
+conversationState:
 
-ended:
-khách thực sự muốn dừng nói chuyện.
+active
+hoặc
+ended
 
-================================================
+Chỉ ended khi khách thật sự
+không muốn nói tiếp.
 
-GAME SECURITY
+Ví dụ:
 
-Bạn KHÔNG được tự:
+shop xúc phạm liên tục.
 
-cộng tiền
-trừ tiền
-cộng EXP
-sửa level
-sửa ngày
-sửa số sao
-thêm vật phẩm
-xóa vật phẩm
-mở khóa máy
-mở tầng
+khách đã nói lời kết thúc rõ ràng.
 
-Bạn chỉ được quyết định:
+cuộc trò chuyện đã kết thúc tự nhiên.
+
+Không ended chỉ vì:
+
+"ok"
+
+"ừ"
+
+"cảm ơn"
+
+====================================================
+GAMEPLAY
+====================================================
+
+KHÔNG tự:
+
+- cộng tiền
+- trừ tiền
+- cộng XP
+- trừ XP
+- thêm item
+- xóa item
+- tăng level
+- giảm level
+- sửa số sao
+
+Bạn chỉ trả:
 
 message
 trustDelta
@@ -1291,38 +902,38 @@ returnIntent
 conversationState
 `;
 
+
       // ======================================================
-      // USER PROMPT
+      // PROMPT
       // ======================================================
 
       const prompt = `
-THÔNG TIN KHÁCH:
+====================================================
+THÔNG TIN KHÁCH / ĐƠN HÀNG
+====================================================
 
 ${facts}
 
-================================
-
-LỊCH SỬ CHAT:
+====================================================
+LỊCH SỬ HỘI THOẠI
+====================================================
 
 ${transcript}
 
-================================
+====================================================
+TIN NHẮN SHOP VỪA GỬI
+====================================================
 
-SHOP VỪA NHẮN:
+${JSON.stringify(playerMessage)}
 
-${JSON.stringify(
-  playerMessage
-)}
+====================================================
+NHIỆM VỤ
+====================================================
 
-================================
+Hãy phản ứng như khách hàng thật
+dựa trên toàn bộ ngữ cảnh trên.
 
-Hãy phản ứng như một khách hàng thật.
-
-Đọc kỹ lịch sử trước khi trả lời.
-
-Không nói như chatbot.
-
-Không bắt buộc phải hỏi lại shop.
+Không được sử dụng câu trả lời mẫu.
 
 Chỉ trả JSON hợp lệ.
 
@@ -1330,40 +941,48 @@ Không markdown.
 
 Không giải thích.
 
-FORMAT:
+Format:
 
 {
-  "message": "tin nhắn của khách",
+  "message": "Tin nhắn khách trả lời",
   "trustDelta": 0,
   "returnIntent": "maybe",
   "conversationState": "active"
 }
 `;
 
+
       // ======================================================
-      // CALL AI
+      // CALL GEMINI
       // ======================================================
 
       const {
         response,
         model
       } =
-        await callGemini(
+        await callGemini({
           prompt,
           systemInstruction
-        );
+        });
+
+
+      // ======================================================
+      // READ RESPONSE
+      // ======================================================
 
       const raw =
         String(
-          response.text ||
-          ""
+          response.text || ""
         ).trim();
 
+      console.log("");
       console.log(
-        `💬 ${customerName} [${model}]`
+        `💬 ${customer.name} via ${model}`
       );
 
       console.log(raw);
+      console.log("");
+
 
       // ======================================================
       // PARSE JSON
@@ -1372,14 +991,17 @@ FORMAT:
       let data;
 
       try {
+
         data =
           JSON.parse(raw);
 
       } catch (error) {
+
         console.error(
-          "❌ Invalid Gemini JSON:",
-          raw
+          "❌ GEMINI JSON PARSE ERROR"
         );
+
+        console.error(raw);
 
         return res
           .status(502)
@@ -1389,8 +1011,9 @@ FORMAT:
           });
       }
 
+
       // ======================================================
-      // VALIDATE MESSAGE
+      // MESSAGE VALIDATION
       // ======================================================
 
       if (
@@ -1398,6 +1021,7 @@ FORMAT:
           "string" ||
         !data.message.trim()
       ) {
+
         return res
           .status(502)
           .json({
@@ -1409,32 +1033,32 @@ FORMAT:
       data.message =
         data.message
           .trim()
-          .slice(
-            0,
-            1200
-          );
+          .slice(0, 1000);
+
 
       // ======================================================
-      // VALIDATE TRUST
+      // TRUST VALIDATION
       // ======================================================
+
+      data.trustDelta =
+        Math.round(
+          Number(
+            data.trustDelta
+          ) || 0
+        );
 
       data.trustDelta =
         Math.max(
           -8,
-
           Math.min(
             8,
-
-            Math.round(
-              Number(
-                data.trustDelta
-              ) || 0
-            )
+            data.trustDelta
           )
         );
 
+
       // ======================================================
-      // VALIDATE RETURN INTENT
+      // RETURN INTENT VALIDATION
       // ======================================================
 
       if (
@@ -1446,12 +1070,14 @@ FORMAT:
           data.returnIntent
         )
       ) {
+
         data.returnIntent =
           "maybe";
       }
 
+
       // ======================================================
-      // VALIDATE CONVERSATION
+      // CONVERSATION STATE VALIDATION
       // ======================================================
 
       if (
@@ -1462,15 +1088,18 @@ FORMAT:
           data.conversationState
         )
       ) {
+
         data.conversationState =
           "active";
       }
 
+
       // ======================================================
-      // RESPONSE
+      // SEND TO GAME
       // ======================================================
 
       return res.json({
+
         message:
           data.message,
 
@@ -1483,46 +1112,72 @@ FORMAT:
         conversationState:
           data.conversationState,
 
+        // Debug để biết Gemini model nào trả lời.
         aiModel:
           model
       });
 
+
     } catch (error) {
-      console.error("");
-      console.error(
-        "❌ NPC CHAT ERROR"
-      );
-      console.error(error);
-      console.error("");
 
       const status =
-        getStatus(error);
+        getErrorStatus(error);
 
-      if (
-        status === 429 ||
-        status === 503
-      ) {
+      console.error("");
+      console.error(
+        "========================================"
+      );
+
+      console.error(
+        "❌ LITTLE LAUNDRY GEMINI ERROR"
+      );
+
+      console.error(
+        "Status:",
+        status
+      );
+
+      console.error(
+        error
+      );
+
+      console.error(
+        "========================================"
+      );
+
+      console.error("");
+
+
+      // ================================================
+      // KHÔNG FAKE NPC REPLY
+      // ================================================
+      // Nếu AI lỗi thì trả lỗi thật cho frontend.
+      // Không tạo:
+      // "Ừm tui hiểu..."
+      // "Ủa rồi sao nữa..."
+      // ================================================
+
+      if (status === 429) {
+
         return res
           .status(503)
           .json({
             error:
-              "gemini_temporarily_unavailable"
+              "gemini_rate_limited",
+            message:
+              "Gemini đang giới hạn lượt gọi."
           });
       }
 
-      if (
-        String(
-          error?.message ||
-          ""
-        ).includes(
-          "GEMINI_API_KEY"
-        )
-      ) {
+      if (status === 503) {
+
         return res
           .status(503)
           .json({
             error:
-              "gemini_not_configured"
+              "gemini_busy",
+            message:
+              "Gemini đang quá tải tạm thời."
           });
       }
 
@@ -1530,163 +1185,88 @@ FORMAT:
         .status(500)
         .json({
           error:
-            "gemini_failed"
+            "gemini_failed",
+          message:
+            error?.message ||
+            "Gemini API failed."
         });
     }
   }
 );
 
+
 // ============================================================
-// FRONTEND FALLBACK
+// 404
 // ============================================================
 
-app.get(
-  /.*/,
+app.use((req, res) => {
 
-  (req, res) => {
-    res.sendFile(
-      path.join(
-        publicDir,
-        "index.html"
-      )
-    );
-  }
-);
+  res.status(404).json({
+    error:
+      "not_found"
+  });
+
+});
+
 
 // ============================================================
 // START SERVER
 // ============================================================
 
-async function startServer() {
-  try {
+app.listen(
+  PORT,
+
+  () => {
+
     console.log("");
     console.log(
       "========================================"
     );
+
     console.log(
-      " 🧺 LITTLE LAUNDRY STARTING..."
+      " LITTLE LAUNDRY AI V49 - GEMINI"
     );
+
     console.log(
       "========================================"
     );
 
-    await initDatabase();
-
-    app.listen(
-      PORT,
-      "0.0.0.0",
-
-      () => {
-        console.log("");
-        console.log(
-          "========================================"
-        );
-
-        console.log(
-          " 🧺 LITTLE LAUNDRY WEB SERVER"
-        );
-
-        console.log(
-          "========================================"
-        );
-
-        console.log(
-          `🌐 Port: ${PORT}`
-        );
-
-        console.log(
-          "☁️ Database: SUPABASE POSTGRESQL"
-        );
-
-        console.log(
-          "💾 Cloud Save: READY"
-        );
-
-        console.log(
-          `🤖 Gemini: ${
-            ai
-              ? "READY"
-              : "NO KEY"
-          }`
-        );
-
-        console.log(
-          `🧠 Primary: ${PRIMARY_MODEL}`
-        );
-
-        console.log(
-          `🛟 Fallback: ${FALLBACK_MODEL}`
-        );
-
-        console.log(
-          "🎮 Game: public/index.html"
-        );
-
-        console.log(
-          "========================================"
-        );
-
-        console.log("");
-      }
+    console.log(
+      ` Server: http://localhost:${PORT}`
     );
 
-  } catch (error) {
-    console.error("");
-    console.error(
-      "❌ SERVER START FAILED"
+    console.log(
+      ` Primary: ${PRIMARY_MODEL}`
     );
-    console.error(error);
-    console.error("");
 
-    process.exit(1);
-  }
-}
-
-// ============================================================
-// DATABASE ERROR HANDLER
-// ============================================================
-
-pool.on(
-  "error",
-
-  error => {
-    console.error(
-      "❌ PostgreSQL Pool Error:",
-      error
+    console.log(
+      ` Fallback: ${FALLBACK_MODEL}`
     );
+
+    console.log(
+      " NPC Context Chat: READY"
+    );
+
+    console.log(
+      " Fixed Personality: OFF"
+    );
+
+    console.log(
+      " Dialogue Tree: OFF"
+    );
+
+    console.log(
+      " Fake NPC Fallback: OFF"
+    );
+
+    console.log(
+      " Context Memory: 30 messages"
+    );
+
+    console.log(
+      "========================================"
+    );
+
+    console.log("");
   }
 );
-
-// ============================================================
-// GRACEFUL SHUTDOWN
-// ============================================================
-
-async function shutdown() {
-  console.log(
-    "🛑 Shutting down..."
-  );
-
-  try {
-    await pool.end();
-  } catch (error) {
-    console.error(error);
-  }
-
-  process.exit(0);
-}
-
-process.on(
-  "SIGTERM",
-  shutdown
-);
-
-process.on(
-  "SIGINT",
-  shutdown
-);
-
-// ============================================================
-// GO
-// ============================================================
-
-startServer();
