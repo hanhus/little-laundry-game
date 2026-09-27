@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Little Laundry">
 <meta name="theme-color" content="#1a1c2e">
-<title>Little Laundry V60 - Management Overhaul</title>
+<title>PIXEL TEST - Little Laundry - Living Customers V46</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1774,1119 +1774,46 @@ body.shop-closed-v17 #closedOverlayV17{opacity:1}
 .v35review{padding:13px;border-bottom:1px solid #e8eaf0;background:#fff}.v35reviewtop{display:flex;justify-content:space-between;font-weight:800}.v35stars{color:#f59e0b}.v35review p{margin:7px 0;color:#555f70}
 </style>
 
-
-<style media="not all" id="v55-mobile-compact-fix" data-disabled-v58="1">
-/* V55: compact portrait controls + smaller storefront/machines */
-@media (max-width: 600px) and (orientation: portrait) {
-  html, body { width:100%; max-width:100%; overflow-x:hidden !important; }
-
-  /* Leave real room for Safari + the game dock. */
-  #gameStage {
-    min-height: 0 !important;
-    padding-bottom: 118px !important;
-    overflow: hidden !important;
-  }
-
-  /* Storefront/entrance: mobile is scenery, not the main object. */
-  #isoScene .shop-building,
-  #isoScene .storefront,
-  #isoScene .shop-front,
-  #isoScene [class*="storefront"],
-  #isoScene [class*="shop-building"],
-  #isoScene [class*="entrance"] {
-    transform: scale(.58) !important;
-    transform-origin: left top !important;
-  }
-
-  /* Machines: reduce visual footprint without changing their game coordinates. */
-  #isoScene .machine,
-  #isoScene .washer,
-  #isoScene .dryer,
-  #isoScene [class*="machine"],
-  #isoScene [class*="washer"],
-  #isoScene [class*="dryer"] {
-    --mobile-object-scale: .68;
-  }
-  #isoScene .machine > *,
-  #isoScene .washer > *,
-  #isoScene .dryer > * {
-    max-width: 100%;
-  }
-
-  /* V54 quick controls: smaller and guaranteed to fit one phone width. */
-  #v54QuickBar, .v54-quickbar, #mobileQuickBar, .mobile-quickbar {
-    position: fixed !important;
-    left: 6px !important;
-    right: 6px !important;
-    bottom: calc(61px + env(safe-area-inset-bottom, 0px)) !important;
-    width: auto !important;
-    height: 50px !important;
-    display: grid !important;
-    grid-template-columns: repeat(5, minmax(0,1fr)) !important;
-    gap: 4px !important;
-    z-index: 160 !important;
-    padding: 0 !important;
-    pointer-events: auto !important;
-  }
-  #v54QuickBar button, .v54-quickbar button,
-  #mobileQuickBar button, .mobile-quickbar button {
-    min-width:0 !important; width:100% !important; height:48px !important;
-    padding:4px 2px !important; margin:0 !important;
-    border-radius:13px !important; font-size:9px !important;
-    line-height:1.05 !important; white-space:normal !important;
-    overflow:hidden !important;
-  }
-  #v54QuickBar button > :first-child, .v54-quickbar button > :first-child,
-  #mobileQuickBar button > :first-child, .mobile-quickbar button > :first-child {
-    font-size:18px !important; line-height:18px !important;
-  }
-
-  /* Original six-button dock also becomes genuinely mobile-sized. */
-  body > nav, nav.safe-area-bottom {
-    min-height:56px !important;
-    height:56px !important;
-    padding:3px 2px calc(3px + env(safe-area-inset-bottom,0px)) !important;
-    display:grid !important;
-    grid-template-columns:repeat(6,minmax(0,1fr)) !important;
-    gap:0 !important;
-    overflow:visible !important;
-    z-index:155 !important;
-  }
-  body > nav .dock-btn, nav.safe-area-bottom .dock-btn {
-    min-width:0 !important; padding:2px 0 !important; gap:0 !important;
-  }
-  body > nav .dock-btn > span:first-child,
-  nav.safe-area-bottom .dock-btn > span:first-child { font-size:18px !important; line-height:20px !important; }
-  body > nav .dock-btn > span:nth-child(2),
-  nav.safe-area-bottom .dock-btn > span:nth-child(2) {
-    font-size:8px !important; line-height:10px !important;
-    white-space:nowrap !important;
-  }
-
-  /* Phone/review chat: keep composer above iOS keyboard and make it touchable. */
-  #phoneV16.open, #modalPhone.active, #modalPhone.flex {
-    height: var(--vvh, 100dvh) !important;
-    max-height: var(--vvh, 100dvh) !important;
-  }
-  #chatV16.open { height:100% !important; min-height:0 !important; }
-  #chatV16 .chat-log {
-    min-height:0 !important;
-    overflow-y:auto !important;
-    -webkit-overflow-scrolling:touch !important;
-    padding-bottom:76px !important;
-  }
-  #chatV16 .chat-compose {
-    position:sticky !important; bottom:0 !important; z-index:300 !important;
-    display:grid !important; grid-template-columns:minmax(0,1fr) 66px !important;
-    gap:7px !important; padding:8px !important;
-    padding-bottom:calc(8px + env(safe-area-inset-bottom,0px)) !important;
-    background:white !important; pointer-events:auto !important;
-  }
-  #chatInputV16 {
-    width:100% !important; min-width:0 !important; height:42px !important;
-    font-size:16px !important; touch-action:manipulation !important;
-    pointer-events:auto !important; user-select:text !important; -webkit-user-select:text !important;
-  }
-  #chatV16 .chat-compose button {
-    height:42px !important; min-width:0 !important; pointer-events:auto !important;
-    touch-action:manipulation !important;
-  }
-
-  /* Notifications must not cover the whole top toolbar. */
-  .toast, [class*="toast"], #toastContainer > * {
-    max-width:min(76vw,300px) !important;
-    font-size:11px !important;
-  }
+<style id="pixel-edition-test">
+/* LITTLE LAUNDRY PIXEL EDITION — visual test layer */
+:root{--px-navy:#11162b;--px-blue:#315caa;--px-cream:#f7e3bb;--px-floor:#e8c88f;--px-purple:#7c3aed;--px-ink:#22233a}
+html,body{image-rendering:pixelated;image-rendering:crisp-edges;background:#0d1224!important}
+body{font-family:"Courier New",monospace!important;letter-spacing:-.02em}
+header{background:var(--px-navy)!important;backdrop-filter:none!important;border-bottom:4px solid #080b17!important;box-shadow:0 4px 0 #253050!important}
+header *{text-shadow:2px 2px 0 #0006}
+header .rounded-2xl,header .rounded-full,header .rounded-xl,header .rounded-md{border-radius:3px!important;box-shadow:3px 3px 0 #070a15!important;border:2px solid #566080!important}
+#gameStage{background:#f1dfbd!important}
+#streetWindow{background:#9ed8ed!important;border:5px solid #f7e8c9!important;box-shadow:0 0 0 3px #8a674a,6px 6px 0 #0002!important;border-radius:0!important}
+#streetWindow:before{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(90deg,transparent 49%,#7692a3 49% 51%,transparent 51%),linear-gradient(0deg,transparent 49%,#7692a3 49% 51%,transparent 51%);opacity:.45}
+#isoContainer{background:repeating-linear-gradient(0deg,#e7c38c 0 47px,#d8ad73 48px 50px),repeating-linear-gradient(90deg,transparent 0 47px,#c99961 48px 50px)!important;box-shadow:inset 0 6px 0 #b47c4d!important}
+#isoScene{filter:saturate(.95) contrast(1.06)}
+/* pixel-block all shop objects without touching gameplay */
+#isoScene [class*="machine"],#isoScene [class*="washer"],#isoScene [class*="dryer"]{border-radius:4px!important;border:3px solid #27364d!important;box-shadow:5px 5px 0 #17203355!important;filter:saturate(.9) contrast(1.12)!important}
+#isoScene [class*="machine"]:after{image-rendering:pixelated}
+#isoScene button,#isoScene [class*="btn"]{border-radius:3px!important;border:2px solid #fff!important;box-shadow:3px 3px 0 #3e3158!important;font-family:"Courier New",monospace!important;font-weight:900!important}
+/* storefront becomes compact pixel facade */
+#isoScene [class*="storefront"],#isoScene [class*="entrance"],#isoScene [class*="door"]{border-radius:2px!important;filter:saturate(.9) contrast(1.08)!important}
+/* NPC pixel treatment */
+#isoScene [class*="npc"],#isoScene [class*="customer"],#isoScene [class*="staff"]{image-rendering:pixelated!important;filter:saturate(1.1) contrast(1.08) drop-shadow(3px 3px 0 #0003)!important}
+/* dialogs/cards */
+.modal-layer>div,#phoneV16,#lifePanelV20,#bizPanelV22,#mgV23,.v35box,#v35Alert{border-radius:4px!important;border:4px solid #2d3150!important;box-shadow:8px 8px 0 #10142799!important;font-family:"Courier New",monospace!important}
+.modal-layer button,#phoneV16 button,.v35choice,#v35Alert button{border-radius:3px!important;box-shadow:3px 3px 0 #24263c55!important}
+/* Dock */
+nav{background:#151a2d!important;backdrop-filter:none!important;border-top:4px solid #070a14!important;box-shadow:0 -4px 0 #2e3756!important;padding:7px 10px!important}
+nav .dock-btn{color:#e6e8f4!important;background:#252c46!important;border:2px solid #4c587d!important;border-radius:3px!important;box-shadow:3px 3px 0 #080b15!important;min-width:92px;padding:7px 12px!important}
+nav .dock-btn.active{background:#7747d9!important;color:white!important;border-color:#b899ff!important;transform:translate(-1px,-1px)}
+nav .dock-btn span:first-child{font-size:20px!important;filter:none!important}
+/* add pixel title plate */
+#gameStage:before{content:"PIXEL EDITION • TEST BUILD";position:absolute;left:14px;top:14px;z-index:29;background:#263b72;color:#fff;padding:7px 10px;border:3px solid #fff;box-shadow:4px 4px 0 #17213e;font:900 10px/1 "Courier New",monospace;pointer-events:none}
+/* Mobile */
+@media(max-width:700px){
+ header{min-height:76px!important;padding:8px!important} header>div:first-child{gap:7px!important} header>div:first-child>div:first-child{width:34px!important;height:34px!important}
+ header>div:last-child{gap:4px!important} header>div:last-child>div{padding:5px 6px!important} #langToggleBtn{padding:6px!important}
+ #gameStage:before{font-size:7px;top:8px;left:7px;padding:5px}
+ nav{overflow-x:auto!important;justify-content:flex-start!important;gap:6px!important} nav .dock-btn{min-width:72px!important;padding:5px 7px!important;flex:0 0 auto!important} nav .dock-btn span:last-child{font-size:8px!important}
+ #isoContainer{touch-action:pan-x pan-y!important}
 }
 </style>
-<script type="application/x-v58-disabled" id="v55-mobile-runtime-fix" data-disabled-v58="1">
-(function(){
-  function setVVH(){
-    var h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
-    document.documentElement.style.setProperty('--vvh', h + 'px');
-  }
-  setVVH();
-  addEventListener('resize', setVVH, {passive:true});
-  if(window.visualViewport){
-    visualViewport.addEventListener('resize', setVVH, {passive:true});
-    visualViewport.addEventListener('scroll', setVVH, {passive:true});
-  }
-
-  /* Scale the visual inside machine wrappers, preserving absolute x/y positioning. */
-  function compactObjects(){
-    if(innerWidth > 600) return;
-    var scene=document.getElementById('isoScene'); if(!scene) return;
-    scene.querySelectorAll('.machine,.washer,.dryer,[class*="machine"],[class*="washer"],[class*="dryer"]').forEach(function(el){
-      if(el.dataset.v55scaled) return;
-      /* only scale positioned game objects, not modal/menu rows with similar class names */
-      var cs=getComputedStyle(el);
-      if(cs.position==='absolute' || el.closest('#isoScene')){
-        var old=el.style.transform || '';
-        if(!/scale\(/.test(old)){
-          el.style.transform = old + ' scale(.68)';
-          el.style.transformOrigin='center bottom';
-        }
-        el.dataset.v55scaled='1';
-      }
-    });
-  }
-  addEventListener('load', function(){setTimeout(compactObjects,700); setTimeout(compactObjects,1800);});
-  new MutationObserver(function(){compactObjects();}).observe(document.documentElement,{subtree:true,childList:true});
-
-  /* iOS: focus composer and keep latest messages visible. */
-  document.addEventListener('touchend', function(e){
-    var input=e.target.closest && e.target.closest('#chatInputV16');
-    if(input){ setTimeout(function(){ input.focus(); },0); }
-  }, {passive:true});
-})();
-</script>
-
-
-<style media="not all" id="v56-mobile-panorama" data-disabled-v58="1">
-@media (max-width:600px) and (orientation:portrait){
-  :root{ --v56-dock:48px; --v56-actions:42px; }
-
-  /* Compact HUD / top controls */
-  header{ min-height:58px!important; max-height:72px!important; padding:4px 6px!important; }
-  header img, header .text-3xl, header .text-4xl{ transform:scale(.72); transform-origin:center; }
-  header button{ min-height:30px!important; padding:3px 7px!important; font-size:9px!important; }
-
-  /* The shop becomes a horizontal viewport. User swipes left/right to inspect it. */
-  #gameStage{
-    overflow:hidden!important;
-    padding-bottom:calc(var(--v56-dock) + var(--v56-actions) + 8px)!important;
-    touch-action:pan-x pan-y!important;
-  }
-  #isoContainer{
-    overflow-x:auto!important;
-    overflow-y:hidden!important;
-    -webkit-overflow-scrolling:touch!important;
-    overscroll-behavior-x:contain!important;
-    touch-action:pan-x!important;
-    scrollbar-width:none!important;
-  }
-  #isoContainer::-webkit-scrollbar{display:none!important;}
-  #isoScene{
-    min-width:1050px!important;
-    width:1050px!important;
-    transform-origin:left top!important;
-  }
-
-  /* Much smaller scenery */
-  #isoScene .shop-building,#isoScene .storefront,#isoScene .shop-front,
-  #isoScene [class*="storefront"],#isoScene [class*="shop-building"],#isoScene [class*="entrance"]{
-    transform:scale(.42)!important;
-    transform-origin:left top!important;
-  }
-
-  /* Machines are intentionally tiny on phone; position is preserved. */
-  #isoScene .machine,#isoScene .washer,#isoScene .dryer,
-  #isoScene [class*="machine"],#isoScene [class*="washer"],#isoScene [class*="dryer"]{
-    transform:scale(.44)!important;
-    transform-origin:center bottom!important;
-  }
-
-  /* NPCs/bubbles smaller, but text still readable */
-  #isoScene .npc,#isoScene [class*="customer"],#isoScene [class*="npc"]{
-    transform:scale(.62)!important;
-    transform-origin:center bottom!important;
-  }
-  #isoScene .speech-bubble,#isoScene [class*="bubble"]{
-    max-width:150px!important;font-size:9px!important;line-height:1.2!important;
-  }
-
-  /* Windows/top scenery */
-  #streetWindow{ height:115px!important; }
-  #streetWindow *{ font-size:8px!important; }
-
-  /* Logical mobile action row:
-     Shop state | Orders | Phone | Decor | Upgrade */
-  #v54QuickBar,.v54-quickbar,#mobileQuickBar,.mobile-quickbar{
-    position:fixed!important;left:5px!important;right:5px!important;
-    bottom:calc(var(--v56-dock) + env(safe-area-inset-bottom,0px) + 3px)!important;
-    height:var(--v56-actions)!important;
-    display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
-    gap:3px!important;padding:0!important;z-index:300!important;
-  }
-  #v54QuickBar button,.v54-quickbar button,#mobileQuickBar button,.mobile-quickbar button{
-    height:40px!important;min-width:0!important;padding:2px!important;margin:0!important;
-    border-radius:10px!important;font-size:7.5px!important;line-height:9px!important;
-    white-space:normal!important;
-  }
-  #v54QuickBar button > :first-child,.v54-quickbar button > :first-child,
-  #mobileQuickBar button > :first-child,.mobile-quickbar button > :first-child{
-    font-size:14px!important;line-height:15px!important;
-  }
-
-  /* Main dock: 6 destinations, compact and always visible */
-  body>nav,nav.safe-area-bottom{
-    position:fixed!important;left:0!important;right:0!important;bottom:0!important;
-    height:calc(var(--v56-dock) + env(safe-area-inset-bottom,0px))!important;
-    min-height:var(--v56-dock)!important;
-    display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;
-    padding:2px 1px env(safe-area-inset-bottom,0px)!important;z-index:310!important;
-  }
-  body>nav .dock-btn,nav.safe-area-bottom .dock-btn{
-    min-width:0!important;padding:1px 0!important;gap:0!important;
-  }
-  body>nav .dock-btn>span:first-child,nav.safe-area-bottom .dock-btn>span:first-child{
-    font-size:15px!important;line-height:17px!important;
-  }
-  body>nav .dock-btn>span:nth-child(2),nav.safe-area-bottom .dock-btn>span:nth-child(2){
-    font-size:7px!important;line-height:8px!important;
-  }
-
-  /* Remove redundant large in-map action buttons when compact rows exist */
-  #phoneBtnV16{display:none!important;}
-
-  /* Phone/reviews remain usable */
-  #phoneV16.open,#modalPhone.active,#modalPhone.flex{
-    width:100vw!important;height:var(--vvh,100dvh)!important;max-height:var(--vvh,100dvh)!important;
-  }
-  #chatV16 .chat-compose{bottom:0!important;z-index:500!important;}
-}
-</style>
-
-<script type="application/x-v58-disabled" id="v56-pan-runtime" data-disabled-v58="1">
-(function(){
- function mobile(){return matchMedia('(max-width:600px) and (orientation:portrait)').matches}
- function setupPan(){
-   if(!mobile()) return;
-   const box=document.getElementById('isoContainer');
-   if(!box || box.dataset.v56) return;
-   box.dataset.v56='1';
-
-   /* Start near the useful central shop area instead of extreme left. */
-   requestAnimationFrame(()=>{ box.scrollLeft=Math.max(0,(box.scrollWidth-box.clientWidth)*0.18); });
-
-   /* Prevent decoration drag from stealing ordinary horizontal swipes.
-      Existing machine dragging can still be used by entering decoration mode. */
-   let sx=0,sy=0,moved=false;
-   box.addEventListener('touchstart',e=>{
-     const t=e.touches[0]; sx=t.clientX; sy=t.clientY; moved=false;
-   },{passive:true});
-   box.addEventListener('touchmove',e=>{
-     const t=e.touches[0];
-     if(Math.abs(t.clientX-sx)>8 || Math.abs(t.clientY-sy)>8) moved=true;
-   },{passive:true});
-   box.addEventListener('click',e=>{
-     if(moved){e.preventDefault();e.stopPropagation();moved=false;}
-   },true);
- }
- addEventListener('load',()=>setTimeout(setupPan,500));
- addEventListener('resize',setupPan,{passive:true});
- new MutationObserver(setupPan).observe(document.documentElement,{childList:true,subtree:true});
-})();
-</script>
-
-
-<style media="not all" id="v57-emergency-mobile-fix" data-disabled-v58="1">
-@media (max-width:600px) and (orientation:portrait){
-  /* IMPORTANT: pan the CAMERA/viewport only. Never translate game objects. */
-  #gameStage{overflow:hidden!important;touch-action:pan-x pan-y!important;}
-  #isoContainer{
-    width:100vw!important;max-width:100vw!important;
-    overflow-x:auto!important;overflow-y:hidden!important;
-    -webkit-overflow-scrolling:touch!important;
-    touch-action:pan-x!important;
-    overscroll-behavior-x:contain!important;
-    scrollbar-width:none!important;
-  }
-  #isoContainer::-webkit-scrollbar{display:none!important;}
-  #isoScene{min-width:1100px!important;width:1100px!important;}
-
-  /* Do NOT globally scale anything matching "entrance".
-     Only visually shrink the actual storefront artwork. */
-  #isoScene .shop-building,
-  #isoScene .storefront,
-  #isoScene .shop-front,
-  #isoScene [class*="storefront"],
-  #isoScene [class*="shop-building"]{
-    transform:scale(.31)!important;
-    transform-origin:left bottom!important;
-  }
-
-  /* Smaller machines, fixed coordinates */
-  #isoScene .machine,
-  #isoScene .washer,
-  #isoScene .dryer,
-  #isoScene [data-machine-id],
-  #isoScene [data-kind="washer"],
-  #isoScene [data-kind="dryer"]{
-    transform:scale(.36)!important;
-    transform-origin:center bottom!important;
-  }
-
-  /* No accidental object dragging during ordinary play */
-  body:not(.decor-mode) #isoScene .machine,
-  body:not(.decor-mode) #isoScene .washer,
-  body:not(.decor-mode) #isoScene .dryer,
-  body:not(.decor-mode) #isoScene [data-machine-id]{
-    touch-action:pan-x!important;
-  }
-
-  /* Day/stat card must not cover the controls */
-  #dayModal,.day-modal,#dailySummary,.daily-summary,
-  [class*="day-summary"],[class*="daily-summary"]{
-    max-width:calc(100vw - 24px)!important;
-    max-height:55dvh!important;
-    overflow:auto!important;
-    z-index:450!important;
-  }
-
-  /* Reviews/chat on real phones */
-  #phoneV16.open,#modalPhone.active,#modalPhone.flex{
-    position:fixed!important;inset:0!important;
-    width:100vw!important;height:var(--vvh,100dvh)!important;
-    max-width:none!important;max-height:none!important;
-    z-index:1000!important;
-  }
-  #chatV16.open{
-    position:absolute!important;inset:0!important;
-    display:flex!important;flex-direction:column!important;
-    min-height:0!important;background:#f7f7fb!important;
-  }
-  #chatV16 .chat-head{flex:0 0 auto!important;}
-  #chatV16 .chat-log{
-    flex:1 1 auto!important;min-height:0!important;
-    overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;
-    padding-bottom:12px!important;
-  }
-  #chatV16 .chat-compose{
-    position:relative!important;flex:0 0 auto!important;
-    bottom:auto!important;
-    display:grid!important;grid-template-columns:minmax(0,1fr) 68px!important;
-    gap:7px!important;
-    padding:8px!important;
-    padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;
-    background:#fff!important;border-top:1px solid #ddd!important;
-    z-index:1100!important;visibility:visible!important;opacity:1!important;
-  }
-  #chatInputV16{
-    display:block!important;visibility:visible!important;opacity:1!important;
-    width:100%!important;height:44px!important;min-height:44px!important;
-    font-size:16px!important;pointer-events:auto!important;touch-action:manipulation!important;
-    position:relative!important;z-index:1101!important;
-  }
-  #chatV16 .chat-compose button{
-    display:block!important;visibility:visible!important;opacity:1!important;
-    width:68px!important;height:44px!important;pointer-events:auto!important;
-    position:relative!important;z-index:1102!important;
-  }
-}
-</style>
-<script type="application/x-v58-disabled" id="v57-runtime-fix" data-disabled-v58="1">
-(function(){
-  function mobile(){ return matchMedia('(max-width:600px) and (orientation:portrait)').matches; }
-
-  /* Remove V56's visual object transform mutations. CSS above owns sizing now. */
-  function clearBadRuntimeScales(){
-    if(!mobile()) return;
-    const scene=document.getElementById('isoScene');
-    if(!scene) return;
-    scene.querySelectorAll('[data-v55scaled]').forEach(el=>{
-      el.removeAttribute('data-v55scaled');
-      /* only remove the scale injected by V55, preserve translate/rotate if present */
-      if(el.style.transform){
-        el.style.transform=el.style.transform
-          .replace(/\s*scale\(\.68\)/g,'')
-          .replace(/\s*scale\(0\.68\)/g,'');
-      }
-    });
-  }
-
-  /* Swipe = scroll viewport. Stop object drag handlers from seeing a swipe,
-     except when the player explicitly enters decoration mode. */
-  function installCameraPan(){
-    if(!mobile()) return;
-    const box=document.getElementById('isoContainer');
-    if(!box || box.dataset.v57pan) return;
-    box.dataset.v57pan='1';
-
-    let sx=0, sy=0, scrolling=false;
-    box.addEventListener('touchstart',e=>{
-      if(document.body.classList.contains('decor-mode')) return;
-      const t=e.touches[0]; sx=t.clientX; sy=t.clientY; scrolling=false;
-    },{passive:true,capture:true});
-
-    box.addEventListener('touchmove',e=>{
-      if(document.body.classList.contains('decor-mode')) return;
-      const t=e.touches[0], dx=t.clientX-sx, dy=t.clientY-sy;
-      if(Math.abs(dx)>7 && Math.abs(dx)>Math.abs(dy)){
-        scrolling=true;
-        /* browser native horizontal scroll does the camera movement */
-        e.stopPropagation();
-      }
-    },{passive:true,capture:true});
-
-    box.addEventListener('touchend',e=>{
-      if(scrolling){
-        e.stopPropagation();
-        setTimeout(()=>scrolling=false,0);
-      }
-    },{passive:true,capture:true});
-  }
-
-  /* Make review composer robust even if older paint() rebuilt the chat DOM. */
-  function repairChat(){
-    if(!mobile()) return;
-    const chat=document.getElementById('chatV16');
-    if(!chat) return;
-    let input=document.getElementById('chatInputV16');
-    let compose=chat.querySelector('.chat-compose');
-
-    if(!compose && input){
-      compose=input.parentElement;
-      if(compose) compose.classList.add('chat-compose');
-    }
-    if(!input || !compose) return;
-
-    input.setAttribute('inputmode','text');
-    input.setAttribute('autocomplete','off');
-    input.style.pointerEvents='auto';
-
-    let send=compose.querySelector('button');
-    if(send){
-      send.style.pointerEvents='auto';
-      if(!send.dataset.v57){
-        send.dataset.v57='1';
-        send.addEventListener('touchend',function(ev){
-          ev.preventDefault();
-          if(window.ReviewV16 && typeof ReviewV16.send==='function') ReviewV16.send();
-          else send.click();
-        },{passive:false});
-      }
-    }
-  }
-
-  function boot(){
-    clearBadRuntimeScales();
-    installCameraPan();
-    repairChat();
-  }
-  addEventListener('load',()=>{setTimeout(boot,250);setTimeout(boot,1000);});
-  addEventListener('resize',boot,{passive:true});
-  new MutationObserver(boot).observe(document.documentElement,{subtree:true,childList:true});
-})();
-</script>
-
-
-<style id="v58-mobile-clean-fix">
-@media (max-width:600px) and (orientation:portrait){
-  /* ---- ONE CAMERA, ONE WORLD ---- */
-  #gameStage{
-    overflow:hidden!important;
-    padding-bottom:92px!important;
-    touch-action:pan-y!important;
-  }
-  #isoContainer{
-    position:relative!important;
-    width:100%!important;
-    max-width:100%!important;
-    overflow-x:auto!important;
-    overflow-y:hidden!important;
-    -webkit-overflow-scrolling:touch!important;
-    overscroll-behavior-x:contain!important;
-    touch-action:pan-x!important;
-    scrollbar-width:none!important;
-  }
-  #isoContainer::-webkit-scrollbar{display:none!important}
-  #isoScene{
-    width:980px!important;
-    min-width:980px!important;
-    transform:none!important;
-    touch-action:pan-x!important;
-  }
-
-  /* Exact storefront id from the real game source. Previous patches targeted
-     classes that this door does not have, which is why it stayed huge. */
-  #shopEntranceV4{
-    width:168px!important;height:186px!important;
-    transform:scale(.38)!important;
-    transform-origin:50% 100%!important;
-    pointer-events:none!important;
-  }
-
-  /* Exact machine class from source. Keep world coordinates; only shrink artwork. */
-  #isoScene .iso-machine{
-    transform:scale(.46)!important;
-    transform-origin:50% 100%!important;
-    touch-action:pan-x!important;
-  }
-
-  /* Keep NPCs usable, but compact */
-  #isoScene .iso-character{transform:scale(.72)!important;transform-origin:50% 100%!important}
-
-  /* Compact bottom UI */
-  #v54QuickBar,.v54-quickbar,#mobileQuickBar,.mobile-quickbar{
-    left:4px!important;right:4px!important;bottom:54px!important;
-    height:39px!important;display:grid!important;
-    grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:3px!important;
-    z-index:330!important;
-  }
-  #v54QuickBar button,.v54-quickbar button,#mobileQuickBar button,.mobile-quickbar button{
-    min-width:0!important;height:38px!important;padding:2px!important;
-    font-size:7px!important;line-height:8px!important;border-radius:9px!important;
-  }
-  body>nav,nav.safe-area-bottom{
-    height:54px!important;min-height:54px!important;
-    grid-template-columns:repeat(6,minmax(0,1fr))!important;
-    padding:2px 0 env(safe-area-inset-bottom,0px)!important;z-index:340!important;
-  }
-  body>nav .dock-btn,nav.safe-area-bottom .dock-btn{min-width:0!important;padding:1px!important}
-  body>nav .dock-btn>span:first-child,nav.safe-area-bottom .dock-btn>span:first-child{font-size:15px!important}
-  body>nav .dock-btn>span:nth-child(2),nav.safe-area-bottom .dock-btn>span:nth-child(2){font-size:7px!important}
-
-  /* ---- PHONE / REVIEWS: mobile gets the SAME list -> tap -> reply flow as PC ---- */
-  #phoneV16{
-    position:fixed!important;
-    inset:0!important;
-    width:100vw!important;
-    height:var(--v58vh,100dvh)!important;
-    max-height:none!important;
-    border:0!important;border-radius:0!important;
-    z-index:2000!important;background:#f7f8fb!important;
-  }
-  #phoneV16.open{display:flex!important;flex-direction:column!important}
-  #phoneV16 .phone-head{flex:0 0 48px!important;padding:8px 12px!important}
-  #reviewListV16{
-    flex:1 1 auto!important;min-height:0!important;
-    overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;
-    padding:10px 10px calc(12px + env(safe-area-inset-bottom,0px))!important;
-  }
-  #reviewListV16 .review-card{
-    flex:0 0 auto!important;min-height:92px!important;
-    padding:11px!important;border-radius:13px!important;
-  }
-  #reviewListV16 .review-card b{font-size:13px!important}
-  #reviewListV16 .review-card p{font-size:12px!important;line-height:1.35!important}
-  #reviewListV16 .review-card small{font-size:10px!important}
-
-  #chatV16.open{
-    display:flex!important;flex:1 1 auto!important;min-height:0!important;height:auto!important;
-    flex-direction:column!important;overflow:hidden!important;
-  }
-  #chatV16 .chat-profile{flex:0 0 auto!important;font-size:12px!important}
-  #chatLogV16{
-    flex:1 1 auto!important;min-height:0!important;
-    overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;
-    padding:10px!important;padding-bottom:12px!important;
-  }
-  #chatV16 .bubble{font-size:12px!important;max-width:82%!important}
-  #chatV16 .chat-compose{
-    display:grid!important;visibility:visible!important;opacity:1!important;
-    grid-template-columns:minmax(0,1fr) 64px!important;
-    flex:0 0 auto!important;position:relative!important;inset:auto!important;
-    gap:6px!important;padding:8px!important;
-    padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;
-    background:#fff!important;border-top:1px solid #e8e8ee!important;
-    z-index:2100!important;
-  }
-  #chatInputV16{
-    display:block!important;visibility:visible!important;opacity:1!important;
-    width:100%!important;min-width:0!important;height:44px!important;
-    font-size:16px!important;padding:8px 10px!important;
-    pointer-events:auto!important;touch-action:manipulation!important;
-    -webkit-user-select:text!important;user-select:text!important;
-  }
-  #chatV16 .chat-compose button{
-    display:block!important;visibility:visible!important;opacity:1!important;
-    width:64px!important;height:44px!important;padding:0!important;
-    pointer-events:auto!important;touch-action:manipulation!important;
-  }
-}
-</style>
-
-<script id="v58-mobile-clean-runtime">
-(function(){
- const isMobile=()=>matchMedia('(max-width:600px) and (orientation:portrait)').matches;
-
- function vh(){
-   const h=window.visualViewport?visualViewport.height:innerHeight;
-   document.documentElement.style.setProperty('--v58vh',h+'px');
- }
- vh(); addEventListener('resize',vh,{passive:true});
- if(window.visualViewport) visualViewport.addEventListener('resize',vh,{passive:true});
-
- function disableOldMobileRuntime(){
-   /* Old runtime scripts already executed by the time DOMContentLoaded fires.
-      Neutralize their injected inline scale and data flags. */
-   if(!isMobile())return;
-   const scene=document.getElementById('isoScene');
-   if(scene){
-     scene.querySelectorAll('.iso-machine').forEach(el=>{
-       el.removeAttribute('data-v55scaled');
-       /* Coordinates stay left/top. CSS V58 supplies only the visual scale. */
-       el.style.transform='';
-       el.style.transformOrigin='';
-     });
-   }
- }
-
- function cameraOnlyPan(){
-   if(!isMobile())return;
-   const box=document.getElementById('isoContainer');
-   const scene=document.getElementById('isoScene');
-   if(!box||!scene||box.dataset.v58camera)return;
-   box.dataset.v58camera='1';
-
-   let x0=0,y0=0,sl0=0,panning=false;
-   scene.addEventListener('touchstart',function(e){
-     if(e.touches.length!==1)return;
-     /* Decoration mode is the ONLY time machines may be dragged. */
-     if(window.DecorV11 && DecorV11.active)return;
-     const t=e.touches[0];x0=t.clientX;y0=t.clientY;sl0=box.scrollLeft;panning=false;
-   },{capture:true,passive:true});
-
-   scene.addEventListener('touchmove',function(e){
-     if(window.DecorV11 && DecorV11.active)return;
-     const t=e.touches[0],dx=t.clientX-x0,dy=t.clientY-y0;
-     if(Math.abs(dx)>6 && Math.abs(dx)>Math.abs(dy)){
-       panning=true;
-       box.scrollLeft=sl0-dx;
-       /* Kill the game's pointer/touch drag before it can move a machine. */
-       e.stopImmediatePropagation();
-     }
-   },{capture:true,passive:true});
-
-   scene.addEventListener('touchend',function(e){
-     if(panning)e.stopImmediatePropagation();
-     panning=false;
-   },{capture:true,passive:true});
- }
-
- function hardLockMachineDragOutsideDecor(){
-   if(!isMobile())return;
-   const scene=document.getElementById('isoScene');
-   if(!scene||scene.dataset.v58lock)return;
-   scene.dataset.v58lock='1';
-   ['pointerdown','pointermove','pointerup'].forEach(type=>{
-     scene.addEventListener(type,function(e){
-       const machine=e.target.closest?.('.iso-machine');
-       if(!machine)return;
-       if(window.DecorV11 && DecorV11.active)return;
-       /* allow taps/clicks, but pointer movement cannot reposition equipment */
-       if(type==='pointermove')e.stopImmediatePropagation();
-     },true);
-   });
- }
-
- function repairReviewChat(){
-   if(!isMobile())return;
-   const phone=document.getElementById('phoneV16');
-   if(!phone)return;
-
-   /* PC behavior is already correct: review card invokes ReviewV16.open(id).
-      After open() rebuilds chatV16, guarantee its composer exists and is visible. */
-   const chat=document.getElementById('chatV16');
-   if(!chat)return;
-   const input=document.getElementById('chatInputV16');
-   if(input){
-     input.setAttribute('inputmode','text');
-     input.setAttribute('enterkeyhint','send');
-     input.setAttribute('autocomplete','off');
-     input.onkeydown=function(ev){
-       if(ev.key==='Enter'){ev.preventDefault();window.ReviewV16?.send?.();}
-     };
-   }
-   const send=chat.querySelector('.chat-compose button');
-   if(send && !send.dataset.v58send){
-     send.dataset.v58send='1';
-     send.addEventListener('touchend',function(ev){
-       ev.preventDefault();ev.stopPropagation();window.ReviewV16?.send?.();
-     },{passive:false});
-   }
-   const log=document.getElementById('chatLogV16');
-   if(log)requestAnimationFrame(()=>log.scrollTop=log.scrollHeight);
- }
-
- function boot(){
-   disableOldMobileRuntime();
-   cameraOnlyPan();
-   hardLockMachineDragOutsideDecor();
-   repairReviewChat();
- }
- addEventListener('DOMContentLoaded',()=>{setTimeout(boot,50);setTimeout(boot,800)});
- addEventListener('load',()=>setTimeout(boot,300));
- new MutationObserver(()=>{repairReviewChat();}).observe(document.documentElement,{subtree:true,childList:true});
-})();
-</script>
-
-
-<style id="v60-visual-overhaul">
-/* Cleaner cozy look without changing gameplay coordinates */
-.iso-machine{
-  border-radius:15px!important;
-  box-shadow:0 10px 22px #23304728, inset 0 1px 0 #ffffffcc!important;
-  border:2px solid #dce4ec!important;
-  background:linear-gradient(155deg,#ffffff 0%,#edf4f7 62%,#dbe7ec 100%)!important;
-}
-.iso-machine::before{
-  background:linear-gradient(90deg,#d7f5ef,#f8fbff)!important;
-  border:1px solid #c9d8df!important;
-  box-shadow:inset 0 1px 4px #ffffff!important;
-}
-.machine-washer::after,.machine-dryer::after{
-  border:5px solid #314759!important;
-  background:radial-gradient(circle at 40% 35%,#d9fbff 0 18%,#6cc6d9 19% 38%,#183b4c 39% 48%,#0d202b 49%)!important;
-  box-shadow:inset 0 0 0 3px #a7c6d1,0 3px 7px #0002!important;
-}
-.machine-dryer::after{
-  background:radial-gradient(circle at 40% 35%,#fff5c7 0 18%,#f3b75c 19% 38%,#6f3b25 39% 48%,#2e1d18 49%)!important;
-}
-.char-wrapper .char-sprite{filter:drop-shadow(0 7px 5px #0002)}
-.char-head{box-shadow:inset -4px -4px 0 #0000000d,0 1px 0 #fff8!important}
-.char-body{box-shadow:inset -4px -5px 0 #00000012!important}
-.char-bubble{border:1px solid #e6e8ee!important;box-shadow:0 6px 16px #1f293718!important}
-#v60Status{
- position:fixed;right:10px;top:78px;z-index:390;background:#171c2bcc;color:white;
- backdrop-filter:blur(8px);border:1px solid #ffffff25;border-radius:12px;padding:7px 9px;
- font-size:10px;font-weight:800;box-shadow:0 8px 24px #0003;display:none;max-width:210px
-}
-#v60Status.show{display:block}
-#v60Status.rush{background:#8b1d24e8;border-color:#ffb4b4}
-@media(max-width:600px){
- #v60Status{top:68px;right:6px;font-size:8px;max-width:165px;padding:5px 7px}
-}
-</style>
-<script id="v60-management-overhaul">
-window.V60 = {
-  rushActive:false,
-  rushUntil:0,
-  lastRushDay:0,
-  dailyCostsAppliedFor:0,
-  statusEl:null,
-
-  init(){
-    this.statusEl=document.createElement('div');
-    this.statusEl.id='v60Status';
-    document.body.appendChild(this.statusEl);
-    this.normalizeStarter();
-    this.paintStatus();
-    setInterval(()=>this.tick(),1000);
-    setTimeout(()=>showToast('🧺 V60: Khởi đầu 70 xu • 1 máy giặt + 1 máy sấy • tự chọn chế độ • máy có thể gặp sự cố'),1200);
-  },
-
-  normalizeStarter(){
-    if(typeof GameState==='undefined') return;
-    /* Only force 70 on a genuinely fresh run; do not destroy an existing progressed save. */
-    if(GameState.day===1 && GameState.completedOrdersCount===0 && GameState.money===120) GameState.money=70;
-    GameState.machines.forEach(m=>{
-      if(m.id==='w1'){m.model='basic';m.maxTimer=Math.max(m.maxTimer,11);m.durability=Math.min(m.durability,78);m.name='Máy Giặt Basic #1'}
-      if(m.id==='d1'){m.model='basic';m.maxTimer=Math.max(m.maxTimer,10);m.durability=Math.min(m.durability,76);m.name='Máy Sấy Basic #1'}
-    });
-    updateHUD?.();
-  },
-
-  rollSpecialOrder(arche){
-    if(Math.random()>.14) return null;
-    const pool=[
-      {label:'👰 Váy cưới',price:58,urgency:'high',note:'Đồ rất đắt, sai chế độ là phải đền nhiều.'},
-      {label:'🤵 Vest cao cấp',price:44,urgency:'high',note:'Cần phẳng đẹp, không được sấy nóng.'},
-      {label:'🧸 Thú bông lớn',price:36,urgency:'normal',note:'Dễ biến dạng nếu xử lý quá mạnh.'},
-      {label:'🛏️ Chăn dày',price:40,urgency:'normal',note:'Cần giặt kỹ và sấy đủ khô.'},
-      {label:'🧣 Khăn lụa',price:48,urgency:'high',note:'Rất dễ phai/co, hãy chọn chế độ dịu.'}
-    ];
-    return pool[Math.floor(Math.random()*pool.length)];
-  },
-
-  machineBreakdownRisk(machine){
-    const d=Number(machine.durability??100);
-    let r=machine.model==='basic'?.035:.012;
-    if(d<60)r+=.035;if(d<35)r+=.08;if(this.rushActive)r+=.012;
-    return Math.min(.18,r);
-  },
-
-  machineIncident(machine,order){
-    showToast(`🚨 ${machine.name} gặp sự cố giữa chu trình! Đơn của ${order.customer?.name||'khách'} đang bị giữ lại.`);
-    this.paintStatus(`🔧 ${machine.name} hỏng • cần sửa trước khi chạy tiếp`);
-    if(window.IncidentV34?.spawn) try{ IncidentV34.spawn(); }catch(e){}
-  },
-
-  maybeRush(){
-    if(typeof GameState==='undefined'||this.rushActive||this.lastRushDay===GameState.day)return;
-    const hour=Math.floor(GameState.timeMinutes/60);
-    if(hour>=11 && hour<=18 && Math.random()<.018){
-      this.rushActive=true;
-      this.rushUntil=Date.now()+180000; // 3 real minutes
-      this.lastRushDay=GameState.day;
-      showToast('🔥 GIỜ CAO ĐIỂM! 3 phút tới khách đến nhanh hơn. Đừng nhận quá sức.');
-      this.paintStatus();
-    }
-  },
-
-  applyDailyCosts(){
-    if(typeof GameState==='undefined'||GameState.day<=1||this.dailyCostsAppliedFor===GameState.day)return;
-    this.dailyCostsAppliedFor=GameState.day;
-    const machines=GameState.machines?.length||2;
-    const utilities=6+machines*2+Math.floor(Math.random()*5);
-    const wages=Object.values(GameState.staff||{}).filter(x=>x.hired).reduce((a,x)=>a+Math.round((x.salary||0)*.20),0);
-    const total=utilities+wages;
-    GameState.money=Math.max(-100,GameState.money-total);
-    GameState.dailyExpense+=total;
-    showToast(`🧾 Chi phí vận hành ngày ${GameState.day}: -${total} xu (điện/nước ${utilities}, lương ${wages})`);
-    updateHUD?.();
-  },
-
-  tick(){
-    if(typeof GameState==='undefined')return;
-    if(this.rushActive && Date.now()>this.rushUntil){
-      this.rushActive=false;
-      showToast('😮‍💨 Giờ cao điểm đã kết thúc.');
-    }
-    this.maybeRush();
-    this.applyDailyCosts();
-    this.paintStatus();
-  },
-
-  paintStatus(extra=''){
-    if(!this.statusEl||typeof GameState==='undefined')return;
-    const debt=GameState.money<0?` • ⚠️ Nợ ${Math.abs(GameState.money)}/100`:'';
-    if(this.rushActive){
-      const sec=Math.max(0,Math.ceil((this.rushUntil-Date.now())/1000));
-      this.statusEl.className='show rush';
-      this.statusEl.textContent=`🔥 GIỜ CAO ĐIỂM • ${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}${debt}`;
-    }else if(extra||GameState.money<0){
-      this.statusEl.className='show';
-      this.statusEl.textContent=extra||`💸 Tiệm đang nợ ${Math.abs(GameState.money)}/100 xu`;
-    }else{
-      this.statusEl.className='';
-    }
-  }
-};
-addEventListener('load',()=>setTimeout(()=>V60.init(),700));
-</script>
-
-
-<style id="v61-style">
-#v61Panel{position:fixed;left:10px;top:78px;z-index:385;width:min(255px,72vw);background:#151b29e8;color:#fff;border:1px solid #ffffff22;border-radius:14px;box-shadow:0 12px 30px #0004;backdrop-filter:blur(10px);font:700 11px/1.35 system-ui;overflow:hidden}
-#v61Panel .h{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:#ffffff0b}#v61Panel .b{display:none;padding:8px 10px}#v61Panel.open .b{display:block}
-#v61Panel button{border:0;border-radius:8px;padding:5px 7px;font-weight:900}.v61r{display:flex;justify-content:space-between;margin:4px 0}.v61m{padding:6px;margin-top:6px;border-radius:9px;background:#ffffff0d}
-.v61bar{height:5px;background:#ffffff20;border-radius:8px;overflow:hidden;margin-top:4px}.v61bar i{display:block;height:100%;background:#8be3c6}
-#v61Event{position:fixed;inset:0;z-index:3500;display:none;align-items:center;justify-content:center;background:#08101a99;padding:18px}#v61Event.show{display:flex}
-#v61Event .card{width:min(430px,100%);background:#fff;border-radius:18px;padding:18px;color:#202838;box-shadow:0 22px 70px #0006}#v61Event .opts{display:grid;gap:8px;margin-top:13px}#v61Event .opts button{padding:11px;border:0;border-radius:11px;background:#eaf3f4;font-weight:900;text-align:left}
-@media(max-width:600px){#v61Panel{top:66px;left:6px;width:min(210px,61vw);font-size:9px}#v61Panel .h{padding:5px 7px}#v61Panel .b{padding:6px}}
-</style>
-<script id="v61-living-shop">
-window.V61={
- data:null,lastDay:0,lastCompleted:0,lastEventAt:0,weatherKey:'clear',
- defaults(){return{reputation:50,inventory:{detergent:12,softener:9,stain:6,bags:14},missions:[],customerMemory:{},stats:{orders:0,fiveStars:0,mixedSolved:0},lastMissionDay:0}},
- init(){let x=null;try{x=JSON.parse(localStorage.getItem('littleLaundryV61')||'null')}catch(e){};this.data=Object.assign(this.defaults(),x||{});this.data.inventory=Object.assign(this.defaults().inventory,this.data.inventory||{});this.data.stats=Object.assign(this.defaults().stats,this.data.stats||{});this.lastDay=GameState.day;this.lastCompleted=GameState.completedOrdersCount||0;this.build();this.ensureMissions();this.hookReviews();setInterval(()=>this.tick(),1200);showToast('🌱 V61: kho vật tư • danh tiếng • nhiệm vụ • khách có trí nhớ • nhầm đồ • thời tiết ảnh hưởng đơn')},
- save(){try{localStorage.setItem('littleLaundryV61',JSON.stringify(this.data))}catch(e){}},
- build(){let p=document.createElement('div');p.id='v61Panel';p.innerHTML='<div class="h"><span>📋 QUẢN LÝ V61</span><button onclick="V61.toggle()">⌄</button></div><div class="b" id="v61Body"></div>';document.body.appendChild(p);let e=document.createElement('div');e.id='v61Event';document.body.appendChild(e);this.render()},
- toggle(){document.getElementById('v61Panel')?.classList.toggle('open')},
- render(){let b=document.getElementById('v61Body');if(!b)return;let i=this.data.inventory;let ms=this.data.missions.map(m=>`<div class="v61m">${m.done?'✅':'🎯'} ${m.text}<div class="v61bar"><i style="width:${Math.min(100,m.progress/m.goal*100)}%"></i></div><small>${m.progress}/${m.goal} • +${m.reward} xu</small></div>`).join('');b.innerHTML=`<div class="v61r"><span>⭐ Danh tiếng</span><b>${Math.round(this.data.reputation)}/100</b></div><div class="v61r"><span>🧴 Nước giặt</span><b>${i.detergent}</b></div><div class="v61r"><span>🌸 Nước xả</span><b>${i.softener}</b></div><div class="v61r"><span>✨ Tẩy bẩn</span><b>${i.stain}</b></div><div class="v61r"><span>🛍️ Túi</span><b>${i.bags}</b></div><button onclick="V61.buy()">📦 Nhập vật tư • 22 xu</button>${ms}`},
- buy(){if(GameState.money<22){showToast('❌ Không đủ 22 xu.');return}GameState.money-=22;GameState.dailyExpense+=22;let i=this.data.inventory;i.detergent+=8;i.softener+=6;i.stain+=4;i.bags+=10;updateHUD?.();this.save();this.render();showToast('📦 Đã nhập vật tư.')},
- ensureMissions(){if(this.data.lastMissionDay===GameState.day&&this.data.missions.length)return;this.data.lastMissionDay=GameState.day;this.data.missions=[{kind:'orders',text:'Hoàn thành 5 đơn',goal:5,reward:16,progress:0,done:false},{kind:'stars',text:'Nhận 2 đánh giá 5★',goal:2,reward:18,progress:0,done:false},{kind:'rep',text:'Tăng 8 điểm danh tiếng',goal:8,reward:20,progress:0,done:false,startRep:this.data.reputation}];this.save();this.render()},
- mission(k,n=1){this.data.missions.forEach(m=>{if(m.done)return;if(m.kind===k)m.progress=Math.min(m.goal,m.progress+n);if(m.kind==='rep')m.progress=Math.max(0,Math.round(this.data.reputation-m.startRep));if(m.progress>=m.goal){m.done=true;GameState.money+=m.reward;showToast(`🏆 ${m.text} +${m.reward} xu`);updateHUD?.()}});this.save();this.render()},
- consume(){let i=this.data.inventory;if(i.detergent<=0||i.bags<=0){this.data.reputation=Math.max(0,this.data.reputation-2);showToast('⚠️ Hết vật tư! Chất lượng dịch vụ giảm.');return}i.detergent--;i.bags--;if(Math.random()<.45&&i.softener>0)i.softener--;if(Math.random()<.22&&i.stain>0)i.stain--},
- remember(r){if(!r)return;let c=r.customer||{},key=c.name||r.customerName||r.name;if(!key)return;let st=Number(r.stars||3),m=this.data.customerMemory[key]||{visits:0,trust:50,lastStars:3,lastIssue:''};m.visits++;m.lastStars=st;m.trust=Math.max(0,Math.min(100,m.trust+(st-3)*6));m.lastIssue=st<=2?'Từng không hài lòng':st>=5?'Từng rất hài lòng':'Đã từng dùng dịch vụ';this.data.customerMemory[key]=m;this.data.reputation=Math.max(0,Math.min(100,this.data.reputation+(st-3)*1.6));if(st===5)this.mission('stars',1);this.mission('rep',0);this.save();this.render()},
- hookReviews(){let old=window.addReviewV16;if(typeof old==='function'&&!old.__v61){let self=this;window.addReviewV16=function(...a){let out=old.apply(this,a);setTimeout(()=>{let q=GameState.reviews||[];self.remember(q[q.length-1])},0);return out};window.addReviewV16.__v61=true}},
- weather(){let w=String(GameState.weather?.type||GameState.weather||'').toLowerCase();if(w.includes('rain')||w.includes('mưa'))return'rain';if(w.includes('snow')||w.includes('tuyết')||w.includes('cold'))return'cold';if(w.includes('storm')||w.includes('giông'))return'storm';if(w.includes('wind')||w.includes('gió'))return'wind';return'clear'},
- weatherFx(){let w=this.weather();if(w===this.weatherKey)return;this.weatherKey=w;showToast(({rain:'🌧️ Mưa: nhu cầu sấy tăng.',cold:'❄️ Lạnh/tuyết: chăn và áo khoác xuất hiện nhiều.',storm:'⛈️ Giông: đơn gấp dễ xuất hiện.',wind:'💨 Gió lớn: khách vãng lai giảm.',clear:'☀️ Thời tiết ổn định.'})[w])},
- event(t,opts){let e=document.getElementById('v61Event');e.innerHTML=`<div class="card"><h3 style="font-size:17px;font-weight:1000">${t}</h3><p style="font-size:12px;margin-top:6px">Quyết định ảnh hưởng tiền hoặc danh tiếng.</p><div class="opts">${opts.map((o,i)=>`<button data-i="${i}">${o[0]}</button>`).join('')}</div></div>`;e.classList.add('show');e.querySelectorAll('button').forEach(b=>b.onclick=()=>{let f=opts[+b.dataset.i][1];e.classList.remove('show');f();updateHUD?.();this.save();this.render()})},
- maybeMixed(){if(Date.now()-this.lastEventAt<150000||Math.random()>.012)return;if((GameState.orders||[]).filter(o=>o.step!=='done').length<2)return;this.lastEventAt=Date.now();this.event('🧦 Hai túi đồ có vẻ bị nhầm tag!',[['Kiểm tra tag (-3 xu)',()=>{GameState.money=Math.max(-100,GameState.money-3);this.data.reputation=Math.min(100,this.data.reputation+1);this.data.stats.mixedSolved++;showToast('✅ Đã tránh giao nhầm đồ.')}],['Kệ, chắc không sao',()=>{if(Math.random()<.65){let loss=18+Math.floor(Math.random()*25);GameState.money=Math.max(-100,GameState.money-loss);this.data.reputation=Math.max(0,this.data.reputation-5);showToast(`😡 Giao nhầm đồ! Đền ${loss} xu.`)}else showToast('😮 May quá, tag vẫn đúng.')}]] )},
- maybeForgotten(){if(Date.now()-this.lastEventAt<120000||Math.random()>.008)return;this.lastEventAt=Date.now();this.event('📦 Khách quá giờ vẫn chưa tới lấy đồ.',[['Nhắn nhắc khách',()=>{this.data.reputation=Math.min(100,this.data.reputation+1);showToast('💬 Khách cảm ơn và hẹn ghé lấy.')}],['Thu phí lưu kho 5 xu',()=>{if(Math.random()<.5){GameState.money+=5;showToast('💰 Khách chấp nhận phí.')}else{this.data.reputation=Math.max(0,this.data.reputation-2);showToast('😒 Khách không vui vì phí lưu kho.')}}]])},
- tick(){if(typeof GameState==='undefined'||!this.data)return;if(GameState.day!==this.lastDay){this.lastDay=GameState.day;this.ensureMissions()}let c=GameState.completedOrdersCount||0;if(c>this.lastCompleted){let d=c-this.lastCompleted;this.lastCompleted=c;for(let n=0;n<d;n++)this.consume();this.data.stats.orders+=d;this.mission('orders',d)}this.weatherFx();this.maybeMixed();this.maybeForgotten();this.save()}
-};
-addEventListener('load',()=>setTimeout(()=>V61.init(),1100));
-</script>
-
-
-<style id="v611-mobile-layout-fix">
-/* V61.1: portrait phone layout
-   - reserve the top for the full HUD
-   - move floor switch to upper-right
-   - reduce the storefront only on phones
-   - make bottom controls compact and safe-area aware
-*/
-@media (max-width: 600px) and (orientation: portrait) {
-  :root{
-    --v611-hud-h: 112px;
-    --v611-bottom-h: 108px;
-  }
-
-  html,body{
-    width:100%;
-    max-width:100%;
-    overflow-x:hidden !important;
-    overscroll-behavior-x:none;
-  }
-
-  /* HUD: keep it fully visible instead of letting the shop cover it */
-  .topbar, #topbar, .game-header, header.topbar{
-    min-height:var(--v611-hud-h) !important;
-    height:var(--v611-hud-h) !important;
-    padding-top:max(5px, env(safe-area-inset-top)) !important;
-    box-sizing:border-box !important;
-    z-index:1200 !important;
-  }
-
-  /* Put the playable shop below the HUD. Do not scale the whole page. */
-  .game-shell, #gameShell, .game-container, #gameContainer, main{
-    padding-top:0 !important;
-  }
-
-  /* The upper window/decor area was too tall in the screenshot. */
-  .window-wall, .window-area, #windowWall, #windowArea,
-  .upper-wall, .top-wall, .shop-windows{
-    min-height:145px !important;
-    height:145px !important;
-    max-height:145px !important;
-  }
-
-  /* Floor selector in one compact pill at the upper-right. */
-  .floor-tabs, .floor-switch, #floorTabs, #floorSwitch,
-  [class*="floor-tab"], [class*="floor-switch"]{
-    position:absolute !important;
-    top:8px !important;
-    right:8px !important;
-    left:auto !important;
-    width:auto !important;
-    max-width:132px !important;
-    display:flex !important;
-    flex-direction:row !important;
-    gap:2px !important;
-    z-index:900 !important;
-    transform:none !important;
-  }
-  .floor-tabs button, .floor-switch button, #floorTabs button, #floorSwitch button{
-    min-width:54px !important;
-    height:30px !important;
-    padding:0 8px !important;
-    font-size:10px !important;
-    border-radius:9px !important;
-  }
-
-  /* Storefront should be scenery, not half of the phone screen. */
-  .storefront, .shop-front, #storefront, #shopFront,
-  [class*="store-front"], [class*="storefront"]{
-    transform:scale(.58) !important;
-    transform-origin:left bottom !important;
-  }
-
-  /* Keep machines readable but much smaller than desktop. */
-  .iso-machine{
-    transform:scale(.72) !important;
-    transform-origin:center center !important;
-  }
-
-  /* Compact action dock above the navigation bar. */
-  .quick-actions, .shop-actions, #quickActions, #shopActions,
-  [class*="quick-action"], [class*="shop-action"]{
-    position:fixed !important;
-    left:6px !important;
-    right:6px !important;
-    bottom:calc(57px + env(safe-area-inset-bottom)) !important;
-    height:47px !important;
-    display:grid !important;
-    grid-template-columns:repeat(5,minmax(0,1fr)) !important;
-    gap:4px !important;
-    z-index:1250 !important;
-    padding:4px !important;
-    box-sizing:border-box !important;
-  }
-  .quick-actions button, .shop-actions button, #quickActions button, #shopActions button{
-    min-width:0 !important;
-    width:100% !important;
-    height:39px !important;
-    padding:3px 2px !important;
-    font-size:8px !important;
-    line-height:1.05 !important;
-    border-radius:10px !important;
-    overflow:hidden !important;
-  }
-
-  /* Main bottom navigation: six equal buttons, always visible. */
-  .bottom-nav, #bottomNav, nav.bottom-nav{
-    position:fixed !important;
-    left:0 !important;
-    right:0 !important;
-    bottom:0 !important;
-    height:calc(57px + env(safe-area-inset-bottom)) !important;
-    padding:3px 3px env(safe-area-inset-bottom) !important;
-    display:grid !important;
-    grid-template-columns:repeat(6,minmax(0,1fr)) !important;
-    gap:0 !important;
-    z-index:1300 !important;
-    box-sizing:border-box !important;
-  }
-  .bottom-nav button, #bottomNav button, nav.bottom-nav button,
-  .bottom-nav .nav-item, #bottomNav .nav-item{
-    min-width:0 !important;
-    width:100% !important;
-    padding:2px 1px !important;
-    font-size:7.5px !important;
-    line-height:1.05 !important;
-  }
-
-  /* Prevent content from sitting behind both bottom docks. */
-  body{padding-bottom:calc(var(--v611-bottom-h) + env(safe-area-inset-bottom)) !important;}
-
-  /* Management panel must not cover the full status bar. */
-  #v61Panel{
-    top:calc(var(--v611-hud-h) + 5px) !important;
-    left:5px !important;
-    width:185px !important;
-    max-height:42vh !important;
-    overflow:auto !important;
-    font-size:8px !important;
-  }
-
-  /* Toasts/status move below the HUD and away from floor switch. */
-  #v60Status{
-    top:calc(var(--v611-hud-h) + 5px) !important;
-    right:6px !important;
-    max-width:145px !important;
-  }
-
-  /* The world itself scrolls/pans; objects keep their world coordinates. */
-  .shop-world, #shopWorld, .iso-world, #isoWorld{
-    touch-action:pan-x pan-y !important;
-    overscroll-behavior:contain !important;
-  }
-  .iso-machine,.char-wrapper,.storefront,.shop-front{
-    touch-action:manipulation !important;
-  }
-}
-
-/* Extra-small phones such as iPhone 6/7/8/SE widths */
-@media (max-width: 390px) and (orientation: portrait){
-  :root{--v611-hud-h:106px}
-  .iso-machine{transform:scale(.65) !important}
-  .storefront,.shop-front,#storefront,#shopFront,[class*="store-front"],[class*="storefront"]{
-    transform:scale(.52) !important;
-  }
-  .quick-actions button,.shop-actions button,#quickActions button,#shopActions button{font-size:7px !important}
-}
-</style>
-
-<script id="v611-mobile-floor-relocator">
-/* Generic fallback: locate visible TẦNG 1 / TẦNG 2 buttons and group them at top-right
-   when the original game did not give the selector a dedicated class. */
-(function(){
-  function fixFloors(){
-    if(innerWidth>600 || innerWidth>innerHeight) return;
-    const buttons=[...document.querySelectorAll('button')];
-    const f1=buttons.find(b=>/^(TẦNG|TANG)\s*1$/i.test((b.textContent||'').trim()));
-    const f2=buttons.find(b=>/^(TẦNG|TANG)\s*2$/i.test((b.textContent||'').trim()));
-    if(!f1||!f2||document.getElementById('v611FloorDock')) return;
-    const dock=document.createElement('div');
-    dock.id='v611FloorDock';
-    dock.style.cssText='position:fixed;right:7px;top:118px;z-index:1190;display:flex;background:#fff;border-radius:11px;box-shadow:0 5px 15px #0002;overflow:hidden';
-    [f1,f2].forEach(b=>{
-      const c=b.cloneNode(true);
-      c.style.cssText='border:0;background:#fff;padding:8px 10px;font:800 9px system-ui;min-width:52px';
-      c.onclick=()=>b.click();
-      dock.appendChild(c);
-      b.style.visibility='hidden';
-    });
-    document.body.appendChild(dock);
-  }
-  addEventListener('load',()=>setTimeout(fixFloors,1300));
-  addEventListener('resize',()=>setTimeout(fixFloors,100));
-})();
-</script>
 
 </head>
 <body class="flex flex-col h-screen w-screen overflow-hidden select-none bg-slate-950">
@@ -3406,7 +2333,7 @@ function T(key) {
 
 // ==================== GAME STATE ====================
 const GameState = {
-  money: 70,
+  money: 350,
   rating: 4.9,
   day: 1,
   timeMinutes: 480, // 08:00
@@ -3425,8 +2352,10 @@ const GameState = {
     mechanic: { hired: false, level: 0, name: 'Chú Bách (Thợ Máy)', salary: 60 }
   },
   machines: [
-    { id: 'w1', type: 'washer', model: 'basic', col: 5.0, row: 3.15, busy: false, timer: 0, maxTimer: 11, durability: 78, broken: false, orderId: null, name: 'Máy Giặt Basic #1' },
-    { id: 'd1', type: 'dryer', model: 'basic', col: 9.2, row: 3.15, busy: false, timer: 0, maxTimer: 10, durability: 76, broken: false, orderId: null, name: 'Máy Sấy Basic #1' }
+    { id: 'w1', type: 'washer', model: 'standard', col: 3, row: 3, busy: false, timer: 0, maxTimer: 8, durability: 90, broken: false, orderId: null, name: 'Máy Giặt Eco #1' },
+    { id: 'w2', type: 'washer', model: 'standard', col: 6, row: 3, busy: false, timer: 0, maxTimer: 8, durability: 85, broken: false, orderId: null, name: 'Máy Giặt Eco #2' },
+    { id: 'd1', type: 'dryer', model: 'standard', col: 11, row: 3, busy: false, timer: 0, maxTimer: 7, durability: 95, broken: false, orderId: null, name: 'Máy Sấy Solar #1' },
+    { id: 'd2', type: 'dryer', model: 'standard', col: 14, row: 3, busy: false, timer: 0, maxTimer: 7, durability: 80, broken: false, orderId: null, name: 'Máy Sấy Solar #2' }
   ],
   stations: [
     { id: 'iron1', type: 'iron', col: 16, row: 5, name: 'Bàn Là Hơi Nước Cao Cấp' },
@@ -3463,13 +2392,6 @@ const NPC_TYPES = [
   { id: 'chef', name: 'Bác Sơn', typeVI: 'Đầu bếp', typeEN: 'Chef', item: '🥼', fabric: FABRICS.COTTON, bubbleVI: 'Đồng phục dính sốt dầu mỡ, tẩy kỹ và giặt sạch nha!', bubbleEN: 'Chef jacket got sauce spots, treat stains carefully!', skin: '#E2B28B', hair: '#718096', shirt: '#FFFFFF', pants: '#1A202C', apron: true },
   { id: 'gym', name: 'Đức Huy', typeVI: 'Gymer', typeEN: 'Athlete', item: '🎽', fabric: FABRICS.COTTON, bubbleVI: 'Đồ tập thể thao ngâm nhiều nước xả vải thơm mát nhé!', bubbleEN: 'Sportswear needs lots of fresh fabric softener!', skin: '#ECC59F', hair: '#2D3748', shirt: '#ECC94B', pants: '#2B6CB0', sport: true },
   { id: 'hotel', name: 'Lễ Tân Sunrise', typeVI: 'Khách sạn', typeEN: 'Hotel Rep', item: '🛋️', fabric: FABRICS.HEAVY, bubbleVI: 'Chăn ga phòng VIP khách sạn, giặt tải nặng khử khuẩn!', bubbleEN: 'Hotel duvet sheets, heavy load thermal cycle please!', skin: '#FFE0B2', hair: '#D69E2E', shirt: '#38B2AC', pants: '#E2E8F0', vip: true }
-  ,{ id:'mom', name:'Chị Hồng', typeVI:'Mẹ bỉm', typeEN:'Parent', item:'🧸', fabric:FABRICS.DELICATE, bubbleVI:'Đồ em bé nha shop, đừng dùng nhiệt cao giúp chị.', bubbleEN:'Baby clothes, low heat please.', skin:'#F4C7A1', hair:'#3F2B25', shirt:'#F59EAE', pants:'#6B7280', bag:true }
-  ,{ id:'biker', name:'Anh Phúc', typeVI:'Shipper', typeEN:'Courier', item:'🧥', fabric:FABRICS.HEAVY, bubbleVI:'Áo khoác đi mưa bẩn lắm, làm sạch kỹ giúp anh.', bubbleEN:'Rain jacket needs a deep clean.', skin:'#D8A47F', hair:'#20242A', shirt:'#22A3A3', pants:'#263445', sport:true }
-  ,{ id:'artist', name:'Gia Hân', typeVI:'Sinh viên mỹ thuật', typeEN:'Art Student', item:'🧣', fabric:FABRICS.DELICATE, bubbleVI:'Khăn này dễ phai màu lắm, shop xử lý nhẹ tay nha.', bubbleEN:'This scarf fades easily, please be gentle.', skin:'#F2C6A5', hair:'#7C3AED', shirt:'#FBBF24', pants:'#4B5563', bag:true }
-  ,{ id:'business', name:'Anh Khải', typeVI:'Doanh nhân', typeEN:'Businessman', item:'🤵', fabric:FABRICS.DELICATE, bubbleVI:'Bộ vest mai tôi cần, làm cẩn thận giúp tôi.', bubbleEN:'I need this suit tomorrow. Please be careful.', skin:'#E9B98F', hair:'#111827', shirt:'#334155', pants:'#111827', vip:true }
-  ,{ id:'grandma', name:'Cô Thu', typeVI:'Khách quen', typeEN:'Regular', item:'🧺', fabric:FABRICS.COTTON, bubbleVI:'Cô gửi mẻ đồ gia đình, sạch thơm là được con nha.', bubbleEN:'Family laundry, clean and fresh is enough.', skin:'#E2B68E', hair:'#9CA3AF', shirt:'#A78BFA', pants:'#475569' }
-  ,{ id:'traveler', name:'Linh Tây', typeVI:'Khách du lịch', typeEN:'Traveler', item:'🎒', fabric:FABRICS.COTTON, bubbleVI:'Chiều mình check-out rồi, nếu kịp thì tuyệt lắm!', bubbleEN:'I check out this afternoon, hope it is ready!', skin:'#F0C9A8', hair:'#92400E', shirt:'#60A5FA', pants:'#1F2937', bag:true }
-
 ];
 
 let activeNPCs = [];
@@ -3871,11 +2793,10 @@ function spawnWalkInCustomer() {
 
   // Minimum 22 seconds between real walk-in customers.
   const nowV28 = Date.now();
-  const minSpawnV60 = (window.V60 && V60.rushActive) ? 9000 : 26000;
-  if (nowV28 - lastWalkInSpawnV28 < minSpawnV60) return false;
+  if (nowV28 - lastWalkInSpawnV28 < 22000) return false;
   lastWalkInSpawnV28 = nowV28;
 
-  if (activeNPCs.length >= ((window.V60 && V60.rushActive) ? 6 : 4)) return;
+  if (activeNPCs.length >= 4) return;
 
   const arche = NPC_TYPES[Math.floor(Math.random() * NPC_TYPES.length)];
   const stains = [];
@@ -3883,8 +2804,7 @@ function spawnWalkInCustomer() {
   if (GameState.weather === 'rainy' || Math.random() > 0.6) stains.push('mud');
   if (arche.id === 'chef') stains.push('sauce');
 
-  const specialV60 = window.V60 ? V60.rollSpecialOrder(arche) : null;
-  const basePrice = specialV60 ? specialV60.price : (8 + Math.floor(Math.random() * 8) + (arche.vip ? 8 : 0)); // V60 harder economy
+  const basePrice = 10 + Math.floor(Math.random() * 9) + (arche.vip ? 12 : 0); // V28: slower economy
 
   const order = {
     id: orderCounter++,
@@ -3896,10 +2816,7 @@ function spawnWalkInCustomer() {
     step: 'counter',
     quality: 100,
     patience: 100, // decays over time
-    maxPatience: 100,
-    specialV60: specialV60,
-    itemLabelV60: specialV60 ? specialV60.label : arche.item,
-    urgencyV60: specialV60 ? specialV60.urgency : 'normal'
+    maxPatience: 100
   };
 
   GameState.orders.push(order);
@@ -3915,7 +2832,7 @@ function spawnWalkInCustomer() {
   npcEl.style.top = startP.y + 'px';
   npcEl.style.zIndex = Math.floor(startP.y) + 30;
 
-  const bubbleText = specialV60 ? `⚠️ ${specialV60.label}: ${specialV60.note}` : (currentLang === 'vi' ? arche.bubbleVI : arche.bubbleEN);
+  const bubbleText = currentLang === 'vi' ? arche.bubbleVI : arche.bubbleEN;
 
   npcEl.innerHTML = `
     <div class="patience-bar-container">
@@ -4132,22 +3049,16 @@ function openProcessModal(order) {
         <h4 class="font-extrabold text-base text-slate-800 mt-2.5">Cài Đặt Sấy Khô</h4>
         <p class="text-xs text-slate-500 mt-0.5">Kho nước xả vải còn: ${GameState.supplies.softener} lần</p>
 
-        <p class="text-xs text-slate-500 mt-1">Loại vải: <b>${currentLang === 'vi' ? order.fabric.nameVI : order.fabric.nameEN}</b></p>
-        <div class="grid grid-cols-3 gap-2 mt-4 text-left">
-          <label class="p-2.5 rounded-xl border border-slate-200 flex flex-col items-center text-center cursor-pointer hover:border-amber-400 bg-white">
-            <input type="radio" name="dryMode" value="low" class="accent-amber-600 mb-1">
-            <span class="text-xs font-black">Nhiệt thấp</span><span class="text-[9px] text-slate-400">Lụa • đồ mỏng</span>
-          </label>
-          <label class="p-2.5 rounded-xl border border-slate-200 flex flex-col items-center text-center cursor-pointer hover:border-amber-400 bg-white">
-            <input type="radio" name="dryMode" value="normal" checked class="accent-amber-600 mb-1">
-            <span class="text-xs font-black">Tiêu chuẩn</span><span class="text-[9px] text-slate-400">Cotton • thường</span>
-          </label>
-          <label class="p-2.5 rounded-xl border border-slate-200 flex flex-col items-center text-center cursor-pointer hover:border-amber-400 bg-white">
-            <input type="radio" name="dryMode" value="high" class="accent-amber-600 mb-1">
-            <span class="text-xs font-black">Nhiệt cao</span><span class="text-[9px] text-slate-400">Chăn • đồ dày</span>
-          </label>
+        <div class="mt-4 p-3 bg-slate-50 rounded-2xl border border-slate-200 text-xs text-left space-y-1.5">
+          <div class="flex justify-between">
+            <span class="text-slate-500 font-bold">Thời gian:</span>
+            <span class="font-black text-amber-600">7 giây sấy nhanh</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500 font-bold">Cảm biến nhiệt:</span>
+            <span class="font-bold text-slate-700">Tự động chống co rút sợi</span>
+          </div>
         </div>
-        <div class="mt-3 p-3 bg-amber-50 rounded-2xl border border-amber-200 text-[10px] text-left text-amber-900">⚠️ Tự chọn chế độ. Sấy sai có thể co, cháy hoặc hỏng đồ và tiệm phải đền khách.</div>
 
         <button onclick="confirmStartDry(${order.id})" 
                 ${!freeDryer ? 'disabled' : ''} 
@@ -4237,28 +3148,14 @@ function confirmStartWash(orderId) {
 }
 
 function confirmStartDry(orderId) {
-  const order = GameState.orders.find(o => o.id === orderId);
-  if (!order) return;
-  const selectedMode = document.querySelector('input[name="dryMode"]:checked')?.value || 'normal';
-  if (GameState.supplies.softener <= 0) { showToast(T('softenerEmpty')); return; }
-
-  const bestDry = order.fabric?.bestMode === 'delicate' ? 'low' : order.fabric?.bestMode === 'heavy' ? 'high' : 'normal';
-  order.dryMode = selectedMode; order.bestDryMode = bestDry; order.dryDamaged = false; order.compensation = 0;
-  if (selectedMode !== bestDry) {
-    let risk = 0.20;
-    if (order.fabric?.bestMode === 'delicate' && selectedMode === 'high') risk = 0.72;
-    else if (order.fabric?.bestMode === 'delicate' && selectedMode === 'normal') risk = 0.38;
-    else if (order.fabric?.bestMode === 'heavy' && selectedMode === 'low') risk = 0.08;
-    order.quality -= selectedMode === 'low' && bestDry === 'high' ? 14 : 24;
-    if (Math.random() < risk) {
-      order.dryDamaged = true;
-      order.compensation = Math.max(25, Math.min(120, Math.round((order.price || 30) * (1.5 + Math.random()*1.5))));
-      order.quality = Math.min(order.quality, 35);
-      showToast(`🔥 Sấy sai chế độ! Đồ của ${order.customer.name} bị hư. Dự kiến phải đền ${order.compensation} xu.`);
-    } else showToast('⚠️ Chế độ sấy chưa phù hợp, chất lượng đơn bị giảm.');
-  } else { order.quality = Math.min(100, order.quality + 4); }
-
-  if (startMachineCycle(orderId, 'dryer')) { GameState.supplies.softener--; updateHUD(); }
+  if (GameState.supplies.softener <= 0) {
+    showToast(T('softenerEmpty'));
+    return;
+  }
+  if (startMachineCycle(orderId, 'dryer')) {
+    GameState.supplies.softener--;
+    updateHUD();
+  }
 }
 
 function startMachineCycle(orderId, type) {
@@ -4283,23 +3180,6 @@ function startMachineCycle(orderId, type) {
   machine.busy = true;
   machine.timer = machine.maxTimer;
   machine.orderId = orderId;
-
-  // V60: Basic machines are cheap but risky. Low durability raises failure chance.
-  if (window.V60) {
-    const breakdownRisk = V60.machineBreakdownRisk(machine);
-    if (Math.random() < breakdownRisk) {
-      machine.busy = false;
-      machine.orderId = null;
-      machine.timer = 0;
-      machine.broken = true;
-      machine.durability = Math.max(0, machine.durability - 12);
-      order.activeMachineId = null;
-      order.step = type === 'washer' ? 'wash' : 'dry';
-      V60.machineIncident(machine, order);
-      updateMachineFX(machine);
-      return false;
-    }
-  }
 
   // Critical fix: remove the order from the waiting queue immediately.
   // This prevents the staff automation/game tick from seeing the same
@@ -4331,15 +3211,7 @@ function finishOrder(orderId) {
   if (o.patience < 40) stars = Math.max(1, stars - 1);
 
   const tip = stars === 5 ? Math.floor(o.price * 0.25) : stars >= 4 ? Math.floor(o.price * 0.1) : 0;
-  let total = o.price + tip;
-  if (o.dryDamaged) {
-    const compensation = Number(o.compensation || 40);
-    GameState.money = Math.max(-100, GameState.money - compensation);
-    GameState.dailyExpense += compensation;
-    stars = Math.min(stars, 2);
-    total = Math.max(0, o.price);
-    showToast(`💸 Đồ bị hư do sấy sai. Tiệm đã đền ${compensation} xu cho ${o.customer.name}.`);
-  }
+  const total = o.price + tip;
 
   GameState.money += total;
   GameState.dailyRevenue += total;
@@ -4358,7 +3230,7 @@ function finishOrder(orderId) {
   // Add realistic review
   if (Math.random() < 0.6 || stars < 5) {
     const commentsGood = ['Đồ thơm tho, là phẳng lỳ rất ưng ý!', 'Giặt siêu sạch và giao đúng hẹn. 5 sao!', 'Dịch vụ tuyệt vời, sẽ quay lại thường xuyên!'];
-    const commentsBad = o.dryDamaged ? ['Shop sấy sai làm hư đồ của mình. Có đền tiền nhưng trải nghiệm lần này rất tệ.', 'Đồ bị co/hư sau khi sấy. Shop đã bồi thường nhưng mình vẫn không hài lòng.', 'Mình nhận lại đồ bị hỏng do nhiệt sấy. Mong shop cẩn thận hơn.'] : ['Quần áo hơi nhăn và đợi hơi lâu chút.', 'Ủi chưa phẳng lắm nhưng vẫn tạm được.', 'Lần này hơi thất vọng vì phải chờ quá lâu!'];
+    const commentsBad = ['Quần áo hơi nhăn và đợi hơi lâu chút.', 'Ủi chưa phẳng lắm nhưng vẫn tạm được.', 'Lần này hơi thất vọng vì phải chờ quá lâu!'];
     GameState.reviews.unshift({
       name: o.customer.name,
       avatar: o.customer.item,
@@ -5548,10 +4420,10 @@ window.addEventListener('load', () => {
 
     // Ensure the two starter machines always exist.
     if(!GameState.machines.some(m=>m.id==='w1')){
-      GameState.machines.push({id:'w1',type:'washer',model:'standard',col:5.0,row:3.15,busy:false,timer:0,maxTimer:11,orderId:null,durability:78,broken:false,name:'Máy Giặt Basic #1'});
+      GameState.machines.push({id:'w1',type:'washer',model:'standard',col:5.0,row:3.15,busy:false,timer:0,maxTimer:12,orderId:null,durability:100,broken:false,name:'Máy Giặt Starter #1'});
     }
     if(!GameState.machines.some(m=>m.id==='d1')){
-      GameState.machines.push({id:'d1',type:'dryer',model:'standard',col:9.2,row:3.15,busy:false,timer:0,maxTimer:10,orderId:null,durability:76,broken:false,name:'Máy Sấy Basic #1'});
+      GameState.machines.push({id:'d1',type:'dryer',model:'standard',col:9.2,row:3.15,busy:false,timer:0,maxTimer:12,orderId:null,durability:100,broken:false,name:'Máy Sấy Starter #1'});
     }
 
     if(typeof renderIsoScene === 'function') renderIsoScene();
@@ -6311,7 +5183,7 @@ const ReviewV16={
 
   const typing={role:'npc',text:'…'};this.active.history.push(typing);this.paint();
   try{
-   const res=await fetch('/api/npc-chat',{method:'POST',headers:{'Content-Type':'application/json'},
+   const res=await fetch('http://localhost:8787/api/npc-chat',{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({npc:{
       name:this.active.name,personality:this.active.personality,stars:this.active.stars,trust:this.active.trust,
       review:this.active.text
@@ -6496,7 +5368,7 @@ else setTimeout(()=>ReviewV16.init(),700);
     log.appendChild(typing);log.scrollTop=log.scrollHeight;
 
     try{
-      const res=await fetch('/api/npc-chat',{
+      const res=await fetch('http://localhost:8787/api/npc-chat',{
         method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify({
           npc:{
@@ -9797,7 +8669,7 @@ const V45={
      if(log)log.scrollTop=log.scrollHeight;
 
      try{
-       const res=await fetch("/api/npc-chat",{
+       const res=await fetch("http://localhost:8787/api/npc-chat",{
          method:"POST",headers:{"Content-Type":"application/json"},
          body:JSON.stringify({
            npc:{
@@ -9880,7 +8752,7 @@ const V46={
       };
 
       try{
-        const res=await fetch("/api/npc-chat",{
+        const res=await fetch("http://localhost:8787/api/npc-chat",{
           method:"POST",
           headers:{"Content-Type":"application/json"},
           body:JSON.stringify({
@@ -10156,570 +9028,65 @@ else setTimeout(()=>V47.init(),11500);
 </script>
 
 
-<style id="v48-mobile-web">
-:root{--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px)}
-html,body{min-width:320px;touch-action:manipulation} body{padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}
-button,input,textarea,select{font-size:16px}@media(min-width:768px){button,input,textarea,select{font-size:inherit}}
-@media(max-width:430px){
- header{min-height:58px!important;padding-left:8px!important;padding-right:8px!important} header h1{font-size:13px!important;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
- #progressHudV9{left:145px!important;top:8px!important;transform:scale(.82);transform-origin:left top}
- #shopXpTrackV9{width:55px!important}.modal-content-card{max-height:92dvh!important;border-radius:22px 22px 0 0!important}
- #phoneModal .modal-content-card,#phonePanel,#phoneShell{width:100vw!important;max-width:100vw!important;height:100dvh!important;max-height:100dvh!important;border-radius:0!important}
- .review-list,#reviewListV16,#reviewsStableV34{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
- nav{padding-bottom:max(6px,var(--safe-bottom))!important}
-}
-@media(max-width:375px){header h1{max-width:95px}.neon-sign{transform:scale(.85);transform-origin:left center}.char-wrapper{transform:translate(-50%,-100%) scale(.92)}}
-@media(min-width:431px) and (max-width:932px) and (orientation:landscape){#phoneModal .modal-content-card{max-width:420px!important;max-height:96dvh!important}}
-</style>
-<script id="v48-cloud-save">
-(()=>{
- const API={id(){let id=localStorage.getItem('ll_device_id_v48');if(!id){id=(crypto.randomUUID?.()||('ll-'+Date.now()+'-'+Math.random().toString(36).slice(2)));localStorage.setItem('ll_device_id_v48',id)}return id},
-  snapshot(){return {version:48,savedAt:Date.now(),game:{money:GameState.money,rating:GameState.rating,day:GameState.day,timeMinutes:GameState.timeMinutes,dailyRevenue:GameState.dailyRevenue,dailyExpense:GameState.dailyExpense,completedOrdersCount:GameState.completedOrdersCount,supplies:GameState.supplies,staff:GameState.staff},progress:window.ShopProgression||null,biz:window.BizV22?{day:BizV22.day,left:BizV22.left,revenue:BizV22.revenue,exp:BizV22.exp,electricity:BizV22.electricity,water:BizV22.water,paidPower:BizV22.paidPower}:null,reviews:window.ReviewV16?.reviews||GameState.reviews,shopName:localStorage.getItem('littleLaundryShopNameV21')||''}},
-  async save(){try{await fetch('/api/save',{method:'POST',headers:{'Content-Type':'application/json','X-Device-ID':this.id()},body:JSON.stringify({state:this.snapshot()})})}catch(e){}},
-  async load(){try{const r=await fetch('/api/load',{headers:{'X-Device-ID':this.id()}});if(!r.ok)return;const {state}=await r.json();if(!state?.game)return;Object.assign(GameState,state.game);if(state.progress&&window.ShopProgression)Object.assign(ShopProgression,state.progress);if(state.biz&&window.BizV22)Object.assign(BizV22,state.biz);if(Array.isArray(state.reviews)){GameState.reviews=state.reviews;if(window.ReviewV16){ReviewV16.reviews=state.reviews;ReviewV16.save?.()}}if(state.shopName)localStorage.setItem('littleLaundryShopNameV21',state.shopName);updateHUD?.();window.V47?.renderProgress?.();showToast?.('☁️ Đã đồng bộ tiến độ từ máy chủ.')}catch(e){} }
- };
- window.LLCloudV48=API;window.addEventListener('load',()=>setTimeout(()=>API.load(),1800));setInterval(()=>API.save(),15000);window.addEventListener('beforeunload',()=>API.save());document.addEventListener('visibilitychange',()=>{if(document.hidden)API.save()});
-})();
-</script>
-
-
-<style id="v54-mobile-complete-ui">
-@media (max-width: 600px) and (orientation: portrait){
-  :root{--v54-dock:64px;--v54-quick:58px;--v54-gap:8px}
-  html,body{width:100%;max-width:100%;overflow-x:hidden;overscroll-behavior:none}
-  #gameStage{min-height:calc(100dvh - 132px);padding-bottom:calc(var(--v54-quick) + 6px)!important;overflow:hidden!important}
-  /* Keep the original six-feature dock visible and usable. */
-  body>nav, nav.glass-panel{height:var(--v54-dock)!important;min-height:var(--v54-dock)!important;padding:4px 3px calc(4px + env(safe-area-inset-bottom,0px))!important;display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:0!important;z-index:950!important}
-  nav.glass-panel .dock-btn{min-width:0!important;padding:3px 0!important;gap:0!important;display:flex!important}
-  nav.glass-panel .dock-btn>span:first-child{font-size:20px!important;line-height:22px!important}
-  nav.glass-panel .dock-btn>span:nth-child(2){font-size:8.5px!important;white-space:nowrap!important}
-  /* Old floating controls are replaced by a complete quick-action bar on phone. */
-  #shopToggleV17,#decorModeV11,#bizBtnV22,#phoneBtnV16,#upgradeShopV9{display:none!important}
-  #v54QuickBar{position:absolute;left:8px;right:8px;bottom:8px;height:50px;z-index:890;display:grid;grid-template-columns:1.15fr 1fr .82fr 1fr 1fr;gap:5px;pointer-events:auto}
-  #v54QuickBar button{min-width:0;border:1px solid rgba(255,255,255,.72);border-radius:14px;background:rgba(255,255,255,.94);box-shadow:0 4px 14px rgba(44,35,75,.13);font-size:9px;font-weight:900;color:#514b62;padding:3px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;touch-action:manipulation}
-  #v54QuickBar button .qi{font-size:18px;line-height:20px;margin-bottom:2px}
-  #v54QuickBar .primary{background:linear-gradient(135deg,#7c4ce0,#9b52e7);color:white}
-  #v54QuickBar .open{color:#15803d}.shop-closed-v17 #v54Shop{color:#b91c1c}
-  /* Floor/decoration strip gets its own row and never overlaps notifications. */
-  #floorSwitcherV9{z-index:170!important;max-width:46vw!important}
-  #floorSwitcherV9 button{font-size:9px!important;padding:7px 9px!important}
-  #decorHintV11{display:none!important}
-  /* Notifications: below header, constrained to screen, no giant overlay. */
-  #toastContainer,.toast-container{max-width:calc(100vw - 20px)!important;right:10px!important;left:auto!important}
-  [class*="toast"],[id*="toast"]{max-width:calc(100vw - 20px)}
-  /* Modals behave like phone screens/bottom sheets. */
-  .modal-layer{padding:8px!important;align-items:flex-end!important}
-  .modal-content-card{width:100%!important;max-width:none!important;max-height:88dvh!important;border-radius:22px 22px 10px 10px!important}
-  #modalPhone .modal-content-card{height:88dvh!important}
-  #phoneBody{max-height:none!important;flex:1!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
-  #phoneV16{position:fixed!important;inset:env(safe-area-inset-top,0px) 0 0 0!important;width:100vw!important;height:100dvh!important;max-width:none!important;border-radius:0!important;z-index:1200!important}
-  .review-list,.chat-log{overflow-y:auto!important;-webkit-overflow-scrolling:touch!important}
-  /* NPC text stays readable. */
-  .npc-speech,.speech-bubble,[class*="speech"]{min-width:120px!important;max-width:min(250px,72vw)!important;white-space:normal!important;word-break:normal!important;overflow-wrap:break-word!important}
+<style id="pixel-remake-v70">
+:root{--px:#171b31;--px2:#252b49;--cream:#f3ddbd;--wood:#c98d55;--purple:#7047dc;--line:#3a3150}
+*{image-rendering:pixelated}
+body{background:#101426!important;font-family:"Courier New",monospace!important}
+header{height:64px!important;min-height:64px!important;background:#151a2f!important;border-bottom:4px solid #0a0d19!important;box-shadow:0 4px 0 #343b61!important}
+header *{border-radius:3px!important} #gameStage:before{display:none!important}
+#gameStage{background:#d7aa72!important;overflow:hidden!important}
+#gameStage:after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(90deg,transparent 31px,#8d60331b 32px),linear-gradient(0deg,transparent 31px,#8d60331b 32px);background-size:32px 32px;opacity:.55}
+/* rear wall */
+#streetWindow{left:18px!important;top:18px!important;width:31%!important;height:34%!important;max-width:520px!important;min-width:330px!important;z-index:3!important;padding:8px!important;display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:5px!important;background:#5b3b31!important;border:6px solid #2d2634!important;border-radius:2px!important;box-shadow:6px 7px 0 #0003!important;overflow:hidden!important}
+#streetWindow .room-window{display:block!important;position:relative!important;height:100%!important;min-height:0!important;background:linear-gradient(#7db9d9 0 55%,#657c74 56% 63%,#7d665e 64%)!important;border:4px solid #c9aa82!important;overflow:hidden!important;box-shadow:inset 0 0 0 3px #dff4ff55!important}
+#streetWindow .room-window:nth-child(n+4){display:none!important}
+.room-window .bld{background:#526579!important;opacity:.8!important;border-radius:0!important}.room-window .road{background:linear-gradient(#5d7c5d 0 25%,#434858 26% 68%,#b88662 69%)!important}.tree-shape{filter:saturate(.8);image-rendering:pixelated}
+#streetWindow[data-period="night"] .room-window{background:linear-gradient(#17284b 0 55%,#263b43 56% 63%,#34303e 64%)!important}.window-stars{opacity:.9!important}
+#streetWindow[data-weather="rain"] .room-window,#streetWindow[data-weather="storm"] .room-window{filter:saturate(.72) brightness(.82)}
+#streetWindow:after{content:"LITTLE LAUNDRY • STREET VIEW";position:absolute;left:12px;top:10px;background:#7146d7;color:white;padding:5px 8px;border:3px solid white;box-shadow:3px 3px 0 #372653;font-weight:900;font-size:10px;z-index:8}
+/* room shell: pixel tiles instead of long wood planks */
+#woodFloorSheenV4{inset:36% 0 0!important;background:linear-gradient(90deg,transparent 47px,#9c6b3a25 48px),linear-gradient(0deg,transparent 47px,#9c6b3a25 48px),linear-gradient(#dcb27d,#c98e55)!important;background-size:48px 48px!important;opacity:1!important;z-index:1!important}
+#isoContainer{top:0!important;left:0!important;right:0!important;bottom:0!important;z-index:5!important;touch-action:pan-x!important;overflow:hidden!important}
+/* storefront: smaller, below window, never covers machines */
+#shopEntranceV4{left:24px!important;top:42%!important;width:132px!important;height:188px!important;transform:none!important;z-index:12!important;filter:none!important}
+#shopEntranceV4 .entrance-sign{font-size:10px!important;padding:7px 4px!important;border:3px solid #fff!important;box-shadow:3px 3px 0 #41275f!important}
+#shopEntranceV4 .door-frame{width:112px!important;height:132px!important;border:7px solid #4a3442!important;background:#bce8ef!important;box-shadow:5px 5px 0 #0003!important}
+#shopEntranceV4 .door-glass{background:linear-gradient(135deg,#bde9f1 0 44%,#e8fbff 45% 50%,#9fd1da 51%)!important;opacity:.92!important}
+#shopEntranceV4 .awning{height:18px!important;background:repeating-linear-gradient(90deg,#7a48d9 0 18px,#f1d8ef 18px 36px)!important}
+#shopEntranceV4 .step{width:128px!important;height:14px!important;background:#7e5541!important;box-shadow:0 6px 0 #5e3c30!important}
+/* machines become compact pixel cabinets */
+.iso-machine{border:4px solid #303047!important;border-radius:4px!important;background:#e7e3d8!important;box-shadow:5px 6px 0 #0004!important;filter:none!important;overflow:visible!important;image-rendering:pixelated!important}
+.iso-machine:before{border-radius:2px!important;background:#2a2d47!important;border:0!important;box-shadow:inset 0 -3px #121425!important}
+.machine-washer:after,.machine-dryer:after{border:6px solid #34394d!important;box-shadow:inset 0 0 0 5px #8ed5ed,0 3px 0 #0003!important;background:radial-gradient(circle at 40% 38%,#eafcff 0 8%,#69b9da 9% 24%,#3979a6 25% 45%,#20283f 46% 100%)!important}
+.machine-dryer:after{background:radial-gradient(circle at 40% 38%,#fff2b5 0 8%,#ef9a42 9% 24%,#b94f39 25% 45%,#2e2638 46% 100%)!important}
+.iso-machine .machine-name{font-family:"Courier New",monospace!important;font-size:8px!important;font-weight:900!important;background:#fff7e8!important;border:2px solid #3c3348!important;border-radius:2px!important;padding:3px 4px!important;white-space:nowrap!important}
+/* NPC cards -> pixel people feel */
+.iso-character{filter:none!important;border-radius:3px!important;image-rendering:pixelated!important}.iso-character .character-body,.iso-character .char-body{border-radius:2px!important;box-shadow:3px 4px 0 #0003!important}.iso-character img{image-rendering:pixelated!important}
+/* Pixel decor injected by JS */
+#pixelDecorV70{position:absolute;inset:0;z-index:4;pointer-events:none}.px-shelf{position:absolute;right:28px;top:38%;width:150px;height:185px;background:#7c5238;border:5px solid #3b2d32;box-shadow:6px 6px #0003}.px-shelf:before{content:"🧴  🧴\A ▬▬▬▬▬\A 🧺  🧻\A ▬▬▬▬▬\A 🌿  🧴";white-space:pre;position:absolute;inset:12px;color:#fff;font-size:21px;line-height:32px;text-align:center}.px-table{position:absolute;left:44%;bottom:72px;width:230px;height:74px;background:#a96f42;border:5px solid #4b3230;box-shadow:7px 7px #0003}.px-table:before{content:"👕  ▤  🧺";position:absolute;left:20px;top:-28px;font-size:28px}.px-plant{position:absolute;font-size:46px;filter:saturate(.8)}.px-plant.p1{left:34%;top:38%}.px-plant.p2{right:12%;bottom:70px}
+/* Dock */
+nav{height:82px!important;min-height:82px!important;background:#151a2d!important;border-top:4px solid #090c18!important;box-shadow:0 -4px #333b60!important;z-index:50!important}nav .dock-btn{height:62px!important;min-width:110px!important;background:#252c46!important;border:3px solid #4c587d!important;box-shadow:4px 4px #080b15!important;border-radius:3px!important}nav .dock-btn.active{background:#7146d7!important;border-color:#c4a8ff!important}
+/* mobile: actual game viewport, not desktop squeezed */
+@media(max-width:700px){
+ body{height:100dvh!important}header{height:72px!important;min-height:72px!important;padding:6px 8px!important}header>div:first-child{max-width:54%!important}header .font-extrabold{font-size:11px!important}#clockText,#weatherText{font-size:8px!important}header>div:last-child{gap:3px!important}header>div:last-child>div{padding:4px!important;font-size:9px!important}
+ #gameStage{min-height:0!important}#streetWindow{left:8px!important;top:8px!important;width:68%!important;min-width:0!important;height:26%!important;padding:4px!important;border-width:4px!important;grid-template-columns:repeat(2,1fr)!important}#streetWindow .room-window:nth-child(3){display:none!important}#streetWindow:after{font-size:6px!important;padding:3px 4px!important;border-width:2px!important;left:5px!important;top:5px!important}
+ #shopEntranceV4{left:10px!important;top:31%!important;width:84px!important;height:124px!important}#shopEntranceV4 .door-frame{width:72px!important;height:86px!important;border-width:4px!important}#shopEntranceV4 .entrance-sign{font-size:6px!important;padding:4px 2px!important}#shopEntranceV4 .step{width:80px!important;height:9px!important}
+ #woodFloorSheenV4{inset:29% 0 0!important;background-size:32px 32px!important}
+ .iso-machine{transform:translate(-50%,-100%) scale(.72)!important;transform-origin:bottom center!important}.iso-machine:hover{transform:translate(-50%,-100%) scale(.72)!important}
+ #pixelDecorV70 .px-shelf{right:8px;top:36%;width:76px;height:120px;border-width:3px}.px-shelf:before{font-size:12px!important;line-height:20px!important;inset:7px!important}.px-table{left:38%;bottom:50px;width:125px;height:46px;border-width:3px}.px-table:before{font-size:17px;top:-19px;left:10px}.px-plant{font-size:28px!important}
+ nav{height:66px!important;min-height:66px!important;overflow-x:auto!important;justify-content:flex-start!important;gap:5px!important;padding:5px 7px!important;padding-bottom:max(5px,env(safe-area-inset-bottom))!important}nav .dock-btn{height:50px!important;min-width:66px!important;padding:3px 5px!important;box-shadow:2px 2px #080b15!important}nav .dock-btn span:first-child{font-size:17px!important}nav .dock-btn span:last-child{font-size:7px!important}
+ .modal-layer,#phoneV16{max-height:calc(100dvh - 72px - 66px)!important}.modal-layer>div,#phoneV16>div{max-width:100vw!important;max-height:calc(100dvh - 150px)!important}
 }
 </style>
-<script id="v54-mobile-complete-ui-script">
+<script id="pixel-remake-v70-js">
 (function(){
- function mobile(){return matchMedia('(max-width:600px) and (orientation:portrait)').matches}
- function clickId(id){const e=document.getElementById(id); if(e) e.click()}
- function sync(){
-   if(!mobile())return;
-   let q=document.getElementById('v54QuickBar');
-   if(!q){
-     q=document.createElement('div');q.id='v54QuickBar';
-     q.innerHTML=`
-      <button id="v54Shop"><span class="qi">🟢</span><span>MỞ/ĐÓNG</span></button>
-      <button id="v54Decor"><span class="qi">🛋️</span><span>TRANG TRÍ</span></button>
-      <button id="v54Day"><span class="qi">📊</span><span>NGÀY</span></button>
-      <button id="v54Phone" class="primary"><span class="qi">📱</span><span>ĐIỆN THOẠI</span></button>
-      <button id="v54Upgrade"><span class="qi">🏗️</span><span>NÂNG CẤP</span></button>`;
-     document.getElementById('gameStage')?.appendChild(q);
-     q.querySelector('#v54Shop').onclick=()=>clickId('shopToggleV17');
-     q.querySelector('#v54Decor').onclick=()=>clickId('decorModeV11');
-     q.querySelector('#v54Day').onclick=()=>clickId('bizBtnV22');
-     q.querySelector('#v54Phone').onclick=()=>{ if(typeof switchTab==='function')switchTab('phone'); else clickId('phoneBtnV16') };
-     q.querySelector('#v54Upgrade').onclick=()=>clickId('upgradeShopV9');
-   }
-   const oldShop=document.getElementById('shopToggleV17');
-   const s=document.getElementById('v54Shop'); if(s&&oldShop){const open=(oldShop.textContent||'').includes('MỞ');s.querySelector('.qi').textContent=open?'🟢':'🔴';s.classList.toggle('open',open)}
-   const oldDecor=document.getElementById('decorModeV11');
-   const d=document.getElementById('v54Decor');if(d&&oldDecor)d.querySelector('span:last-child').textContent=(oldDecor.textContent||'').includes('XONG')?'XONG':'TRANG TRÍ';
-   const oldDay=document.getElementById('bizBtnV22');const day=document.getElementById('v54Day');if(day&&oldDay)day.querySelector('span:last-child').textContent=(oldDay.textContent||'NGÀY').replace('📊','').trim();
+ function decorate(){
+  const stage=document.getElementById('gameStage'); if(!stage)return;
+  if(!document.getElementById('pixelDecorV70')){const d=document.createElement('div');d.id='pixelDecorV70';d.innerHTML='<div class="px-shelf"></div><div class="px-table"></div><div class="px-plant p1">🪴</div><div class="px-plant p2">🌿</div>';stage.appendChild(d)}
+  const w=document.getElementById('streetWindow'); if(w){const wt=(document.getElementById('weatherText')?.textContent||'').toLowerCase();let weather='clear';if(/mưa|rain/.test(wt))weather='rain';if(/giông|storm|sét/.test(wt))weather='storm';if(/mây|cloud/.test(wt))weather='cloudy';w.dataset.weather=weather}
  }
- function boot(){sync();setInterval(sync,800);addEventListener('resize',()=>setTimeout(sync,80));visualViewport?.addEventListener('resize',()=>setTimeout(sync,80))}
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(boot,900));else setTimeout(boot,900);
-})();
-</script>
-
-<style id="v62-final-mobile-fix">
-@media (max-width:600px){
-  html,body{overflow-x:hidden!important}
-
-  /* FIX 1 — Mobile Safari's 100vh (from Tailwind's h-screen) is taller than the
-     real visible viewport, so the bottom part of the page (the nav dock) was
-     being clipped off-screen by body{overflow:hidden}. We measure the real
-     visible height in JS and force the layout to that exact value instead. */
-  body.h-screen{height:var(--v62vh,100dvh)!important}
-  header{flex:0 0 auto!important}
-  body>nav,nav.safe-area-bottom{flex:0 0 auto!important}
-  #gameStage{min-height:0!important}
-
-  /* FIX 2 — The floating HUD chips (level/xp, upgrade button, floor switch,
-     floor label) used fixed top:~77px offsets tuned for a tall desktop scene,
-     so on phones they landed on top of the panoramic window photos instead
-     of below them. --hud-safe-top is measured live in JS from the real
-     bottom edge of the window strip. */
-  #progressHudV9{top:var(--hud-safe-top,150px)!important;left:10px!important;right:auto!important}
-  #floorBadgeV9{top:calc(var(--hud-safe-top,150px) + 30px)!important;left:10px!important}
-  #upgradeShopV9{top:var(--hud-safe-top,150px)!important;right:10px!important}
-  #floorSwitchV9{top:calc(var(--hud-safe-top,150px) + 30px)!important;right:10px!important}
-  #v60Status{top:var(--hud-safe-top-vp,214px)!important;right:8px!important;max-width:150px!important}
-
-  /* FIX 3 — The "locked area" label had no width limit, so its Vietnamese
-     text ran past the edge of the phone screen and got hard-clipped instead
-     of wrapping. Anchoring both left+right keeps it fully on-screen. */
-  #starterLockV9 .lock-board{
-    left:8px!important;right:8px!important;width:auto!important;max-width:none!important;
-    top:20%!important;transform:none!important;
-    font-size:8.5px!important;padding:7px 9px!important;line-height:1.35!important;
-    white-space:normal!important;word-break:normal!important
-  }
-  #floor2AccessV9{top:62%!important;width:min(112px,32vw)!important;right:10px!important;padding:4px!important}
-}
-</style>
-<script id="v62-final-mobile-runtime">
-(function(){
-  function setVH(){
-    var h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
-    document.documentElement.style.setProperty('--v62vh', h+'px');
-  }
-  function setHudSafeTop(){
-    var stage=document.getElementById('gameStage');
-    var win=document.getElementById('streetWindow');
-    if(!stage||!win)return;
-    var stageTop=stage.getBoundingClientRect().top;
-    var winBottom=win.getBoundingClientRect().bottom;
-    var relBottom=Math.max(60,(winBottom-stageTop)+10);
-    stage.style.setProperty('--hud-safe-top',relBottom+'px');
-    document.documentElement.style.setProperty('--hud-safe-top-vp',(winBottom+8)+'px');
-  }
-  function loop(){setVH();setHudSafeTop()}
-  loop();
-  window.addEventListener('resize',loop,{passive:true});
-  window.addEventListener('orientationchange',function(){setTimeout(loop,300)});
-  if(window.visualViewport){visualViewport.addEventListener('resize',loop,{passive:true})}
-  setInterval(loop,700);
-})();
-</script>
-
-<!-- ============================================================
-     V63 — DYNAMIC WEATHER + DAILY CHALLENGES + OPENING STREAK
-     Built as a compatibility layer on top of V62/V29/V30.
-     ============================================================ -->
-<style id="v63-weather-daily-css">
-  #weatherText{cursor:pointer;pointer-events:auto!important}
-  #v63WeatherPanel{
-    position:fixed;right:12px;top:64px;z-index:2147483500;
-    width:min(330px,calc(100vw - 24px));display:none;
-    background:rgba(255,255,255,.97);border:1px solid #e9e4ef;border-radius:18px;
-    box-shadow:0 18px 55px rgba(36,28,52,.24);padding:12px;color:#40394a;
-    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)
-  }
-  #v63WeatherPanel.show{display:block}
-  .v63wh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
-  .v63wh b{font-size:13px}.v63close{border:0;background:#f1edf5;border-radius:9px;width:28px;height:28px;font-weight:900;cursor:pointer}
-  .v63current{padding:10px;border-radius:13px;background:linear-gradient(135deg,#f7f1ff,#eef8ff);font-size:10px;line-height:1.5}
-  .v63forecast{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
-  .v63fc{background:#f8f7fa;border:1px solid #eeeaf1;border-radius:11px;padding:7px 5px;text-align:center;font-size:8px;line-height:1.35}
-  .v63fc strong{display:block;font-size:15px;margin-bottom:2px}
-  .v63effect{margin-top:8px;padding:8px;border-radius:11px;background:#fff7e8;font-size:8.5px;line-height:1.45}
-
-  #v63Daily{
-    position:absolute;left:10px;top:calc(var(--hud-safe-top,150px) + 58px);z-index:80;
-    width:190px;background:rgba(255,255,255,.94);border:1px solid #e9e4ed;border-radius:13px;
-    box-shadow:0 7px 18px rgba(50,38,60,.12);overflow:hidden;font-size:8px
-  }
-  #v63Daily .v63dh{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;background:linear-gradient(135deg,#fff6d8,#f4eaff);font-weight:1000}
-  #v63Daily .v63db{padding:6px 8px}
-  .v63mission{display:grid;grid-template-columns:1fr auto;gap:5px;padding:4px 0;border-bottom:1px dashed #eee9f0}
-  .v63mission:last-child{border-bottom:0}.v63mission.done{opacity:.58;text-decoration:line-through}
-  .v63reward{font-weight:900;color:#7954d6}
-  .v63streak{color:#e87921;font-weight:900}
-
-  /* New window weather layers */
-  .v63-drizzle,.v63-hail,.v63-heat,.v63-rainbow,.v63-pollen{position:absolute;inset:0;display:none;pointer-events:none;z-index:6}
-  #streetWindow.v63-drizzle .v63-drizzle{display:block;background:repeating-linear-gradient(105deg,transparent 0 18px,rgba(220,242,255,.45) 19px 20px,transparent 21px 38px);background-size:28px 38px;animation:v63drizzle .8s linear infinite}
-  @keyframes v63drizzle{to{background-position:-22px 42px}}
-  #streetWindow.v63-hail .v63-hail{display:block;background-image:radial-gradient(circle,#eef8ff 0 2px,transparent 2.5px);background-size:24px 31px;animation:v63hail .65s linear infinite}
-  @keyframes v63hail{to{background-position:10px 42px}}
-  #streetWindow.v63-heat .v63-heat{display:block;background:linear-gradient(180deg,rgba(255,204,93,.14),rgba(255,112,67,.10));animation:v63heat 2s ease-in-out infinite alternate}
-  @keyframes v63heat{to{filter:blur(1px);opacity:.62}}
-  #streetWindow.v63-rainbow .v63-rainbow{display:block}
-  #streetWindow.v63-rainbow .v63-rainbow:after{
-    content:"";position:absolute;width:105px;height:52px;border-radius:110px 110px 0 0;
-    right:-12px;top:15px;border:5px solid rgba(255,91,91,.40);
-    border-bottom:0;box-shadow:inset 0 5px 0 rgba(255,190,70,.35),inset 0 10px 0 rgba(85,200,125,.32),inset 0 15px 0 rgba(80,150,255,.30)
-  }
-  #streetWindow.v63-pollen .v63-pollen{display:block;background-image:radial-gradient(circle,rgba(255,232,117,.8) 0 1px,transparent 1.5px);background-size:31px 27px;animation:v63pollen 5s linear infinite}
-  @keyframes v63pollen{to{background-position:55px 25px}}
-  #streetWindow.v63-heat .room-window{filter:saturate(1.15) brightness(1.07)}
-  #streetWindow.v63-hail .room-window{filter:saturate(.65) brightness(.82)}
-
-  @media(max-width:600px){
-    #v63WeatherPanel{top:58px;right:6px;width:calc(100vw - 12px)}
-    #v63Daily{left:6px;width:min(180px,53vw);top:calc(var(--hud-safe-top,150px) + 56px)}
-    #v63Daily .v63db{max-height:92px;overflow:auto}
-  }
-</style>
-
-<script id="v63-weather-daily-runtime">
-(function(){
- const W63={
-   day:-1,segment:-1,conditions:['clear'],lastCompleted:0,fxInstalled:false,
-   labels:{
-     clear:['☀️','Trời quang'],cloudy:['☁️','Nhiều mây'],drizzle:['🌦️','Mưa phùn'],
-     rain:['🌧️','Mưa vừa'],heavy_rain:['🌧️','Mưa lớn'],thunder:['⛈️','Giông sét'],
-     wind:['💨','Gió mạnh'],fog:['🌫️','Sương mù'],snow:['🌨️','Tuyết'],
-     blizzard:['❄️','Bão tuyết'],hail:['🧊','Mưa đá'],heat:['🥵','Nắng nóng'],
-     rainbow:['🌈','Cầu vồng'],pollen:['🌼','Gió xuân']
-   },
-   gameMinute(){
-     if(typeof GameState==='undefined')return 480;
-     return Number(GameState.timeMinutes ?? GameState.timeMin ?? 480);
-   },
-   gameDay(){return Number(window.GameState?.day||1)},
-   season(day=this.gameDay()){return ['spring','summer','autumn','winter'][Math.floor((day-1)/7)%4]},
-   segmentFor(min){return min<720?0:min<1020?1:2},
-   rng(seed){let x=Math.sin(seed*971.73)*43758.5453;return x-Math.floor(x)},
-   generate(day,seg){
-     const s=this.season(day),r=n=>this.rng(day*101+seg*29+n);
-     let base='clear';
-     if(s==='spring') base=r(1)<.22?'drizzle':r(2)<.43?'rain':r(3)<.60?'cloudy':r(4)<.72?'fog':r(5)<.83?'pollen':'clear';
-     if(s==='summer') base=r(1)<.34?'clear':r(2)<.52?'heat':r(3)<.67?'rain':r(4)<.80?'heavy_rain':r(5)<.90?'thunder':'cloudy';
-     if(s==='autumn') base=r(1)<.27?'cloudy':r(2)<.45?'wind':r(3)<.61?'drizzle':r(4)<.75?'rain':r(5)<.86?'fog':'clear';
-     if(s==='winter') base=r(1)<.30?'cloudy':r(2)<.50?'snow':r(3)<.65?'fog':r(4)<.77?'wind':r(5)<.86?'hail':'clear';
-
-     let a=[base];
-     if(['rain','heavy_rain','drizzle'].includes(base)&&r(6)<.34)a.push('wind');
-     if(['rain','heavy_rain'].includes(base)&&r(7)<.27)a.push('thunder');
-     if(base==='snow'&&r(8)<.38)a.push('wind');
-     if(base==='snow'&&a.includes('wind')&&r(9)<.30)a.push('blizzard');
-     if(base==='cloudy'&&r(10)<.20)a.push('wind');
-
-     // Pleasant after-rain chance in the late day.
-     if(seg===2 && ['rain','drizzle','heavy_rain'].includes(this.generateBaseForMorning(day)) && r(11)<.48){
-       a=['clear','rainbow'];
-     }
-     return [...new Set(a)];
-   },
-   generateBaseForMorning(day){
-     const s=this.season(day),r=n=>this.rng(day*101+n);
-     if(s==='spring')return r(1)<.22?'drizzle':r(2)<.43?'rain':r(3)<.60?'cloudy':'clear';
-     if(s==='summer')return r(1)<.34?'clear':r(2)<.52?'heat':r(3)<.67?'rain':r(4)<.80?'heavy_rain':'cloudy';
-     if(s==='autumn')return r(1)<.27?'cloudy':r(2)<.45?'wind':r(3)<.61?'drizzle':r(4)<.75?'rain':'clear';
-     return r(1)<.30?'cloudy':r(2)<.50?'snow':r(3)<.65?'fog':'clear';
-   },
-   primary(){
-     const p=['blizzard','snow','hail','thunder','heavy_rain','rain','drizzle','wind','fog','cloudy','heat','pollen','rainbow','clear'];
-     return p.find(x=>this.conditions.includes(x))||'clear';
-   },
-   legacy(){
-     const p=this.primary();
-     return ({clear:'sunny',drizzle:'rainy',rain:'rainy',heavy_rain:'heavy_rain',thunder:'thunder',wind:'windy',fog:'foggy',snow:'snow',blizzard:'blizzard',hail:'cloudy',heat:'sunny',rainbow:'sunny',pollen:'sunny',cloudy:'cloudy'})[p]||'sunny';
-   },
-   text(){
-     return this.conditions.map(x=>(this.labels[x]||['🌤️',x]).join(' ')).join(' + ');
-   },
-   effectText(){
-     const p=this.primary();
-     return ({
-       drizzle:'Đồ lâu khô hơn một chút • khách hỏi dịch vụ sấy nhiều hơn.',
-       rain:'Nhu cầu sấy tăng • đơn hoàn tất có thể nhận thêm tiền tip.',
-       heavy_rain:'Cao điểm đồ ướt • thưởng thời tiết +2 xu/đơn.',
-       thunder:'Mưa giông • thưởng +2 xu/đơn, không khí ngoài trời tối hơn.',
-       snow:'Trời lạnh • chăn/áo dày xuất hiện nhiều • +3 xu/đơn.',
-       blizzard:'Bão tuyết • nhu cầu sấy rất cao • +3 xu/đơn.',
-       hail:'Mưa đá • khách ít đi lại nhưng đơn gấp có giá trị hơn.',
-       heat:'Nắng nóng • tiệm sáng hơn, khách vãng lai hoạt động mạnh.',
-       fog:'Sương mù • khung cảnh dịu, khách di chuyển chậm hơn.',
-       wind:'Gió mạnh • cây và cảnh ngoài cửa sổ chuyển động mạnh.',
-       rainbow:'Cầu vồng sau mưa • không khí vui vẻ, +1 xu/đơn.',
-       pollen:'Mùa xuân • phấn hoa bay ngoài cửa sổ.',
-       cloudy:'Nhiều mây • thời tiết ổn định.',
-       clear:'Thời tiết đẹp • hoạt động bình thường.'
-     })[p]||'Thời tiết ổn định.';
-   },
-   bonus(){
-     const p=this.primary();
-     if(['snow','blizzard'].includes(p))return 3;
-     if(['heavy_rain','thunder','hail'].includes(p))return 2;
-     if(['rain','drizzle','rainbow'].includes(p))return 1;
-     return 0;
-   },
-   installFX(){
-     if(this.fxInstalled)return;
-     this.fxInstalled=true;
-     const add=()=>{
-       document.querySelectorAll('#streetWindow .room-window').forEach(w=>{
-         if(w.querySelector('.v63-weatherfx'))return;
-         const e=document.createElement('span');e.className='v63-weatherfx';
-         e.innerHTML='<span class="v63-drizzle"></span><span class="v63-hail"></span><span class="v63-heat"></span><span class="v63-rainbow"></span><span class="v63-pollen"></span>';
-         w.appendChild(e);
-       });
-     };
-     add();setInterval(add,2200);
-   },
-   sync(force=false){
-     if(typeof GameState==='undefined')return;
-     const d=this.gameDay(),seg=this.segmentFor(this.gameMinute());
-     if(force||d!==this.day||seg!==this.segment){
-       const old=this.text();
-       this.day=d;this.segment=seg;this.conditions=this.generate(d,seg);
-       if(!force&&old!==this.text()&&typeof showToast==='function')showToast('🌦️ Thời tiết thay đổi: '+this.text());
-     }
-     const sw=document.getElementById('streetWindow');
-     if(sw){
-       ['v63-drizzle','v63-hail','v63-heat','v63-rainbow','v63-pollen'].forEach(c=>sw.classList.remove(c));
-       this.conditions.forEach(c=>sw.classList.add('v63-'+c));
-       sw.dataset.weather=this.legacy();
-     }
-     GameState.weather=this.legacy();
-     const wt=document.getElementById('weatherText');
-     if(wt)wt.textContent=this.text();
-     this.installFX();
-     this.renderPanel();
-   },
-   forecast(day=this.gameDay()){
-     return [0,1,2].map(s=>this.generate(day,s));
-   },
-   renderPanel(){
-     const p=document.getElementById('v63WeatherPanel');if(!p)return;
-     const fc=this.forecast();
-     const names=['Sáng','Chiều','Tối'];
-     p.querySelector('#v63Now').innerHTML='<b>'+this.text()+'</b><br>Mùa '+({spring:'Xuân',summer:'Hè',autumn:'Thu',winter:'Đông'})[this.season()]+' • Ngày '+this.gameDay();
-     p.querySelector('#v63Forecast').innerHTML=fc.map((a,i)=>{
-       const first=a[0],x=this.labels[first]||['🌤️',first];
-       return '<div class="v63fc"><strong>'+x[0]+'</strong><b>'+names[i]+'</b><br>'+a.map(k=>(this.labels[k]||['',k])[1]).join(' + ')+'</div>';
-     }).join('');
-     p.querySelector('#v63Effect').textContent='🎮 '+this.effectText();
-   },
-   build(){
-     let p=document.createElement('div');p.id='v63WeatherPanel';
-     p.innerHTML='<div class="v63wh"><b>🌦️ Dự báo thời tiết</b><button class="v63close">×</button></div><div id="v63Now" class="v63current"></div><div id="v63Forecast" class="v63forecast"></div><div id="v63Effect" class="v63effect"></div>';
-     document.body.appendChild(p);
-     p.querySelector('.v63close').onclick=()=>p.classList.remove('show');
-     document.addEventListener('click',e=>{
-       if(e.target.closest('#weatherText')){e.preventDefault();e.stopPropagation();p.classList.toggle('show');this.renderPanel()}
-       else if(p.classList.contains('show')&&!e.target.closest('#v63WeatherPanel'))p.classList.remove('show');
-     },true);
-   },
-   completionBonus(){
-     const c=Number(GameState?.completedOrdersCount||0);
-     if(!this.lastCompleted){this.lastCompleted=c;return}
-     if(c>this.lastCompleted){
-       const n=c-this.lastCompleted,b=this.bonus();
-       if(b>0){
-         GameState.money=Number(GameState.money||0)+b*n;
-         if(typeof updateHUD==='function')updateHUD();
-         if(typeof showToast==='function')showToast(`🌦️ Thưởng thời tiết +${b*n} xu`);
-       }
-       this.lastCompleted=c;
-     }
-   },
-   init(){
-     this.build();this.lastCompleted=Number(GameState?.completedOrdersCount||0);
-     // Stop V30 from overwriting the new package; keep its visual day/night clock.
-     if(window.Weather30){
-       Weather30.generate=()=>['clear'];
-     }
-     this.sync(true);
-     setInterval(()=>{this.sync(false);this.completionBonus()},900);
-   }
- };
- window.Weather63=W63;
-
- const D63={
-   key:'littleLaundryV63Daily',data:null,lastDay:0,lastCompleted:0,startMoney:0,
-   load(){try{this.data=JSON.parse(localStorage.getItem(this.key)||'null')}catch(e){};if(!this.data)this.data={day:0,streak:0,bestStreak:0,dayStartCompleted:0,missions:[]}},
-   save(){try{localStorage.setItem(this.key,JSON.stringify(this.data))}catch(e){}},
-   make(day){
-     const pool=[
-       {k:'orders',text:'Hoàn thành 5 đơn',goal:5,reward:18},
-       {k:'orders',text:'Hoàn thành 8 đơn',goal:8,reward:28},
-       {k:'money',text:'Kiếm 60 xu trong ngày',goal:60,reward:20},
-       {k:'rating',text:'Giữ rating từ 4.5★',goal:1,reward:22},
-       {k:'orders',text:'Phục vụ 3 đơn',goal:3,reward:12}
-     ];
-     const a=pool[(day*3)%pool.length],b=pool[(day*7+1)%pool.length];
-     this.data.missions=[Object.assign({},a,{done:false}),Object.assign({},b,{done:false})];
-     this.data.day=day;this.data.dayStartCompleted=Number(GameState.completedOrdersCount||0);this.startMoney=Number(GameState.money||0);
-   },
-   progress(m){
-     if(m.k==='orders')return Math.max(0,Number(GameState.completedOrdersCount||0)-Number(this.data.dayStartCompleted||0));
-     if(m.k==='money')return Math.max(0,Number(GameState.money||0)-this.startMoney);
-     if(m.k==='rating')return Number(GameState.rating||0)>=4.5?1:0;
-     return 0;
-   },
-   dayChange(day){
-     if(this.data.day){
-       const served=Math.max(0,Number(GameState.completedOrdersCount||0)-Number(this.data.dayStartCompleted||0));
-       if(served>=3){this.data.streak=(this.data.streak||0)+1;this.data.bestStreak=Math.max(this.data.bestStreak||0,this.data.streak);GameState.money=Number(GameState.money||0)+Math.min(25,5*this.data.streak);showToast?.(`🔥 Chuỗi mở tiệm ${this.data.streak} ngày! Thưởng +${Math.min(25,5*this.data.streak)} xu`)}
-       else if(day>this.data.day)this.data.streak=0;
-     }
-     this.make(day);this.save();
-   },
-   tick(){
-     if(typeof GameState==='undefined')return;
-     const day=Number(GameState.day||1);
-     if(day!==this.data.day)this.dayChange(day);
-     this.data.missions.forEach(m=>{
-       if(m.done)return;
-       const p=this.progress(m);
-       if(p>=m.goal){
-         m.done=true;GameState.money=Number(GameState.money||0)+m.reward;
-         showToast?.(`🏆 Nhiệm vụ ngày hoàn thành! +${m.reward} xu`);
-         updateHUD?.();
-       }
-     });
-     this.save();this.render();
-   },
-   render(){
-     const b=document.getElementById('v63DailyBody');if(!b)return;
-     b.innerHTML=this.data.missions.map(m=>{
-       const p=Math.min(m.goal,this.progress(m));
-       return `<div class="v63mission ${m.done?'done':''}"><span>${m.done?'✅':'🎯'} ${m.text}<br><small>${p}/${m.goal}</small></span><span class="v63reward">+${m.reward}</span></div>`;
-     }).join('');
-     const s=document.getElementById('v63Streak');if(s)s.textContent='🔥 '+(this.data.streak||0)+' ngày';
-   },
-   build(){
-     const x=document.createElement('div');x.id='v63Daily';
-     x.innerHTML='<div class="v63dh"><span>📋 NHIỆM VỤ NGÀY</span><span id="v63Streak" class="v63streak">🔥 0 ngày</span></div><div id="v63DailyBody" class="v63db"></div>';
-     document.getElementById('gameStage')?.appendChild(x);
-   },
-   init(){this.load();this.build();if(!this.data.day)this.make(Number(GameState?.day||1));this.startMoney=Number(GameState?.money||0);setInterval(()=>this.tick(),1200);this.tick()}
- };
- window.Daily63=D63;
-
- function boot(){
-   setTimeout(()=>W63.init(),2500);
-   setTimeout(()=>D63.init(),2800);
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
-})();
-</script>
-
-
-<!-- V64 — FIX STATUS BAR FLICKER / WEATHER-PERIOD DESYNC -->
-<script id="v64-stable-statusbar">
-(function(){
-  function phaseFor(min){
-    if(min < 660) return 'morning';   // 08:00–10:59
-    if(min < 960) return 'day';       // 11:00–15:59
-    if(min < 1140) return 'sunset';   // 16:00–18:59
-    return 'night';                   // 19:00–22:00
-  }
-  function phaseLabel(p){
-    return {morning:'🌤️ Buổi sáng',day:'☀️ Ban ngày',sunset:'🌇 Hoàng hôn',night:'🌙 Ban đêm'}[p] || '';
-  }
-
-  let lastKey = '';
-
-  function stableStatus(){
-    if(typeof GameState === 'undefined') return;
-
-    const min = Number(GameState.timeMinutes ?? 480);
-    const day = Number(GameState.day || 1);
-    const phase = phaseFor(min);
-
-    /* V63 owns weather. It only changes at its defined time blocks,
-       never every HUD/game tick. */
-    if(window.Weather63){
-      const seg = Weather63.segmentFor(min);
-      const key = day + ':' + seg;
-
-      if(key !== lastKey){
-        lastKey = key;
-        Weather63.day = day;
-        Weather63.segment = seg;
-        Weather63.conditions = Weather63.generate(day, seg);
-      }
-
-      const sw = document.getElementById('streetWindow');
-      if(sw){
-        sw.dataset.period = phase;
-        sw.dataset.weather = Weather63.legacy();
-
-        ['v63-drizzle','v63-hail','v63-heat','v63-rainbow','v63-pollen']
-          .forEach(c => sw.classList.remove(c));
-        Weather63.conditions.forEach(c => sw.classList.add('v63-' + c));
-
-        /* Keep only V30 day/night lighting classes; remove its old weather. */
-        [
-          'v30-dawn','v30-day','v30-sunset','v30-night',
-          'v30-rain','v30-heavy_rain','v30-thunder','v30-wind',
-          'v30-fog','v30-snow','v30-blizzard','v30-cloudy'
-        ].forEach(c => sw.classList.remove(c));
-
-        sw.classList.add(
-          phase === 'morning' ? 'v30-dawn' :
-          phase === 'day' ? 'v30-day' :
-          phase === 'sunset' ? 'v30-sunset' : 'v30-night'
-        );
-      }
-
-      GameState.weather = Weather63.legacy();
-
-      const wt = document.getElementById('weatherText');
-      if(wt) wt.textContent = Weather63.text() + ' • ' + phaseLabel(phase);
-
-      const seasonText = document.getElementById('seasonText');
-      if(seasonText){
-        const season = Weather63.season(day);
-        seasonText.textContent = {
-          spring:'🌸 Xuân', summer:'🌻 Hè',
-          autumn:'🍂 Thu', winter:'❄️ Đông'
-        }[season];
-      }
-    }
-  }
-
-  function install(){
-    /* Stop older weather engines from rewriting the top status every 250 ms. */
-    if(window.Weather29){
-      Weather29.chooseWeather = function(){};
-      Weather29.tick = function(){};
-      Weather29.sync = function(){};
-    }
-
-    if(window.Weather30){
-      if(Weather30._v64Timer) clearInterval(Weather30._v64Timer);
-      Weather30.generate = function(){ return ['clear']; };
-      Weather30.sync = function(){ stableStatus(); };
-    }
-
-    /* Run AFTER the game's original HUD renderer, so the old
-       T(GameState.weather) text can never remain on screen. */
-    if(!window.__v64HudInstalled){
-      window.__v64HudInstalled = true;
-      const previousHUD = window.updateHUD;
-      window.updateHUD = function(){
-        if(typeof previousHUD === 'function') previousHUD.apply(this, arguments);
-        stableStatus();
-      };
-    }
-
-    stableStatus();
-
-    /* Lightweight guard for legacy timers that still touch weatherText.
-       This does NOT randomize weather; it only restores the correct text. */
-    setInterval(stableStatus, 200);
-  }
-
-  if(document.readyState === 'loading'){
-    document.addEventListener('DOMContentLoaded', () => setTimeout(install, 3400));
-  }else{
-    setTimeout(install, 3400);
-  }
+ function lockWorldDrag(){const c=document.getElementById('isoContainer');if(!c||c.dataset.pixelLock)return;c.dataset.pixelLock='1';let sx=0,sy=0,sl=0;c.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;sx=e.touches[0].clientX;sy=e.touches[0].clientY;sl=c.scrollLeft},{passive:true});c.addEventListener('touchmove',e=>{if(e.touches.length!==1)return;const dx=e.touches[0].clientX-sx,dy=e.touches[0].clientY-sy;if(Math.abs(dx)>Math.abs(dy)){c.scrollLeft=sl-dx}},{passive:true})}
+ const run=()=>{decorate();lockWorldDrag()}; if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();setTimeout(run,1000);setInterval(decorate,2500);window.addEventListener('resize',run)
 })();
 </script>
 
