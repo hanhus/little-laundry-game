@@ -10311,5 +10311,302 @@ button,input,textarea,select{font-size:16px}@media(min-width:768px){button,input
   setInterval(loop,700);
 })();
 </script>
+
+<!-- ============================================================
+     V63 — DYNAMIC WEATHER + DAILY CHALLENGES + OPENING STREAK
+     Built as a compatibility layer on top of V62/V29/V30.
+     ============================================================ -->
+<style id="v63-weather-daily-css">
+  #weatherText{cursor:pointer;pointer-events:auto!important}
+  #v63WeatherPanel{
+    position:fixed;right:12px;top:64px;z-index:2147483500;
+    width:min(330px,calc(100vw - 24px));display:none;
+    background:rgba(255,255,255,.97);border:1px solid #e9e4ef;border-radius:18px;
+    box-shadow:0 18px 55px rgba(36,28,52,.24);padding:12px;color:#40394a;
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)
+  }
+  #v63WeatherPanel.show{display:block}
+  .v63wh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .v63wh b{font-size:13px}.v63close{border:0;background:#f1edf5;border-radius:9px;width:28px;height:28px;font-weight:900;cursor:pointer}
+  .v63current{padding:10px;border-radius:13px;background:linear-gradient(135deg,#f7f1ff,#eef8ff);font-size:10px;line-height:1.5}
+  .v63forecast{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+  .v63fc{background:#f8f7fa;border:1px solid #eeeaf1;border-radius:11px;padding:7px 5px;text-align:center;font-size:8px;line-height:1.35}
+  .v63fc strong{display:block;font-size:15px;margin-bottom:2px}
+  .v63effect{margin-top:8px;padding:8px;border-radius:11px;background:#fff7e8;font-size:8.5px;line-height:1.45}
+
+  #v63Daily{
+    position:absolute;left:10px;top:calc(var(--hud-safe-top,150px) + 58px);z-index:80;
+    width:190px;background:rgba(255,255,255,.94);border:1px solid #e9e4ed;border-radius:13px;
+    box-shadow:0 7px 18px rgba(50,38,60,.12);overflow:hidden;font-size:8px
+  }
+  #v63Daily .v63dh{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;background:linear-gradient(135deg,#fff6d8,#f4eaff);font-weight:1000}
+  #v63Daily .v63db{padding:6px 8px}
+  .v63mission{display:grid;grid-template-columns:1fr auto;gap:5px;padding:4px 0;border-bottom:1px dashed #eee9f0}
+  .v63mission:last-child{border-bottom:0}.v63mission.done{opacity:.58;text-decoration:line-through}
+  .v63reward{font-weight:900;color:#7954d6}
+  .v63streak{color:#e87921;font-weight:900}
+
+  /* New window weather layers */
+  .v63-drizzle,.v63-hail,.v63-heat,.v63-rainbow,.v63-pollen{position:absolute;inset:0;display:none;pointer-events:none;z-index:6}
+  #streetWindow.v63-drizzle .v63-drizzle{display:block;background:repeating-linear-gradient(105deg,transparent 0 18px,rgba(220,242,255,.45) 19px 20px,transparent 21px 38px);background-size:28px 38px;animation:v63drizzle .8s linear infinite}
+  @keyframes v63drizzle{to{background-position:-22px 42px}}
+  #streetWindow.v63-hail .v63-hail{display:block;background-image:radial-gradient(circle,#eef8ff 0 2px,transparent 2.5px);background-size:24px 31px;animation:v63hail .65s linear infinite}
+  @keyframes v63hail{to{background-position:10px 42px}}
+  #streetWindow.v63-heat .v63-heat{display:block;background:linear-gradient(180deg,rgba(255,204,93,.14),rgba(255,112,67,.10));animation:v63heat 2s ease-in-out infinite alternate}
+  @keyframes v63heat{to{filter:blur(1px);opacity:.62}}
+  #streetWindow.v63-rainbow .v63-rainbow{display:block}
+  #streetWindow.v63-rainbow .v63-rainbow:after{
+    content:"";position:absolute;width:105px;height:52px;border-radius:110px 110px 0 0;
+    right:-12px;top:15px;border:5px solid rgba(255,91,91,.40);
+    border-bottom:0;box-shadow:inset 0 5px 0 rgba(255,190,70,.35),inset 0 10px 0 rgba(85,200,125,.32),inset 0 15px 0 rgba(80,150,255,.30)
+  }
+  #streetWindow.v63-pollen .v63-pollen{display:block;background-image:radial-gradient(circle,rgba(255,232,117,.8) 0 1px,transparent 1.5px);background-size:31px 27px;animation:v63pollen 5s linear infinite}
+  @keyframes v63pollen{to{background-position:55px 25px}}
+  #streetWindow.v63-heat .room-window{filter:saturate(1.15) brightness(1.07)}
+  #streetWindow.v63-hail .room-window{filter:saturate(.65) brightness(.82)}
+
+  @media(max-width:600px){
+    #v63WeatherPanel{top:58px;right:6px;width:calc(100vw - 12px)}
+    #v63Daily{left:6px;width:min(180px,53vw);top:calc(var(--hud-safe-top,150px) + 56px)}
+    #v63Daily .v63db{max-height:92px;overflow:auto}
+  }
+</style>
+
+<script id="v63-weather-daily-runtime">
+(function(){
+ const W63={
+   day:-1,segment:-1,conditions:['clear'],lastCompleted:0,fxInstalled:false,
+   labels:{
+     clear:['☀️','Trời quang'],cloudy:['☁️','Nhiều mây'],drizzle:['🌦️','Mưa phùn'],
+     rain:['🌧️','Mưa vừa'],heavy_rain:['🌧️','Mưa lớn'],thunder:['⛈️','Giông sét'],
+     wind:['💨','Gió mạnh'],fog:['🌫️','Sương mù'],snow:['🌨️','Tuyết'],
+     blizzard:['❄️','Bão tuyết'],hail:['🧊','Mưa đá'],heat:['🥵','Nắng nóng'],
+     rainbow:['🌈','Cầu vồng'],pollen:['🌼','Gió xuân']
+   },
+   gameMinute(){
+     if(typeof GameState==='undefined')return 480;
+     return Number(GameState.timeMinutes ?? GameState.timeMin ?? 480);
+   },
+   gameDay(){return Number(window.GameState?.day||1)},
+   season(day=this.gameDay()){return ['spring','summer','autumn','winter'][Math.floor((day-1)/7)%4]},
+   segmentFor(min){return min<720?0:min<1020?1:2},
+   rng(seed){let x=Math.sin(seed*971.73)*43758.5453;return x-Math.floor(x)},
+   generate(day,seg){
+     const s=this.season(day),r=n=>this.rng(day*101+seg*29+n);
+     let base='clear';
+     if(s==='spring') base=r(1)<.22?'drizzle':r(2)<.43?'rain':r(3)<.60?'cloudy':r(4)<.72?'fog':r(5)<.83?'pollen':'clear';
+     if(s==='summer') base=r(1)<.34?'clear':r(2)<.52?'heat':r(3)<.67?'rain':r(4)<.80?'heavy_rain':r(5)<.90?'thunder':'cloudy';
+     if(s==='autumn') base=r(1)<.27?'cloudy':r(2)<.45?'wind':r(3)<.61?'drizzle':r(4)<.75?'rain':r(5)<.86?'fog':'clear';
+     if(s==='winter') base=r(1)<.30?'cloudy':r(2)<.50?'snow':r(3)<.65?'fog':r(4)<.77?'wind':r(5)<.86?'hail':'clear';
+
+     let a=[base];
+     if(['rain','heavy_rain','drizzle'].includes(base)&&r(6)<.34)a.push('wind');
+     if(['rain','heavy_rain'].includes(base)&&r(7)<.27)a.push('thunder');
+     if(base==='snow'&&r(8)<.38)a.push('wind');
+     if(base==='snow'&&a.includes('wind')&&r(9)<.30)a.push('blizzard');
+     if(base==='cloudy'&&r(10)<.20)a.push('wind');
+
+     // Pleasant after-rain chance in the late day.
+     if(seg===2 && ['rain','drizzle','heavy_rain'].includes(this.generateBaseForMorning(day)) && r(11)<.48){
+       a=['clear','rainbow'];
+     }
+     return [...new Set(a)];
+   },
+   generateBaseForMorning(day){
+     const s=this.season(day),r=n=>this.rng(day*101+n);
+     if(s==='spring')return r(1)<.22?'drizzle':r(2)<.43?'rain':r(3)<.60?'cloudy':'clear';
+     if(s==='summer')return r(1)<.34?'clear':r(2)<.52?'heat':r(3)<.67?'rain':r(4)<.80?'heavy_rain':'cloudy';
+     if(s==='autumn')return r(1)<.27?'cloudy':r(2)<.45?'wind':r(3)<.61?'drizzle':r(4)<.75?'rain':'clear';
+     return r(1)<.30?'cloudy':r(2)<.50?'snow':r(3)<.65?'fog':'clear';
+   },
+   primary(){
+     const p=['blizzard','snow','hail','thunder','heavy_rain','rain','drizzle','wind','fog','cloudy','heat','pollen','rainbow','clear'];
+     return p.find(x=>this.conditions.includes(x))||'clear';
+   },
+   legacy(){
+     const p=this.primary();
+     return ({clear:'sunny',drizzle:'rainy',rain:'rainy',heavy_rain:'heavy_rain',thunder:'thunder',wind:'windy',fog:'foggy',snow:'snow',blizzard:'blizzard',hail:'cloudy',heat:'sunny',rainbow:'sunny',pollen:'sunny',cloudy:'cloudy'})[p]||'sunny';
+   },
+   text(){
+     return this.conditions.map(x=>(this.labels[x]||['🌤️',x]).join(' ')).join(' + ');
+   },
+   effectText(){
+     const p=this.primary();
+     return ({
+       drizzle:'Đồ lâu khô hơn một chút • khách hỏi dịch vụ sấy nhiều hơn.',
+       rain:'Nhu cầu sấy tăng • đơn hoàn tất có thể nhận thêm tiền tip.',
+       heavy_rain:'Cao điểm đồ ướt • thưởng thời tiết +2 xu/đơn.',
+       thunder:'Mưa giông • thưởng +2 xu/đơn, không khí ngoài trời tối hơn.',
+       snow:'Trời lạnh • chăn/áo dày xuất hiện nhiều • +3 xu/đơn.',
+       blizzard:'Bão tuyết • nhu cầu sấy rất cao • +3 xu/đơn.',
+       hail:'Mưa đá • khách ít đi lại nhưng đơn gấp có giá trị hơn.',
+       heat:'Nắng nóng • tiệm sáng hơn, khách vãng lai hoạt động mạnh.',
+       fog:'Sương mù • khung cảnh dịu, khách di chuyển chậm hơn.',
+       wind:'Gió mạnh • cây và cảnh ngoài cửa sổ chuyển động mạnh.',
+       rainbow:'Cầu vồng sau mưa • không khí vui vẻ, +1 xu/đơn.',
+       pollen:'Mùa xuân • phấn hoa bay ngoài cửa sổ.',
+       cloudy:'Nhiều mây • thời tiết ổn định.',
+       clear:'Thời tiết đẹp • hoạt động bình thường.'
+     })[p]||'Thời tiết ổn định.';
+   },
+   bonus(){
+     const p=this.primary();
+     if(['snow','blizzard'].includes(p))return 3;
+     if(['heavy_rain','thunder','hail'].includes(p))return 2;
+     if(['rain','drizzle','rainbow'].includes(p))return 1;
+     return 0;
+   },
+   installFX(){
+     if(this.fxInstalled)return;
+     this.fxInstalled=true;
+     const add=()=>{
+       document.querySelectorAll('#streetWindow .room-window').forEach(w=>{
+         if(w.querySelector('.v63-weatherfx'))return;
+         const e=document.createElement('span');e.className='v63-weatherfx';
+         e.innerHTML='<span class="v63-drizzle"></span><span class="v63-hail"></span><span class="v63-heat"></span><span class="v63-rainbow"></span><span class="v63-pollen"></span>';
+         w.appendChild(e);
+       });
+     };
+     add();setInterval(add,2200);
+   },
+   sync(force=false){
+     if(typeof GameState==='undefined')return;
+     const d=this.gameDay(),seg=this.segmentFor(this.gameMinute());
+     if(force||d!==this.day||seg!==this.segment){
+       const old=this.text();
+       this.day=d;this.segment=seg;this.conditions=this.generate(d,seg);
+       if(!force&&old!==this.text()&&typeof showToast==='function')showToast('🌦️ Thời tiết thay đổi: '+this.text());
+     }
+     const sw=document.getElementById('streetWindow');
+     if(sw){
+       ['v63-drizzle','v63-hail','v63-heat','v63-rainbow','v63-pollen'].forEach(c=>sw.classList.remove(c));
+       this.conditions.forEach(c=>sw.classList.add('v63-'+c));
+       sw.dataset.weather=this.legacy();
+     }
+     GameState.weather=this.legacy();
+     const wt=document.getElementById('weatherText');
+     if(wt)wt.textContent=this.text();
+     this.installFX();
+     this.renderPanel();
+   },
+   forecast(day=this.gameDay()){
+     return [0,1,2].map(s=>this.generate(day,s));
+   },
+   renderPanel(){
+     const p=document.getElementById('v63WeatherPanel');if(!p)return;
+     const fc=this.forecast();
+     const names=['Sáng','Chiều','Tối'];
+     p.querySelector('#v63Now').innerHTML='<b>'+this.text()+'</b><br>Mùa '+({spring:'Xuân',summer:'Hè',autumn:'Thu',winter:'Đông'})[this.season()]+' • Ngày '+this.gameDay();
+     p.querySelector('#v63Forecast').innerHTML=fc.map((a,i)=>{
+       const first=a[0],x=this.labels[first]||['🌤️',first];
+       return '<div class="v63fc"><strong>'+x[0]+'</strong><b>'+names[i]+'</b><br>'+a.map(k=>(this.labels[k]||['',k])[1]).join(' + ')+'</div>';
+     }).join('');
+     p.querySelector('#v63Effect').textContent='🎮 '+this.effectText();
+   },
+   build(){
+     let p=document.createElement('div');p.id='v63WeatherPanel';
+     p.innerHTML='<div class="v63wh"><b>🌦️ Dự báo thời tiết</b><button class="v63close">×</button></div><div id="v63Now" class="v63current"></div><div id="v63Forecast" class="v63forecast"></div><div id="v63Effect" class="v63effect"></div>';
+     document.body.appendChild(p);
+     p.querySelector('.v63close').onclick=()=>p.classList.remove('show');
+     document.addEventListener('click',e=>{
+       if(e.target.closest('#weatherText')){e.preventDefault();e.stopPropagation();p.classList.toggle('show');this.renderPanel()}
+       else if(p.classList.contains('show')&&!e.target.closest('#v63WeatherPanel'))p.classList.remove('show');
+     },true);
+   },
+   completionBonus(){
+     const c=Number(GameState?.completedOrdersCount||0);
+     if(!this.lastCompleted){this.lastCompleted=c;return}
+     if(c>this.lastCompleted){
+       const n=c-this.lastCompleted,b=this.bonus();
+       if(b>0){
+         GameState.money=Number(GameState.money||0)+b*n;
+         if(typeof updateHUD==='function')updateHUD();
+         if(typeof showToast==='function')showToast(`🌦️ Thưởng thời tiết +${b*n} xu`);
+       }
+       this.lastCompleted=c;
+     }
+   },
+   init(){
+     this.build();this.lastCompleted=Number(GameState?.completedOrdersCount||0);
+     // Stop V30 from overwriting the new package; keep its visual day/night clock.
+     if(window.Weather30){
+       Weather30.generate=()=>['clear'];
+     }
+     this.sync(true);
+     setInterval(()=>{this.sync(false);this.completionBonus()},900);
+   }
+ };
+ window.Weather63=W63;
+
+ const D63={
+   key:'littleLaundryV63Daily',data:null,lastDay:0,lastCompleted:0,startMoney:0,
+   load(){try{this.data=JSON.parse(localStorage.getItem(this.key)||'null')}catch(e){};if(!this.data)this.data={day:0,streak:0,bestStreak:0,dayStartCompleted:0,missions:[]}},
+   save(){try{localStorage.setItem(this.key,JSON.stringify(this.data))}catch(e){}},
+   make(day){
+     const pool=[
+       {k:'orders',text:'Hoàn thành 5 đơn',goal:5,reward:18},
+       {k:'orders',text:'Hoàn thành 8 đơn',goal:8,reward:28},
+       {k:'money',text:'Kiếm 60 xu trong ngày',goal:60,reward:20},
+       {k:'rating',text:'Giữ rating từ 4.5★',goal:1,reward:22},
+       {k:'orders',text:'Phục vụ 3 đơn',goal:3,reward:12}
+     ];
+     const a=pool[(day*3)%pool.length],b=pool[(day*7+1)%pool.length];
+     this.data.missions=[Object.assign({},a,{done:false}),Object.assign({},b,{done:false})];
+     this.data.day=day;this.data.dayStartCompleted=Number(GameState.completedOrdersCount||0);this.startMoney=Number(GameState.money||0);
+   },
+   progress(m){
+     if(m.k==='orders')return Math.max(0,Number(GameState.completedOrdersCount||0)-Number(this.data.dayStartCompleted||0));
+     if(m.k==='money')return Math.max(0,Number(GameState.money||0)-this.startMoney);
+     if(m.k==='rating')return Number(GameState.rating||0)>=4.5?1:0;
+     return 0;
+   },
+   dayChange(day){
+     if(this.data.day){
+       const served=Math.max(0,Number(GameState.completedOrdersCount||0)-Number(this.data.dayStartCompleted||0));
+       if(served>=3){this.data.streak=(this.data.streak||0)+1;this.data.bestStreak=Math.max(this.data.bestStreak||0,this.data.streak);GameState.money=Number(GameState.money||0)+Math.min(25,5*this.data.streak);showToast?.(`🔥 Chuỗi mở tiệm ${this.data.streak} ngày! Thưởng +${Math.min(25,5*this.data.streak)} xu`)}
+       else if(day>this.data.day)this.data.streak=0;
+     }
+     this.make(day);this.save();
+   },
+   tick(){
+     if(typeof GameState==='undefined')return;
+     const day=Number(GameState.day||1);
+     if(day!==this.data.day)this.dayChange(day);
+     this.data.missions.forEach(m=>{
+       if(m.done)return;
+       const p=this.progress(m);
+       if(p>=m.goal){
+         m.done=true;GameState.money=Number(GameState.money||0)+m.reward;
+         showToast?.(`🏆 Nhiệm vụ ngày hoàn thành! +${m.reward} xu`);
+         updateHUD?.();
+       }
+     });
+     this.save();this.render();
+   },
+   render(){
+     const b=document.getElementById('v63DailyBody');if(!b)return;
+     b.innerHTML=this.data.missions.map(m=>{
+       const p=Math.min(m.goal,this.progress(m));
+       return `<div class="v63mission ${m.done?'done':''}"><span>${m.done?'✅':'🎯'} ${m.text}<br><small>${p}/${m.goal}</small></span><span class="v63reward">+${m.reward}</span></div>`;
+     }).join('');
+     const s=document.getElementById('v63Streak');if(s)s.textContent='🔥 '+(this.data.streak||0)+' ngày';
+   },
+   build(){
+     const x=document.createElement('div');x.id='v63Daily';
+     x.innerHTML='<div class="v63dh"><span>📋 NHIỆM VỤ NGÀY</span><span id="v63Streak" class="v63streak">🔥 0 ngày</span></div><div id="v63DailyBody" class="v63db"></div>';
+     document.getElementById('gameStage')?.appendChild(x);
+   },
+   init(){this.load();this.build();if(!this.data.day)this.make(Number(GameState?.day||1));this.startMoney=Number(GameState?.money||0);setInterval(()=>this.tick(),1200);this.tick()}
+ };
+ window.Daily63=D63;
+
+ function boot(){
+   setTimeout(()=>W63.init(),2500);
+   setTimeout(()=>D63.init(),2800);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+</script>
+
 </body>
 </html>
