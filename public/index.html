@@ -10251,5 +10251,65 @@ button,input,textarea,select{font-size:16px}@media(min-width:768px){button,input
 })();
 </script>
 
+<style id="v62-final-mobile-fix">
+@media (max-width:600px){
+  html,body{overflow-x:hidden!important}
+
+  /* FIX 1 — Mobile Safari's 100vh (from Tailwind's h-screen) is taller than the
+     real visible viewport, so the bottom part of the page (the nav dock) was
+     being clipped off-screen by body{overflow:hidden}. We measure the real
+     visible height in JS and force the layout to that exact value instead. */
+  body.h-screen{height:var(--v62vh,100dvh)!important}
+  header{flex:0 0 auto!important}
+  body>nav,nav.safe-area-bottom{flex:0 0 auto!important}
+  #gameStage{min-height:0!important}
+
+  /* FIX 2 — The floating HUD chips (level/xp, upgrade button, floor switch,
+     floor label) used fixed top:~77px offsets tuned for a tall desktop scene,
+     so on phones they landed on top of the panoramic window photos instead
+     of below them. --hud-safe-top is measured live in JS from the real
+     bottom edge of the window strip. */
+  #progressHudV9{top:var(--hud-safe-top,150px)!important;left:10px!important;right:auto!important}
+  #floorBadgeV9{top:calc(var(--hud-safe-top,150px) + 30px)!important;left:10px!important}
+  #upgradeShopV9{top:var(--hud-safe-top,150px)!important;right:10px!important}
+  #floorSwitchV9{top:calc(var(--hud-safe-top,150px) + 30px)!important;right:10px!important}
+  #v60Status{top:var(--hud-safe-top-vp,214px)!important;right:8px!important;max-width:150px!important}
+
+  /* FIX 3 — The "locked area" label had no width limit, so its Vietnamese
+     text ran past the edge of the phone screen and got hard-clipped instead
+     of wrapping. Anchoring both left+right keeps it fully on-screen. */
+  #starterLockV9 .lock-board{
+    left:8px!important;right:8px!important;width:auto!important;max-width:none!important;
+    top:20%!important;transform:none!important;
+    font-size:8.5px!important;padding:7px 9px!important;line-height:1.35!important;
+    white-space:normal!important;word-break:normal!important
+  }
+  #floor2AccessV9{top:62%!important;width:min(112px,32vw)!important;right:10px!important;padding:4px!important}
+}
+</style>
+<script id="v62-final-mobile-runtime">
+(function(){
+  function setVH(){
+    var h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    document.documentElement.style.setProperty('--v62vh', h+'px');
+  }
+  function setHudSafeTop(){
+    var stage=document.getElementById('gameStage');
+    var win=document.getElementById('streetWindow');
+    if(!stage||!win)return;
+    var stageTop=stage.getBoundingClientRect().top;
+    var winBottom=win.getBoundingClientRect().bottom;
+    var relBottom=Math.max(60,(winBottom-stageTop)+10);
+    stage.style.setProperty('--hud-safe-top',relBottom+'px');
+    document.documentElement.style.setProperty('--hud-safe-top-vp',(winBottom+8)+'px');
+  }
+  function loop(){setVH();setHudSafeTop()}
+  loop();
+  window.addEventListener('resize',loop,{passive:true});
+  window.addEventListener('orientationchange',function(){setTimeout(loop,300)});
+  if(window.visualViewport){visualViewport.addEventListener('resize',loop,{passive:true})}
+  setInterval(loop,700);
+})();
+</script>
 </body>
 </html>
