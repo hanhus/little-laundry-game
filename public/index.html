@@ -10608,5 +10608,120 @@ button,input,textarea,select{font-size:16px}@media(min-width:768px){button,input
 })();
 </script>
 
+
+<!-- V64 — FIX STATUS BAR FLICKER / WEATHER-PERIOD DESYNC -->
+<script id="v64-stable-statusbar">
+(function(){
+  function phaseFor(min){
+    if(min < 660) return 'morning';   // 08:00–10:59
+    if(min < 960) return 'day';       // 11:00–15:59
+    if(min < 1140) return 'sunset';   // 16:00–18:59
+    return 'night';                   // 19:00–22:00
+  }
+  function phaseLabel(p){
+    return {morning:'🌤️ Buổi sáng',day:'☀️ Ban ngày',sunset:'🌇 Hoàng hôn',night:'🌙 Ban đêm'}[p] || '';
+  }
+
+  let lastKey = '';
+
+  function stableStatus(){
+    if(typeof GameState === 'undefined') return;
+
+    const min = Number(GameState.timeMinutes ?? 480);
+    const day = Number(GameState.day || 1);
+    const phase = phaseFor(min);
+
+    /* V63 owns weather. It only changes at its defined time blocks,
+       never every HUD/game tick. */
+    if(window.Weather63){
+      const seg = Weather63.segmentFor(min);
+      const key = day + ':' + seg;
+
+      if(key !== lastKey){
+        lastKey = key;
+        Weather63.day = day;
+        Weather63.segment = seg;
+        Weather63.conditions = Weather63.generate(day, seg);
+      }
+
+      const sw = document.getElementById('streetWindow');
+      if(sw){
+        sw.dataset.period = phase;
+        sw.dataset.weather = Weather63.legacy();
+
+        ['v63-drizzle','v63-hail','v63-heat','v63-rainbow','v63-pollen']
+          .forEach(c => sw.classList.remove(c));
+        Weather63.conditions.forEach(c => sw.classList.add('v63-' + c));
+
+        /* Keep only V30 day/night lighting classes; remove its old weather. */
+        [
+          'v30-dawn','v30-day','v30-sunset','v30-night',
+          'v30-rain','v30-heavy_rain','v30-thunder','v30-wind',
+          'v30-fog','v30-snow','v30-blizzard','v30-cloudy'
+        ].forEach(c => sw.classList.remove(c));
+
+        sw.classList.add(
+          phase === 'morning' ? 'v30-dawn' :
+          phase === 'day' ? 'v30-day' :
+          phase === 'sunset' ? 'v30-sunset' : 'v30-night'
+        );
+      }
+
+      GameState.weather = Weather63.legacy();
+
+      const wt = document.getElementById('weatherText');
+      if(wt) wt.textContent = Weather63.text() + ' • ' + phaseLabel(phase);
+
+      const seasonText = document.getElementById('seasonText');
+      if(seasonText){
+        const season = Weather63.season(day);
+        seasonText.textContent = {
+          spring:'🌸 Xuân', summer:'🌻 Hè',
+          autumn:'🍂 Thu', winter:'❄️ Đông'
+        }[season];
+      }
+    }
+  }
+
+  function install(){
+    /* Stop older weather engines from rewriting the top status every 250 ms. */
+    if(window.Weather29){
+      Weather29.chooseWeather = function(){};
+      Weather29.tick = function(){};
+      Weather29.sync = function(){};
+    }
+
+    if(window.Weather30){
+      if(Weather30._v64Timer) clearInterval(Weather30._v64Timer);
+      Weather30.generate = function(){ return ['clear']; };
+      Weather30.sync = function(){ stableStatus(); };
+    }
+
+    /* Run AFTER the game's original HUD renderer, so the old
+       T(GameState.weather) text can never remain on screen. */
+    if(!window.__v64HudInstalled){
+      window.__v64HudInstalled = true;
+      const previousHUD = window.updateHUD;
+      window.updateHUD = function(){
+        if(typeof previousHUD === 'function') previousHUD.apply(this, arguments);
+        stableStatus();
+      };
+    }
+
+    stableStatus();
+
+    /* Lightweight guard for legacy timers that still touch weatherText.
+       This does NOT randomize weather; it only restores the correct text. */
+    setInterval(stableStatus, 200);
+  }
+
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', () => setTimeout(install, 3400));
+  }else{
+    setTimeout(install, 3400);
+  }
+})();
+</script>
+
 </body>
 </html>
