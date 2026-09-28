@@ -11551,5 +11551,110 @@ body[data-expansion="0"] #starterLockV9{display:none!important}
 })();
 </script>
 
+
+<!-- V50 MOBILE IRON ACCEPT FIX -->
+<style id="v50-mobile-iron">
+@media(max-width:700px){
+ .v24action.v32-iron-action{
+   position:absolute!important;left:50%!important;top:54px!important;
+   transform:translateX(-50%)!important;width:132px!important;max-width:132px!important;
+   min-height:42px!important;padding:8px 6px!important;z-index:20000!important;
+   pointer-events:auto!important;touch-action:manipulation!important;
+ }
+ #modalProcess.active{z-index:50000!important;pointer-events:auto!important}
+ #modalProcess.active .modal-content-card,#procBody,#procBody *{pointer-events:auto!important}
+ #v50IronStart{width:100%!important;min-height:52px!important;font-size:13px!important}
+}
+</style>
+<script id="v50-mobile-iron-js">
+(()=>{
+ const isMobile=()=>matchMedia('(max-width:700px)').matches;
+ const byId=id=>(window.GameState?.orders||[]).find(o=>String(o.id)===String(id));
+
+ /* Do not pass mobile ironing through the later ShopExpansion wrapper.
+    Render the iron UI directly from the real order. */
+ window.v50OpenIron=function(id){
+   const o=byId(id);
+   if(!o){window.showToast?.('⚠️ Không tìm thấy đơn ủi.');return}
+   o.step='iron';
+   const modal=document.getElementById('modalProcess');
+   const title=document.getElementById('procTitle');
+   const body=document.getElementById('procBody');
+   if(!modal||!title||!body){window.showToast?.('⚠️ Không mở được bảng ủi.');return}
+   title.textContent='♨️ Ủi đồ • '+(o.customer?.name||'Khách');
+   body.innerHTML=`
+    <div class="text-center">
+      <div style="font-size:38px">👔♨️</div>
+      <h4 class="font-extrabold mt-2">Chọn nhiệt độ / cách ủi</h4>
+      <p class="text-xs text-slate-500">Chọn chế độ phù hợp với loại vải.</p>
+    </div>
+    <div class="v18-iron-options">
+      <label><input type="radio" name="ironModeV18" value="steam" checked> Hơi nước<br><small>Sơ mi / công sở</small></label>
+      <label><input type="radio" name="ironModeV18" value="delicate"> Dịu nhẹ<br><small>Váy / vải mỏng</small></label>
+      <label><input type="radio" name="ironModeV18" value="press"> Ép phẳng<br><small>Quần / cotton</small></label>
+      <label><input type="radio" name="ironModeV18" value="low"> Nhiệt thấp<br><small>Đồ nhạy nhiệt</small></label>
+    </div>
+    <button id="v50IronStart" type="button"
+      class="mt-5 py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-extrabold">
+      ♨️ BẮT ĐẦU ỦI
+    </button>`;
+   modal.classList.add('active');
+   document.getElementById('v50IronStart').onclick=(ev)=>{
+     ev.preventDefault();ev.stopPropagation();
+     const selected=document.querySelector('input[name="ironModeV18"]:checked');
+     /* Use the game's real ironing engine. */
+     if(typeof window.startIronV18==='function'){
+       window.startIronV18(o.id);
+       if(selected)o.ironMode=selected.value;
+     }else{
+       window.showToast?.('⚠️ Hệ thống bàn ủi chưa sẵn sàng.');
+     }
+   };
+ };
+
+ function orderFromIronButton(btn){
+   const npc=btn.closest('.v24npc');
+   const nid=npc?.id?.replace(/^v24-/,'');
+   let visitor=null;
+   try{visitor=window.V24Life?.visitors?.().find(v=>String(v.id)===String(nid))}catch(_){}
+   if(visitor?.serviceOrderId!=null){
+     const o=byId(visitor.serviceOrderId); if(o)return o;
+   }
+   /* Fallback: action belongs to a waiting-iron NPC; choose only a live iron order. */
+   return (window.GameState?.orders||[]).find(o=>o.step==='iron' && !o.completed);
+ }
+
+ /* iOS Safari: trigger on pointerdown/touchend, before scene pan/drag can cancel click. */
+ function intercept(e){
+   if(!isMobile())return;
+   const btn=e.target.closest?.('.v24action.v32-iron-action');
+   if(!btn)return;
+   const o=orderFromIronButton(btn);
+   if(!o){window.showToast?.('⚠️ Khách này chưa có đơn ủi.');return}
+   e.preventDefault();e.stopImmediatePropagation();
+   window.v50OpenIron(o.id);
+ }
+ document.addEventListener('pointerdown',intercept,true);
+ document.addEventListener('touchend',intercept,{capture:true,passive:false});
+
+ /* Replace newly-created NPC iron buttons with a stable order id when possible. */
+ function patch(){
+   if(!isMobile())return;
+   document.querySelectorAll('.v24action.v32-iron-action').forEach(btn=>{
+     btn.style.pointerEvents='auto';
+     btn.style.touchAction='manipulation';
+     const o=orderFromIronButton(btn);
+     if(o){
+       btn.dataset.ironOrderId=o.id;
+       btn.onclick=(e)=>{e.preventDefault();e.stopPropagation();window.v50OpenIron(o.id)};
+     }
+   });
+ }
+ new MutationObserver(patch).observe(document.documentElement,{childList:true,subtree:true});
+ setInterval(patch,800);
+ setTimeout(patch,250);
+})();
+</script>
+
 </body>
 </html>
