@@ -1,6 +1,7 @@
 require("dotenv").config();
 
 const express = require("express");
+const path = require("path");
 const cors = require("cors");
 const { GoogleGenAI } = require("@google/genai");
 
@@ -8,6 +9,7 @@ const app = express();
 
 app.use(cors());
 app.use(express.json({ limit: "200kb" }));
+app.use(express.static(path.join(__dirname, "public")));
 
 // ============================================================
 // CONFIG
@@ -284,7 +286,7 @@ async function callGemini({
 // HEALTH CHECK
 // ============================================================
 
-app.get("/", (req, res) => {
+app.get("/api/health", (req, res) => {
 
   res.json({
 
@@ -1193,6 +1195,16 @@ Format:
     }
   }
 );
+
+
+
+// ============================================================
+// GAME FRONTEND
+// ============================================================
+
+app.get("/", (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "index.html"));
+});
 
 
 // ============================================================
