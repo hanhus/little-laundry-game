@@ -11280,5 +11280,276 @@ body[data-expansion="0"] #starterLockV9{display:none!important}
 })();
 </script>
 
+
+<!-- V48: MOBILE GAMEPLAY / DRAG / IRON / DRY FIX -->
+<style id="v48-mobile-gameplay">
+@media (max-width:700px){
+  html,body{overscroll-behavior:none}
+  #gameStage{overflow:hidden!important}
+  #isoContainer{touch-action:pan-x pan-y!important;overscroll-behavior:contain!important}
+  body.decor-mode #isoContainer,
+  body.v19-decor #isoContainer{touch-action:none!important;overflow:hidden!important}
+
+  /* Larger reliable touch targets */
+  #modalProcess button,
+  #modalProcess label,
+  .v24action,
+  .dock-btn{
+    touch-action:manipulation!important;
+    -webkit-tap-highlight-color:transparent!important;
+  }
+  #modalProcess .modal-content-card{
+    width:calc(100vw - 18px)!important;
+    max-width:520px!important;
+    max-height:82dvh!important;
+    border-radius:16px!important;
+  }
+  #procBody{
+    padding:12px!important;
+    padding-bottom:22px!important;
+    overscroll-behavior:contain!important;
+    -webkit-overflow-scrolling:touch!important;
+  }
+  #procBody button{
+    min-height:48px!important;
+    font-size:12px!important;
+    position:relative!important;
+    z-index:5!important;
+  }
+  #procBody input[type="radio"]{width:18px!important;height:18px!important;flex:none!important}
+  .v28-iron-form fieldset{grid-template-columns:1fr 1fr!important;padding:8px!important;gap:6px!important}
+  .v28-iron-form label{min-height:48px!important;padding:8px!important;font-size:10px!important}
+  .v24action{min-width:112px!important;min-height:42px!important;padding:9px 10px!important;z-index:10000!important}
+
+  /* Decoration mode behaves like moving app icons */
+  body.decor-mode #isoScene .iso-machine,
+  body.v19-decor #isoScene .iso-machine,
+  body.decor-mode #isoScene .pixel-station,
+  body.v19-decor #isoScene .pixel-station,
+  body.decor-mode #isoScene .v28-fixture,
+  body.v19-decor #isoScene .v28-fixture,
+  body.decor-mode #isoScene .v18-rack,
+  body.v19-decor #isoScene .v18-rack{
+    touch-action:none!important;
+    user-select:none!important;
+    -webkit-user-select:none!important;
+    transition:none!important;
+    cursor:grabbing!important;
+    z-index:7000!important;
+  }
+  .v48-dragging{
+    opacity:.88!important;
+    filter:drop-shadow(0 10px 8px rgba(0,0,0,.28))!important;
+    outline:3px solid rgba(255,224,108,.95)!important;
+    transform:scale(1.04)!important;
+    transition:none!important;
+  }
+
+  /* compact HUD / controls */
+  #decorModeV11{top:68px!important;left:8px!important;font-size:8px!important;padding:7px 8px!important}
+  #eventFeedV20,#toastFeedV25{width:min(185px,46vw)!important;right:7px!important}
+}
+</style>
+
+<script id="v48-mobile-gameplay-fix">
+(()=>{
+ const mobile=()=>matchMedia('(max-width:700px)').matches;
+ const decorating=()=>document.body.classList.contains('decor-mode')||
+                       document.body.classList.contains('v19-decor')||
+                       !!window.decorMode||!!window.isDecorating;
+ const getOrder=id=>(window.GameState?.orders||[]).find(o=>String(o.id)===String(id));
+
+ /* ---------- Reliable mobile drying ---------- */
+ function dryOrder(id){
+   const o=getOrder(id);
+   if(!o){ window.showToast?.('⚠️ Không tìm thấy đơn sấy.'); return; }
+   if(o.step!=='dry' && o.step!=='drying'){
+     window.showToast?.('ℹ️ Đơn này chưa tới bước sấy.'); return;
+   }
+   if(o.step==='drying'){
+     window.showToast?.('🔥 Đơn này đang được sấy.'); return;
+   }
+   if(window.GameState?.supplies?.softener<=0){
+     window.showToast?.(typeof T==='function'?T('softenerEmpty'):'Hết nước xả vải.'); return;
+   }
+   const free=(window.GameState?.machines||[]).find(m=>m.type==='dryer'&&!m.busy&&!m.broken&&m.orderId==null);
+   if(!free){ window.showToast?.(typeof T==='function'?T('machineBusy'):'Máy sấy đang bận.'); return; }
+
+   let ok=false;
+   try{ ok=!!window.startMachineCycle?.(o.id,'dryer'); }catch(e){}
+   if(!ok){
+     /* fallback for old wrapper conflicts */
+     free.busy=true; free.timer=free.maxTimer||7; free.orderId=o.id;
+     o.step='drying'; o.activeMachineId=free.id; ok=true;
+     try{ SoundFX?.dryerHum?.(); }catch(e){}
+     window.closeModal?.(); window.updateMachineFX?.(free); window.updateOrdersBadge?.();
+     window.showToast?.('🔥 '+(free.name||'Máy sấy')+' bắt đầu sấy.');
+   }
+   if(ok){
+     window.GameState.supplies.softener=Math.max(0,window.GameState.supplies.softener-1);
+     window.updateHUD?.();
+   }
+ }
+ window.v48DryOrder=dryOrder;
+
+ /* ---------- Reliable iron-customer acceptance / iron modal ---------- */
+ function openIron(id){
+   const o=getOrder(id);
+   if(!o){window.showToast?.('⌛ Đơn ủi không còn hiệu lực.');return}
+   o.step='iron';
+   if(window.ShopExpansionV28?.openIron) return window.ShopExpansionV28.openIron(o);
+   return window.openProcessModal?.(o);
+ }
+ window.v48OpenIron=openIron;
+
+ /* Capture taps before older mobile drag/pan handlers swallow them. */
+ document.addEventListener('pointerup',e=>{
+   if(!mobile())return;
+   const btn=e.target.closest?.('#modalProcess button,.v24action');
+   if(!btn)return;
+
+   const txt=(btn.textContent||'').toLowerCase();
+   const onclick=btn.getAttribute('onclick')||'';
+
+   if(/confirmStartDry\(([^)]+)\)/.test(onclick)){
+     const id=onclick.match(/confirmStartDry\(([^)]+)\)/)[1].replace(/['"]/g,'');
+     e.preventDefault();e.stopImmediatePropagation();dryOrder(id);return;
+   }
+
+   /* Direct-iron customer action: use serviceOrderId from its NPC wrapper. */
+   if(txt.includes('chọn cách ủi')){
+     const npc=btn.closest?.('.v24npc');
+     const nid=npc?.id?.replace('v24-','');
+     const visitor=window.V24Life?.visitors?.().find(v=>String(v.id)===String(nid));
+     const o=visitor?.serviceOrderId!=null?getOrder(visitor.serviceOrderId):
+             (window.GameState?.orders||[]).find(x=>x.step==='iron');
+     if(o){e.preventDefault();e.stopImmediatePropagation();openIron(o.id)}
+   }
+ },true);
+
+ /* ---------- App-icon style mobile placement ---------- */
+ let drag=null, moved=false;
+ function scene(){return document.getElementById('isoScene')}
+ function machineFor(node){
+   const id=node.dataset.machineId||node.dataset.id;
+   if(id)return (GameState.machines||[]).find(m=>String(m.id)===String(id));
+   const arr=[...scene().querySelectorAll('.iso-machine')];
+   return (GameState.machines||[])[arr.indexOf(node)]||null;
+ }
+ function start(e){
+   if(!mobile()||!decorating()||e.pointerType==='mouse')return;
+   const node=e.target.closest?.('.iso-machine,.pixel-station,.v28-fixture,.v18-rack');
+   if(!node)return;
+   const sc=scene(),sr=sc.getBoundingClientRect(),nr=node.getBoundingClientRect();
+   if(!sr.width||!sr.height)return;
+
+   const m=node.classList.contains('iso-machine')?machineFor(node):null;
+   if(m?.busy){window.showToast?.('⏳ Không thể di chuyển máy đang chạy.');e.preventDefault();e.stopImmediatePropagation();return}
+
+   drag={node,pid:e.pointerId,sr,
+         dx:e.clientX-nr.left,dy:e.clientY-nr.top,
+         machine:m,type:m?'machine':node.classList.contains('pixel-station')?'station':node.classList.contains('v18-rack')?'rack':'fixture'};
+   moved=false;
+   node.classList.add('v48-dragging');
+   try{node.setPointerCapture(e.pointerId)}catch(_){}
+   e.preventDefault();e.stopImmediatePropagation();
+ }
+ function move(e){
+   if(!drag||e.pointerId!==drag.pid)return;
+   const sr=scene().getBoundingClientRect(),nr=drag.node.getBoundingClientRect();
+   let x=e.clientX-sr.left-drag.dx;
+   let y=e.clientY-sr.top-drag.dy;
+   x=Math.max(2,Math.min(sr.width-nr.width-2,x));
+   y=Math.max(2,Math.min(sr.height-nr.height-2,y));
+   drag.node.style.left=x+'px';drag.node.style.top=y+'px';
+   drag.node.style.zIndex=String(7000+Math.round(y));
+   drag.x=x;drag.y=y;moved=true;
+   e.preventDefault();e.stopImmediatePropagation();
+ }
+ function end(e){
+   if(!drag||e.pointerId!==drag.pid)return;
+   const d=drag;drag=null;
+   d.node.classList.remove('v48-dragging');
+   if(moved){
+     const sr=scene().getBoundingClientRect();
+     const cx=(d.x+d.node.offsetWidth/2), by=(d.y+d.node.offsetHeight);
+     if(d.type==='machine'&&d.machine){
+       /* convert final visual point back to game coordinates only once, on drop */
+       try{
+         const p=window.screenToIsoV11?
+           window.screenToIsoV11(sr.left+cx,sr.top+by):null;
+         if(p){d.machine.col=Math.round(p.col*4)/4;d.machine.row=Math.round(p.row*4)/4}
+       }catch(_){}
+       d.machine.userPlaced=true;
+     }else{
+       const xp=Math.max(1,Math.min(94,d.x/sr.width*100));
+       const yp=Math.max(3,Math.min(88,d.y/sr.height*100));
+       if(d.type==='station'){
+         const sid=d.node.dataset.stationId;
+         if(sid&&window.StationDecorV32){
+           StationDecorV32.positions[sid]={x:xp,y:yp};StationDecorV32.save?.();
+         }
+       }else if(d.type==='fixture'){
+         const id=d.node.dataset.v28Id;
+         const f=window.ShopExpansionV28?.state?.fixtures?.find(v=>String(v.id)===String(id));
+         if(f){f.x=xp;f.y=yp;ShopExpansionV28.save?.()}
+       }else if(d.type==='rack'){
+         try{
+           const racks=[...scene().querySelectorAll('.v18-rack')],i=racks.indexOf(d.node);
+           const pos=JSON.parse(localStorage.getItem('LL_V22_RACK_POS')||'{}');
+           pos[i]={x:xp,y:yp};localStorage.setItem('LL_V22_RACK_POS',JSON.stringify(pos));
+         }catch(_){}
+       }
+     }
+     window.showToast?.('✓ Đã đặt đúng vị trí.');
+   }
+   e.preventDefault();e.stopImmediatePropagation();
+ }
+ document.addEventListener('pointerdown',start,true);
+ document.addEventListener('pointermove',move,{capture:true,passive:false});
+ document.addEventListener('pointerup',end,true);
+ document.addEventListener('pointercancel',end,true);
+
+ /* Patch generated dry buttons so iOS has a simple direct handler. */
+ const patchButtons=()=>{
+   if(!mobile())return;
+   document.querySelectorAll('#modalProcess button[onclick*="confirmStartDry"]').forEach(b=>{
+     const m=(b.getAttribute('onclick')||'').match(/confirmStartDry\(([^)]+)\)/);
+     if(m)b.setAttribute('onclick',`v48DryOrder(${m[1]})`);
+   });
+ };
+ new MutationObserver(patchButtons).observe(document.documentElement,{subtree:true,childList:true});
+ setTimeout(patchButtons,400);
+})();
+</script>
+
+
+<!-- V49 SAME-ORIGIN NPC CHAT API FIX -->
+<script id="v49-api-fix">
+(()=>{
+  const NativeFetch = window.fetch.bind(window);
+  window.fetch = function(input, init){
+    try{
+      let url = typeof input === 'string' ? input : input?.url;
+      if(url){
+        const u = new URL(url, location.href);
+        const isLoopback = /^(localhost|127\.0\.0\.1)$/i.test(u.hostname);
+        if(isLoopback && u.pathname === '/api/npc-chat'){
+          const fixed = location.origin + '/api/npc-chat' + u.search;
+          if(typeof input === 'string') input = fixed;
+          else input = new Request(fixed, input);
+        }
+      }
+    }catch(e){}
+    return NativeFetch(input, init);
+  };
+
+  /* Central endpoint for current and future chat/review reply code. */
+  window.LL_API = Object.assign(window.LL_API || {}, {
+    npcChat: '/api/npc-chat'
+  });
+})();
+</script>
+
 </body>
 </html>
