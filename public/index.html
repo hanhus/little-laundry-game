@@ -2705,7 +2705,12 @@ function handleMachineClick(m) {
   if (m.busy && m.timer <= 0) {
     // Collect finished laundry
     SoundFX.dingComplete();
-    const order = GameState.orders.find(o => o.id === m.orderId);
+    let order = GameState.orders.find(o => o.id === m.orderId);
+    if (!order && m.orderSnapshot) {
+      order = m.orderSnapshot;
+      GameState.orders.push(order);
+      showToast('🧺 Đã khôi phục đơn đồ còn trong máy.');
+    }
     if (order) {
       if (m.type === 'washer') {
         order.step = 'dry';
@@ -2716,6 +2721,7 @@ function handleMachineClick(m) {
       }
       m.busy = false;
       m.orderId = null;
+      m.orderSnapshot = null;
       order.activeMachineId = null;
       // Machine wear deduction
       m.durability = Math.max(0, m.durability - (6 + Math.floor(Math.random() * 5)));
@@ -2723,6 +2729,12 @@ function handleMachineClick(m) {
       updateMachineFX(m);
       updateOrdersBadge();
       openProcessModal(order);
+    } else {
+      m.busy = false;
+      m.orderId = null;
+      m.orderSnapshot = null;
+      updateMachineFX(m);
+      showToast('⚠️ Đơn cũ không còn dữ liệu; máy đã sẵn sàng nhận đơn mới.');
     }
   } else if (m.busy) {
     showToast(`⏳ ${m.name} đang hoạt động (${m.timer}s còn lại)...`);
@@ -2890,6 +2902,7 @@ function autoHandleReception(order) {
 // ==================== PROCESS LAUNDRY MODAL & MINIGAMES ====================
 function openProcessModal(order) {
   const modal = document.getElementById('modalProcess');
+  modal.style.removeProperty('display');
   const title = document.getElementById('procTitle');
   const body = document.getElementById('procBody');
 
@@ -3138,6 +3151,7 @@ function startMachineCycle(orderId, type) {
   // order as "wash" or "dry" and starting another free machine.
   order.step = type === 'washer' ? 'washing' : 'drying';
   order.activeMachineId = machine.id;
+  machine.orderSnapshot = JSON.parse(JSON.stringify(order));
 
   if (type === 'washer') {
     SoundFX.washHum();
@@ -3873,7 +3887,10 @@ function spawnFloatingCoin(x, y, text) {
 }
 
 function closeModal() {
-  document.querySelectorAll('.modal-layer').forEach(m => m.classList.remove('active'));
+  document.querySelectorAll('.modal-layer').forEach(m => {
+    m.classList.remove('active');
+    if(m.id==='modalProcess')m.style.removeProperty('display');
+  });
 }
 
 function switchTab(tab) {
@@ -4521,6 +4538,7 @@ const DecorV11={active:false,drag:null};
 function toggleDecorV11(){
   DecorV11.active=!DecorV11.active;
   document.body.classList.toggle('decor-mode',DecorV11.active);
+  document.body.classList.toggle('v19-decor',DecorV11.active);
   const b=document.getElementById('decorModeV11');
   if(b)b.textContent=DecorV11.active?'✓ XONG TRANG TRÍ':'🛋 TRANG TRÍ';
   if(DecorV11.active) showToast('🛋 Kéo máy đến vị trí bạn muốn.');
@@ -9208,11 +9226,12 @@ clip-path:polygon(0 0,100% 0,92% 100%,8% 100%);border-bottom:3px solid #4a506b}
   const baseHandle=window.handleMachineClick;
   window.handleMachineClick=function(m){
     if(m && m.busy && m.timer<=0 && m.type==='dryer'){
-      const o=orderById(m.orderId);
+      let o=orderById(m.orderId);
+      if(!o && m.orderSnapshot){o=m.orderSnapshot;GameState.orders.push(o);showToast('🧺 Đã khôi phục đơn đồ còn trong máy.')}
       if(o && o.needsIron){
         if(typeof SoundFX!=='undefined'&&SoundFX.dingComplete)SoundFX.dingComplete();
         o.step='iron';o.activeMachineId=null;
-        m.busy=false;m.orderId=null;
+        m.busy=false;m.orderId=null;m.orderSnapshot=null;
         m.durability=Math.max(0,(m.durability||100)-5);
         if(typeof updateMachineFX==='function')updateMachineFX(m);
         if(typeof showToast==='function')showToast('🔥 Sấy xong → chuyển sang khu ủi.');
@@ -9328,8 +9347,7 @@ function hard(s){
 function draw(){
  let s=sc();if(!s)return;s.querySelectorAll(".v19-staff,.v19-hard").forEach(x=>x.remove());racks();
 }
-window.V19Decor={toggle(){document.body.classList.toggle("v19-decor");draw()},reset(){pos=defs;localStorage.removeItem(K);draw()}};
-document.addEventListener("click",e=>{let t=(e.target.textContent||"").toLowerCase();if(t.includes("trang trí")||t.includes("decoration"))setTimeout(()=>document.body.classList.toggle("v19-decor",!!(window.decorMode||window.isDecorating)||!document.body.classList.contains("v19-decor")),30)});
+window.V19Decor={toggle(){window.toggleDecorV11();draw()},reset(){pos=defs;localStorage.removeItem(K);draw()}};
 let a=window.renderIsometricWorld;if(typeof a==="function")window.renderIsometricWorld=function(){let x=a.apply(this,arguments);setTimeout(draw,10);return x};
 let b=window.renderIsoScene;if(typeof b==="function")window.renderIsoScene=function(){let x=b.apply(this,arguments);setTimeout(draw,10);return x};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(draw,900));else setTimeout(draw,900);
@@ -9636,7 +9654,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 .v22-confirmed .v22-purpose{display:block!important}
 .v22-purpose{position:absolute;left:28px;top:-31px;width:max-content;max-width:105px;background:#fff;border:2px solid #514558;padding:4px;font:900 6px monospace;line-height:1.3}
 .v22-rack-move{pointer-events:auto!important;touch-action:none!important;cursor:grab!important}
-body.v19-decor .v18-rack,body.decor-mode .v18-rack,.v18-rack.v22-edit{
+body.v19-decor .v18-rack,body.decor-mode .v18-rack{
  pointer-events:auto!important;touch-action:none!important;cursor:grab!important;z-index:90!important;
  outline:3px dashed #ffd25d!important;outline-offset:3px
 }
@@ -10032,6 +10050,12 @@ function action(n,label,cls,fn){
  let d=document.getElementById("v24-"+n.id);d?.querySelector(".v24action")?.remove();
  let b=document.createElement("button");b.className="v24action "+(cls||"");b.textContent=label;b.onclick=e=>{e.stopPropagation();b.remove();fn()};d?.append(b)
 }
+function chooseIron(n){
+ const order=GameState.orders.find(o=>String(o.id)===String(n.serviceOrderId)&&o.step==='iron');
+ if(!order){showToast('⌛ Đơn ủi của khách không còn chờ xử lý.');return}
+ if(window.ShopExpansionV28?.openIron)window.ShopExpansionV28.openIron(order);
+ else window.openProcessModal(order);
+}
 function purpose(n){
  let d=document.getElementById("v24-"+n.id);if(!d||d.querySelector(".v24-purpose"))return;
  let x=document.createElement("span");x.className="v24-purpose";x.textContent=n.service.icon;d.append(x)
@@ -10144,7 +10168,7 @@ function accept(n){
     n.ironWaitUntil=Date.now()+Math.max(45000,90000-(window.LaundrySystemsV30?.tier?.()||1)*8000);
     n.nextIronTalk=Date.now()+7000;
     say(n,'Mình chờ ở sảnh nhé. Shop chọn cách ủi giúp mình!',4300);
-    action(n,'♨️ CHỌN CÁCH ỦI','v32-iron-action',()=>window.openProcessModal(order));
+    action(n,'♨️ CHỌN CÁCH ỦI','v32-iron-action',()=>chooseIron(n));
     return;
    }
    if(['browse','rumor','tour','design','hanger'].includes(n.service.id)){
@@ -10271,14 +10295,14 @@ function tick(){
  customers.forEach(n=>{
   if(n.state==='waiting'){
    const pending=GameState.orders.find(o=>String(o.id)===String(n.serviceOrderId)&&o.step==='iron');
-   if(pending){n.state='waiting_iron';n.ironWaitUntil=Date.now()+Math.max(45000,90000-(window.LaundrySystemsV30?.tier?.()||1)*8000);n.nextIronTalk=Date.now()+7000;say(n,'Đồ đã tới bước ủi, shop chọn cách làm giúp mình nhé!',4000);action(n,'♨️ CHỌN CÁCH ỦI','v32-iron-action',()=>window.openProcessModal(pending))}
+   if(pending){n.state='waiting_iron';n.ironWaitUntil=Date.now()+Math.max(45000,90000-(window.LaundrySystemsV30?.tier?.()||1)*8000);n.nextIronTalk=Date.now()+7000;say(n,'Đồ đã tới bước ủi, shop chọn cách làm giúp mình nhé!',4000);action(n,'♨️ CHỌN CÁCH ỦI','v32-iron-action',()=>chooseIron(n))}
   }
   if(n.state!=='waiting_iron')return;
   const order=GameState.orders.find(o=>String(o.id)===String(n.serviceOrderId));
   if(!order||order.step!=='iron'){n.state='waiting';document.getElementById('v24-'+n.id)?.querySelector('.v24action')?.remove();if(order)say(n,'Shop đang ủi rồi, mình chờ lấy đồ nha.',3500);return}
   const left=Math.max(0,Math.ceil((n.ironWaitUntil-Date.now())/1000));
   let button=document.getElementById('v24-'+n.id)?.querySelector('.v24action');
-  if(!button){action(n,'♨️ CHỌN CÁCH ỦI','v32-iron-action',()=>window.openProcessModal(order));button=document.getElementById('v24-'+n.id)?.querySelector('.v24action')}
+  if(!button){action(n,'♨️ CHỌN CÁCH ỦI','v32-iron-action',()=>chooseIron(n));button=document.getElementById('v24-'+n.id)?.querySelector('.v24action')}
   if(button)button.textContent=`♨️ CHỌN ỦI • ${left}s`;
   if(left<=0){showToast('⌛ '+n.name+' chờ ủi quá lâu và rời tiệm.');GameState.rating=Math.max(1,Math.round((GameState.rating-.1)*10)/10);GameState.orders=GameState.orders.filter(o=>String(o.id)!==String(order.id));window.updateOrdersBadge?.();leave(n);return}
   if(Date.now()>=n.nextIronTalk){
@@ -10702,6 +10726,7 @@ const Expansion={
  openIron(order){
   const v=window.V18Ironing?.iron;
   const modal=document.getElementById('modalProcess'),body=document.getElementById('procBody');if(!modal||!body)return;
+  modal.style.removeProperty('display');
   document.getElementById('procTitle').textContent='♨️ Ủi đồ • '+(order.customer?.name||'Khách');
   const locked=v?.busy?'Bàn ủi đang chạy đơn khác.':'';
   const visitor=window.V24Life?.visitors?.().find(n=>String(n.serviceOrderId)===String(order.id));
@@ -11099,7 +11124,7 @@ body.decor-mode #isoScene .pixel-station:active,body.v19-decor #isoScene .pixel-
   };
   wrapped._v31Checkout=true;window.finishOrder=wrapped;
  }
- function init(){loadEconomy();setupDrag();setTimeout(wrapPayment,5600)}
+ function init(){loadEconomy();setupDrag();wrapPayment();setTimeout(wrapPayment,5600)}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
@@ -11281,248 +11306,6 @@ body[data-expansion="0"] #starterLockV9{display:none!important}
 </script>
 
 
-<!-- V48: MOBILE GAMEPLAY / DRAG / IRON / DRY FIX -->
-<style id="v48-mobile-gameplay">
-@media (max-width:700px){
-  html,body{overscroll-behavior:none}
-  #gameStage{overflow:hidden!important}
-  #isoContainer{touch-action:pan-x pan-y!important;overscroll-behavior:contain!important}
-  body.decor-mode #isoContainer,
-  body.v19-decor #isoContainer{touch-action:none!important;overflow:hidden!important}
-
-  /* Larger reliable touch targets */
-  #modalProcess button,
-  #modalProcess label,
-  .v24action,
-  .dock-btn{
-    touch-action:manipulation!important;
-    -webkit-tap-highlight-color:transparent!important;
-  }
-  #modalProcess .modal-content-card{
-    width:calc(100vw - 18px)!important;
-    max-width:520px!important;
-    max-height:82dvh!important;
-    border-radius:16px!important;
-  }
-  #procBody{
-    padding:12px!important;
-    padding-bottom:22px!important;
-    overscroll-behavior:contain!important;
-    -webkit-overflow-scrolling:touch!important;
-  }
-  #procBody button{
-    min-height:48px!important;
-    font-size:12px!important;
-    position:relative!important;
-    z-index:5!important;
-  }
-  #procBody input[type="radio"]{width:18px!important;height:18px!important;flex:none!important}
-  .v28-iron-form fieldset{grid-template-columns:1fr 1fr!important;padding:8px!important;gap:6px!important}
-  .v28-iron-form label{min-height:48px!important;padding:8px!important;font-size:10px!important}
-  .v24action{min-width:112px!important;min-height:42px!important;padding:9px 10px!important;z-index:10000!important}
-
-  /* Decoration mode behaves like moving app icons */
-  body.decor-mode #isoScene .iso-machine,
-  body.v19-decor #isoScene .iso-machine,
-  body.decor-mode #isoScene .pixel-station,
-  body.v19-decor #isoScene .pixel-station,
-  body.decor-mode #isoScene .v28-fixture,
-  body.v19-decor #isoScene .v28-fixture,
-  body.decor-mode #isoScene .v18-rack,
-  body.v19-decor #isoScene .v18-rack{
-    touch-action:none!important;
-    user-select:none!important;
-    -webkit-user-select:none!important;
-    transition:none!important;
-    cursor:grabbing!important;
-    z-index:7000!important;
-  }
-  .v48-dragging{
-    opacity:.88!important;
-    filter:drop-shadow(0 10px 8px rgba(0,0,0,.28))!important;
-    outline:3px solid rgba(255,224,108,.95)!important;
-    transform:scale(1.04)!important;
-    transition:none!important;
-  }
-
-  /* compact HUD / controls */
-  #decorModeV11{top:68px!important;left:8px!important;font-size:8px!important;padding:7px 8px!important}
-  #eventFeedV20,#toastFeedV25{width:min(185px,46vw)!important;right:7px!important}
-}
-</style>
-
-<script id="v48-mobile-gameplay-fix">
-(()=>{
- const mobile=()=>matchMedia('(max-width:700px)').matches;
- const decorating=()=>document.body.classList.contains('decor-mode')||
-                       document.body.classList.contains('v19-decor')||
-                       !!window.decorMode||!!window.isDecorating;
- const getOrder=id=>(window.GameState?.orders||[]).find(o=>String(o.id)===String(id));
-
- /* ---------- Reliable mobile drying ---------- */
- function dryOrder(id){
-   const o=getOrder(id);
-   if(!o){ window.showToast?.('⚠️ Không tìm thấy đơn sấy.'); return; }
-   if(o.step!=='dry' && o.step!=='drying'){
-     window.showToast?.('ℹ️ Đơn này chưa tới bước sấy.'); return;
-   }
-   if(o.step==='drying'){
-     window.showToast?.('🔥 Đơn này đang được sấy.'); return;
-   }
-   if(window.GameState?.supplies?.softener<=0){
-     window.showToast?.(typeof T==='function'?T('softenerEmpty'):'Hết nước xả vải.'); return;
-   }
-   const free=(window.GameState?.machines||[]).find(m=>m.type==='dryer'&&!m.busy&&!m.broken&&m.orderId==null);
-   if(!free){ window.showToast?.(typeof T==='function'?T('machineBusy'):'Máy sấy đang bận.'); return; }
-
-   let ok=false;
-   try{ ok=!!window.startMachineCycle?.(o.id,'dryer'); }catch(e){}
-   if(!ok){
-     /* fallback for old wrapper conflicts */
-     free.busy=true; free.timer=free.maxTimer||7; free.orderId=o.id;
-     o.step='drying'; o.activeMachineId=free.id; ok=true;
-     try{ SoundFX?.dryerHum?.(); }catch(e){}
-     window.closeModal?.(); window.updateMachineFX?.(free); window.updateOrdersBadge?.();
-     window.showToast?.('🔥 '+(free.name||'Máy sấy')+' bắt đầu sấy.');
-   }
-   if(ok){
-     window.GameState.supplies.softener=Math.max(0,window.GameState.supplies.softener-1);
-     window.updateHUD?.();
-   }
- }
- window.v48DryOrder=dryOrder;
-
- /* ---------- Reliable iron-customer acceptance / iron modal ---------- */
- function openIron(id){
-   const o=getOrder(id);
-   if(!o){window.showToast?.('⌛ Đơn ủi không còn hiệu lực.');return}
-   o.step='iron';
-   if(window.ShopExpansionV28?.openIron) return window.ShopExpansionV28.openIron(o);
-   return window.openProcessModal?.(o);
- }
- window.v48OpenIron=openIron;
-
- /* Capture taps before older mobile drag/pan handlers swallow them. */
- document.addEventListener('pointerup',e=>{
-   if(!mobile())return;
-   const btn=e.target.closest?.('#modalProcess button,.v24action');
-   if(!btn)return;
-
-   const txt=(btn.textContent||'').toLowerCase();
-   const onclick=btn.getAttribute('onclick')||'';
-
-   if(/confirmStartDry\(([^)]+)\)/.test(onclick)){
-     const id=onclick.match(/confirmStartDry\(([^)]+)\)/)[1].replace(/['"]/g,'');
-     e.preventDefault();e.stopImmediatePropagation();dryOrder(id);return;
-   }
-
-   /* Direct-iron customer action: use serviceOrderId from its NPC wrapper. */
-   if(txt.includes('chọn cách ủi')){
-     const npc=btn.closest?.('.v24npc');
-     const nid=npc?.id?.replace('v24-','');
-     const visitor=window.V24Life?.visitors?.().find(v=>String(v.id)===String(nid));
-     const o=visitor?.serviceOrderId!=null?getOrder(visitor.serviceOrderId):
-             (window.GameState?.orders||[]).find(x=>x.step==='iron');
-     if(o){e.preventDefault();e.stopImmediatePropagation();openIron(o.id)}
-   }
- },true);
-
- /* ---------- App-icon style mobile placement ---------- */
- let drag=null, moved=false;
- function scene(){return document.getElementById('isoScene')}
- function machineFor(node){
-   const id=node.dataset.machineId||node.dataset.id;
-   if(id)return (GameState.machines||[]).find(m=>String(m.id)===String(id));
-   const arr=[...scene().querySelectorAll('.iso-machine')];
-   return (GameState.machines||[])[arr.indexOf(node)]||null;
- }
- function start(e){
-   if(!mobile()||!decorating()||e.pointerType==='mouse')return;
-   const node=e.target.closest?.('.iso-machine,.pixel-station,.v28-fixture,.v18-rack');
-   if(!node)return;
-   const sc=scene(),sr=sc.getBoundingClientRect(),nr=node.getBoundingClientRect();
-   if(!sr.width||!sr.height)return;
-
-   const m=node.classList.contains('iso-machine')?machineFor(node):null;
-   if(m?.busy){window.showToast?.('⏳ Không thể di chuyển máy đang chạy.');e.preventDefault();e.stopImmediatePropagation();return}
-
-   drag={node,pid:e.pointerId,sr,
-         dx:e.clientX-nr.left,dy:e.clientY-nr.top,
-         machine:m,type:m?'machine':node.classList.contains('pixel-station')?'station':node.classList.contains('v18-rack')?'rack':'fixture'};
-   moved=false;
-   node.classList.add('v48-dragging');
-   try{node.setPointerCapture(e.pointerId)}catch(_){}
-   e.preventDefault();e.stopImmediatePropagation();
- }
- function move(e){
-   if(!drag||e.pointerId!==drag.pid)return;
-   const sr=scene().getBoundingClientRect(),nr=drag.node.getBoundingClientRect();
-   let x=e.clientX-sr.left-drag.dx;
-   let y=e.clientY-sr.top-drag.dy;
-   x=Math.max(2,Math.min(sr.width-nr.width-2,x));
-   y=Math.max(2,Math.min(sr.height-nr.height-2,y));
-   drag.node.style.left=x+'px';drag.node.style.top=y+'px';
-   drag.node.style.zIndex=String(7000+Math.round(y));
-   drag.x=x;drag.y=y;moved=true;
-   e.preventDefault();e.stopImmediatePropagation();
- }
- function end(e){
-   if(!drag||e.pointerId!==drag.pid)return;
-   const d=drag;drag=null;
-   d.node.classList.remove('v48-dragging');
-   if(moved){
-     const sr=scene().getBoundingClientRect();
-     const cx=(d.x+d.node.offsetWidth/2), by=(d.y+d.node.offsetHeight);
-     if(d.type==='machine'&&d.machine){
-       /* convert final visual point back to game coordinates only once, on drop */
-       try{
-         const p=window.screenToIsoV11?
-           window.screenToIsoV11(sr.left+cx,sr.top+by):null;
-         if(p){d.machine.col=Math.round(p.col*4)/4;d.machine.row=Math.round(p.row*4)/4}
-       }catch(_){}
-       d.machine.userPlaced=true;
-     }else{
-       const xp=Math.max(1,Math.min(94,d.x/sr.width*100));
-       const yp=Math.max(3,Math.min(88,d.y/sr.height*100));
-       if(d.type==='station'){
-         const sid=d.node.dataset.stationId;
-         if(sid&&window.StationDecorV32){
-           StationDecorV32.positions[sid]={x:xp,y:yp};StationDecorV32.save?.();
-         }
-       }else if(d.type==='fixture'){
-         const id=d.node.dataset.v28Id;
-         const f=window.ShopExpansionV28?.state?.fixtures?.find(v=>String(v.id)===String(id));
-         if(f){f.x=xp;f.y=yp;ShopExpansionV28.save?.()}
-       }else if(d.type==='rack'){
-         try{
-           const racks=[...scene().querySelectorAll('.v18-rack')],i=racks.indexOf(d.node);
-           const pos=JSON.parse(localStorage.getItem('LL_V22_RACK_POS')||'{}');
-           pos[i]={x:xp,y:yp};localStorage.setItem('LL_V22_RACK_POS',JSON.stringify(pos));
-         }catch(_){}
-       }
-     }
-     window.showToast?.('✓ Đã đặt đúng vị trí.');
-   }
-   e.preventDefault();e.stopImmediatePropagation();
- }
- document.addEventListener('pointerdown',start,true);
- document.addEventListener('pointermove',move,{capture:true,passive:false});
- document.addEventListener('pointerup',end,true);
- document.addEventListener('pointercancel',end,true);
-
- /* Patch generated dry buttons so iOS has a simple direct handler. */
- const patchButtons=()=>{
-   if(!mobile())return;
-   document.querySelectorAll('#modalProcess button[onclick*="confirmStartDry"]').forEach(b=>{
-     const m=(b.getAttribute('onclick')||'').match(/confirmStartDry\(([^)]+)\)/);
-     if(m)b.setAttribute('onclick',`v48DryOrder(${m[1]})`);
-   });
- };
- new MutationObserver(patchButtons).observe(document.documentElement,{subtree:true,childList:true});
- setTimeout(patchButtons,400);
-})();
-</script>
-
 
 <!-- V49 SAME-ORIGIN NPC CHAT API FIX -->
 <script id="v49-api-fix">
@@ -11552,725 +11335,87 @@ body[data-expansion="0"] #starterLockV9{display:none!important}
 </script>
 
 
-<!-- V50 MOBILE IRON ACCEPT FIX -->
-<style id="v50-mobile-iron">
-@media(max-width:700px){
- .v24action.v32-iron-action{
-   position:absolute!important;left:50%!important;top:54px!important;
-   transform:translateX(-50%)!important;width:132px!important;max-width:132px!important;
-   min-height:42px!important;padding:8px 6px!important;z-index:20000!important;
-   pointer-events:auto!important;touch-action:manipulation!important;
- }
- #modalProcess.active{z-index:50000!important;pointer-events:auto!important}
- #modalProcess.active .modal-content-card,#procBody,#procBody *{pointer-events:auto!important}
- #v50IronStart{width:100%!important;min-height:52px!important;font-size:13px!important}
-}
-</style>
-<script id="v50-mobile-iron-js">
+
+
+
+
+
+<!-- Iron orders use the existing process modal. -->
+
+<!-- Weather ambience -->
+<script id="v60-weather-ambience">
 (()=>{
- const isMobile=()=>matchMedia('(max-width:700px)').matches;
- const byId=id=>(window.GameState?.orders||[]).find(o=>String(o.id)===String(id));
+  /* Weather ambience: occasional short sounds, not continuous.
+     WebAudio is synthesized locally so no extra asset/server request is needed. */
+  let ctx=null,last=0;
+  function audio(){
+    try{
+      ctx ||= new (window.AudioContext||window.webkitAudioContext)();
+      if(ctx.state==='suspended')ctx.resume();
+      return ctx;
+    }catch(_){return null}
+  }
+  document.addEventListener('pointerdown',()=>audio(),{once:true});
 
- /* Do not pass mobile ironing through the later ShopExpansion wrapper.
-    Render the iron UI directly from the real order. */
- window.v50OpenIron=function(id){
-   const o=byId(id);
-   if(!o){window.showToast?.('⚠️ Không tìm thấy đơn ủi.');return}
-   o.step='iron';
-   const modal=document.getElementById('modalProcess');
-   const title=document.getElementById('procTitle');
-   const body=document.getElementById('procBody');
-   if(!modal||!title||!body){window.showToast?.('⚠️ Không mở được bảng ủi.');return}
-   title.textContent='♨️ Ủi đồ • '+(o.customer?.name||'Khách');
-   body.innerHTML=`
-    <div class="text-center">
-      <div style="font-size:38px">👔♨️</div>
-      <h4 class="font-extrabold mt-2">Chọn nhiệt độ / cách ủi</h4>
-      <p class="text-xs text-slate-500">Chọn chế độ phù hợp với loại vải.</p>
-    </div>
-    <div class="v18-iron-options">
-      <label><input type="radio" name="ironModeV18" value="steam" checked> Hơi nước<br><small>Sơ mi / công sở</small></label>
-      <label><input type="radio" name="ironModeV18" value="delicate"> Dịu nhẹ<br><small>Váy / vải mỏng</small></label>
-      <label><input type="radio" name="ironModeV18" value="press"> Ép phẳng<br><small>Quần / cotton</small></label>
-      <label><input type="radio" name="ironModeV18" value="low"> Nhiệt thấp<br><small>Đồ nhạy nhiệt</small></label>
-    </div>
-    <button id="v50IronStart" type="button"
-      class="mt-5 py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-extrabold">
-      ♨️ BẮT ĐẦU ỦI
-    </button>`;
-   modal.classList.add('active');
-   document.getElementById('v50IronStart').onclick=(ev)=>{
-     ev.preventDefault();ev.stopPropagation();
-     const selected=document.querySelector('input[name="ironModeV18"]:checked');
-     /* Use the game's real ironing engine. */
-     if(typeof window.startIronV18==='function'){
-       window.startIronV18(o.id);
-       if(selected)o.ironMode=selected.value;
-     }else{
-       window.showToast?.('⚠️ Hệ thống bàn ủi chưa sẵn sàng.');
-     }
-   };
- };
-
- function orderFromIronButton(btn){
-   const npc=btn.closest('.v24npc');
-   const nid=npc?.id?.replace(/^v24-/,'');
-   let visitor=null;
-   try{visitor=window.V24Life?.visitors?.().find(v=>String(v.id)===String(nid))}catch(_){}
-   if(visitor?.serviceOrderId!=null){
-     const o=byId(visitor.serviceOrderId); if(o)return o;
-   }
-   /* Fallback: action belongs to a waiting-iron NPC; choose only a live iron order. */
-   return (window.GameState?.orders||[]).find(o=>o.step==='iron' && !o.completed);
- }
-
- /* iOS Safari: trigger on pointerdown/touchend, before scene pan/drag can cancel click. */
- function intercept(e){
-   if(!isMobile())return;
-   const btn=e.target.closest?.('.v24action.v32-iron-action');
-   if(!btn)return;
-   const o=orderFromIronButton(btn);
-   if(!o){window.showToast?.('⚠️ Khách này chưa có đơn ủi.');return}
-   e.preventDefault();e.stopImmediatePropagation();
-   window.v50OpenIron(o.id);
- }
- document.addEventListener('pointerdown',intercept,true);
- document.addEventListener('touchend',intercept,{capture:true,passive:false});
-
- /* Replace newly-created NPC iron buttons with a stable order id when possible. */
- function patch(){
-   if(!isMobile())return;
-   document.querySelectorAll('.v24action.v32-iron-action').forEach(btn=>{
-     btn.style.pointerEvents='auto';
-     btn.style.touchAction='manipulation';
-     const o=orderFromIronButton(btn);
-     if(o){
-       btn.dataset.ironOrderId=o.id;
-       btn.onclick=(e)=>{e.preventDefault();e.stopPropagation();window.v50OpenIron(o.id)};
-     }
-   });
- }
- new MutationObserver(patch).observe(document.documentElement,{childList:true,subtree:true});
- setInterval(patch,800);
- setTimeout(patch,250);
+  function weatherText(){
+    return ((document.body.innerText.match(/(mưa tuyết|bão tuyết|mưa|dông|sấm|gió lớn|tuyết|sương mù)/gi)||[]).join(' ')).toLowerCase();
+  }
+  function ambience(kind){
+    const c=audio(); if(!c)return;
+    const now=c.currentTime, dur=kind==='thunder'?1.3:.55;
+    const buffer=c.createBuffer(1,Math.floor(c.sampleRate*dur),c.sampleRate);
+    const d=buffer.getChannelData(0);
+    for(let i=0;i<d.length;i++){
+      const fade=1-i/d.length;
+      d[i]=(Math.random()*2-1)*fade*(kind==='thunder'?.22:.055);
+    }
+    const src=c.createBufferSource(), gain=c.createGain(), filter=c.createBiquadFilter();
+    src.buffer=buffer; filter.type='lowpass';
+    filter.frequency.value=kind==='thunder'?180:kind==='wind'?650:1800;
+    gain.gain.value=1;
+    src.connect(filter);filter.connect(gain);gain.connect(c.destination);src.start(now);
+  }
+  setInterval(()=>{
+    const w=weatherText(), now=Date.now();
+    if(now-last<18000 || Math.random()>.32)return; // occasional only
+    if(/dông|sấm|bão/.test(w))ambience(Math.random()<.45?'thunder':'wind');
+    else if(/gió/.test(w))ambience('wind');
+    else if(/mưa|tuyết/.test(w))ambience('rain');
+    else return;
+    last=now;
+  },9000);
 })();
 </script>
 
 
-<!-- V51 IRON REBUILD + UNAUTHORIZED EXTRA SERVICE CONSEQUENCES -->
-<style id="v51-iron">
-@media(max-width:700px){
-  /* Dedicated iron request button: not dependent on the old V32 class */
-  .v51-iron-accept{
-    position:absolute!important;left:50%!important;top:50px!important;transform:translateX(-50%)!important;
-    width:144px!important;min-height:46px!important;padding:9px 7px!important;
-    border:3px solid #34384d!important;border-radius:8px!important;background:#ffd96a!important;
-    font:900 10px/1.15 monospace!important;color:#2e3448!important;z-index:65000!important;
-    pointer-events:auto!important;touch-action:manipulation!important;
-    box-shadow:3px 3px 0 #34384d!important;
-  }
-  #v51IronSheet{
-    position:fixed!important;left:8px!important;right:8px!important;bottom:calc(68px + env(safe-area-inset-bottom))!important;
-    z-index:90000!important;background:#fff!important;border:4px solid #30364d!important;
-    border-radius:16px!important;box-shadow:0 -8px 30px #0005!important;padding:13px!important;
-    max-height:66dvh!important;overflow:auto!important;display:none!important;
-  }
-  #v51IronSheet.open{display:block!important}
-  #v51IronSheet button,#v51IronSheet label{min-height:48px!important;touch-action:manipulation!important}
-}
+<!-- Mobile customer button input -->
+<style id="v62-style">
+#isoScene .v24npc{z-index:6000!important;pointer-events:auto!important}
+#isoScene .v24npc .v24action{z-index:10!important;pointer-events:auto!important;touch-action:manipulation!important;cursor:pointer!important}
+@media(max-width:700px){#isoScene .v24npc .v24action{min-width:112px!important;min-height:42px!important;font-size:8px!important}}
 </style>
-
-<div id="v51IronSheet">
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-    <b id="v51IronTitle">♨️ NHẬN ĐƠN ỦI</b>
-    <button type="button" id="v51IronClose" style="width:38px;height:38px;border:2px solid #30364d;border-radius:8px;background:#fff">✕</button>
-  </div>
-  <div id="v51IronBody"></div>
-</div>
-
-<script id="v51-iron-rebuild">
+<script id="v62-mobile-tap">
 (()=>{
- const mobile=()=>matchMedia('(max-width:700px)').matches;
- const orders=()=>window.GameState?.orders||[];
- const orderById=id=>orders().find(o=>String(o.id)===String(id));
- let currentIronId=null;
+ window.LL_DAY_DURATION_MS=7*60*1000;
 
- function findVisitor(npc){
-   const nid=npc?.id?.replace(/^v24-/,'');
-   try{
-     const vs=window.V24Life?.visitors?.()||[];
-     return vs.find(v=>String(v.id)===String(nid));
-   }catch(_){return null}
- }
- function findIronOrder(npc){
-   const v=findVisitor(npc);
-   if(v?.serviceOrderId!=null){
-     const o=orderById(v.serviceOrderId);
-     if(o)return o;
-   }
-   /* strict fallback: only a live iron-only request */
-   return orders().find(o=>!o.completed && (o.step==='iron'||o.requestedService==='iron'||o.serviceType==='iron'));
- }
-
- function openSheet(o){
-   if(!o)return;
-   currentIronId=o.id;
-   const sh=document.getElementById('v51IronSheet'), body=document.getElementById('v51IronBody');
-   document.getElementById('v51IronTitle').textContent='♨️ '+(o.customer?.name||'Khách')+' • ĐƠN ỦI';
-   body.innerHTML=`
-    <p style="font:700 11px/1.45 monospace;margin:8px 0">Khách yêu cầu <b>ỦI ĐỒ</b>. Chọn chế độ rồi xác nhận nhận đơn.</p>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
-      <label style="border:2px solid #3b4056;border-radius:9px;padding:8px;font:800 10px monospace"><input type="radio" name="v51mode" value="steam" checked> 💨 Hơi nước</label>
-      <label style="border:2px solid #3b4056;border-radius:9px;padding:8px;font:800 10px monospace"><input type="radio" name="v51mode" value="delicate"> 🌸 Dịu nhẹ</label>
-      <label style="border:2px solid #3b4056;border-radius:9px;padding:8px;font:800 10px monospace"><input type="radio" name="v51mode" value="press"> 👖 Ép phẳng</label>
-      <label style="border:2px solid #3b4056;border-radius:9px;padding:8px;font:800 10px monospace"><input type="radio" name="v51mode" value="low"> 🌡️ Nhiệt thấp</label>
-    </div>
-    <button id="v51ConfirmIron" type="button" style="width:100%;margin-top:10px;padding:11px;border:3px solid #30364d;border-radius:10px;background:#775de8;color:#fff;font-weight:900">✓ NHẬN & BẮT ĐẦU ỦI</button>`;
-   sh.classList.add('open');
-   document.getElementById('v51ConfirmIron').onclick=()=>{
-     const o=orderById(currentIronId);if(!o)return;
-     o.step='iron';o.ironMode=document.querySelector('input[name="v51mode"]:checked')?.value||'steam';
-     let ok=false;
-     try{ if(typeof window.startIronV18==='function'){window.startIronV18(o.id);ok=true} }catch(_){}
-     if(!ok){
-       o.step='ironing';o.ironStartedAt=Date.now();o.ironDuration=7000;
-       window.showToast?.('♨️ Đã nhận đơn ủi.');
-     }
-     sh.classList.remove('open');window.updateHUD?.();
-   };
- }
- document.getElementById('v51IronClose').onclick=()=>document.getElementById('v51IronSheet').classList.remove('open');
-
- /* Replace old iron action with a clean button carrying its own order id. */
- function rebuildIronButtons(){
-   if(!mobile())return;
-   document.querySelectorAll('.v24npc').forEach(npc=>{
-     const old=npc.querySelector('.v32-iron-action,.v50-iron-action');
-     const o=findIronOrder(npc);
-     if(!old&&!o)return;
-     if(old)old.style.display='none';
-     if(!o)return;
-     let b=npc.querySelector('.v51-iron-accept');
-     if(!b){b=document.createElement('button');b.type='button';b.className='v51-iron-accept';npc.appendChild(b)}
-     b.dataset.orderId=o.id;b.textContent='♨️ NHẬN ĐƠN ỦI';
-   });
- }
- function tap(e){
-   const b=e.target.closest?.('.v51-iron-accept');if(!b)return;
-   e.preventDefault();e.stopImmediatePropagation();
-   openSheet(orderById(b.dataset.orderId));
- }
- document.addEventListener('pointerdown',tap,true);
- document.addEventListener('touchstart',tap,{capture:true,passive:false});
- document.addEventListener('click',tap,true);
-
- /* -------- Customer reacts if shop adds ironing without permission -------- */
- function requested(o){
-   return String(o.requestedService||o.serviceType||o.originalService||o.requestType||'').toLowerCase();
- }
- function unauthorizedIron(o){
-   const r=requested(o);
-   return (r==='wash'||r==='wash_only'||r==='giặt'||r==='giat') && (o.step==='iron'||o.step==='ironing'||o.addIron===true);
- }
- function react(o){
-   if(o.v51ExtraIronHandled)return;o.v51ExtraIronHandled=true;
-   const customer=o.customer?.name||'Khách';
-   const roll=Math.random();
-   let msg='',refund=0,rating=0;
-   if(roll<.34){
-     msg=`😠 ${customer}: “Tôi chỉ yêu cầu GIẶT, ai cho tiệm tự ý ủi đồ vậy?”`;
-     rating=-1;
-   }else if(roll<.68){
-     msg=`⭐ ${customer} đánh giá xấu vì tiệm tự thêm dịch vụ ủi ngoài yêu cầu.`;
-     rating=-1.5;
-   }else{
-     refund=Math.max(8,Math.round((o.price||o.fee||24)*.5));
-     msg=`💸 ${customer} yêu cầu hoàn ${refund} xu vì tiệm tự ý ủi đồ.`;
-     if(window.GameState)GameState.money=Math.max(0,(GameState.money||0)-refund);
-     rating=-1;
-   }
-   o.customerComplaint=true;o.extraIronUnauthorized=true;o.ratingPenalty=rating;
-   if(window.GameState){
-     GameState.rating=Math.max(1,Math.min(5,(GameState.rating||5)+rating*.15));
-   }
-   window.showToast?.(msg);
-   try{
-     if(window.LifeV20?.addEvent)LifeV20.addEvent('complaint','Khách phàn nàn',msg,['ack']);
-   }catch(_){}
-   window.updateHUD?.();
- }
- function checkExtras(){orders().forEach(o=>{if(unauthorizedIron(o))react(o)})}
-
- const mo=new MutationObserver(rebuildIronButtons);
- mo.observe(document.documentElement,{childList:true,subtree:true});
- setInterval(()=>{rebuildIronButtons();checkExtras()},500);
- setTimeout(rebuildIronButtons,200);
-})();
-</script>
-
-
-<!-- V52 LAUNDRY CUSTOMER PREFERENCES + CONSEQUENCES -->
-<style id="v52-pref-css">
-.v52-request-card{margin:8px 0;padding:8px;border:2px solid #394057;border-radius:9px;background:#fff8d9;font:800 9px/1.45 monospace}
-.v52-request-card b{display:block;margin-bottom:3px}
-.v52-pref-badge{display:inline-block;margin:2px;padding:2px 5px;border:1px solid #555d75;border-radius:5px;background:#fff}
-</style>
-<script id="v52-pref-js">
-(()=>{
- const orders=()=>window.GameState?.orders||[];
- const pick=a=>a[Math.floor(Math.random()*a.length)];
- const defs={
-   dry:{
-     label:"Độ khô",
-     values:[
-       {id:"normal",name:"Khô vừa",icon:"🌤️"},
-       {id:"extra",name:"Khô kỹ",icon:"☀️"},
-       {id:"gentle",name:"Khô nhẹ",icon:"🌥️"},
-       {id:"noDry",name:"Không sấy",icon:"🚫🔥"}
-     ]
-   },
-   soft:{
-     label:"Độ mềm",
-     values:[
-       {id:"normal",name:"Mềm vừa",icon:"🫧"},
-       {id:"extra",name:"Thật mềm",icon:"🧸"},
-       {id:"none",name:"Không dùng nước xả",icon:"🚫🧴"}
-     ]
-   },
-   wash:{
-     label:"Cách giặt",
-     values:[
-       {id:"normal",name:"Giặt thường",icon:"🧺"},
-       {id:"gentle",name:"Giặt nhẹ",icon:"🌸"},
-       {id:"strong",name:"Giặt kỹ",icon:"💪"},
-       {id:"cold",name:"Nước lạnh",icon:"❄️"}
-     ]
-   },
-   iron:{
-     label:"Ủi sau giặt",
-     values:[
-       {id:"none",name:"Không ủi",icon:"🚫♨️"},
-       {id:"steam",name:"Ủi hơi nước",icon:"💨"},
-       {id:"dry",name:"Ủi khô",icon:"♨️"},
-       {id:"soft",name:"Ủi nhẹ",icon:"🌸"}
-     ]
-   }
- };
- function isLaundry(o){
-   let r=String(o.requestedService||o.serviceType||o.originalService||o.requestType||o.service?.id||'').toLowerCase();
-   return /wash|giặt|giat|washiron/.test(r) || ['wash','washing','dry','drying'].includes(o.step);
- }
- function ensure(o){
-   if(!isLaundry(o)||o.v52Prefs)return;
-   /* Every wash customer has individual preferences. Iron is optional. */
-   o.v52Prefs={
-     wash:pick(defs.wash.values).id,
-     dry:pick(defs.dry.values).id,
-     soft:pick(defs.soft.values).id,
-     iron:(Math.random()<.46?pick(defs.iron.values.slice(1)):defs.iron.values[0]).id
-   };
-   o.requestedWash=o.v52Prefs.wash;
-   o.requestedDry=o.v52Prefs.dry;
-   o.requestedSoft=o.v52Prefs.soft;
-   o.requestedIron=o.v52Prefs.iron;
- }
- const item=(cat,id)=>defs[cat].values.find(x=>x.id===id);
- function summary(o){
-   ensure(o);if(!o.v52Prefs)return "";
-   return Object.keys(defs).map(k=>{
-     let v=item(k,o.v52Prefs[k]);return `<span class="v52-pref-badge">${v?.icon||""} ${v?.name||o.v52Prefs[k]}</span>`
-   }).join("");
- }
- function injectRequest(){
-   const body=document.getElementById("procBody");if(!body)return;
-   let active=orders().find(o=>!o.completed && ['wash','washing','dry','drying','iron','ironing'].includes(o.step));
-   if(!active)return;ensure(active);
-   if(body.querySelector(".v52-request-card"))return;
-   let d=document.createElement("div");d.className="v52-request-card";
-   d.innerHTML="<b>📋 YÊU CẦU RIÊNG CỦA KHÁCH</b>"+summary(active);
-   body.prepend(d);
- }
- /* Record choices from current UI when possible. */
- document.addEventListener("change",e=>{
-   let o=orders().find(x=>!x.completed && ['wash','washing','dry','drying','iron','ironing'].includes(x.step));
-   if(!o)return;ensure(o);
-   const n=(e.target.name||"").toLowerCase(),v=e.target.value;
-   if(/wash/.test(n))o.actualWash=v;
-   if(/dry/.test(n))o.actualDry=v;
-   if(/soft|conditioner/.test(n))o.actualSoft=v;
-   if(/iron|v51mode/.test(n))o.actualIron=v;
+ // Mobile interaction repair for ALL customer-service buttons, including wash/dry.
+ // A short tap explicitly invokes the existing real button click; drag/scroll does not.
+ let tap=null;
+ window.addEventListener('pointerdown',e=>{
+   const b=e.target.closest?.('.v24action');if(!b)return;
+   tap={b,x:e.clientX,y:e.clientY,t:Date.now(),pointer:e.pointerId};
  },true);
-
- function mismatch(o){
-   ensure(o);if(!o.v52Prefs)return [];
-   let bad=[];
-   const check=(k,a)=>{
-     let actual=o[a];
-     if(actual!=null && String(actual)!==String(o.v52Prefs[k]))bad.push({k,want:o.v52Prefs[k],got:actual});
-   };
-   check("wash","actualWash");check("dry","actualDry");check("soft","actualSoft");check("iron","actualIron");
-   /* Detect unauthorized ironing even if old UI never recorded an iron mode. */
-   if(o.v52Prefs.iron==="none" && ['iron','ironing'].includes(o.step) && !bad.some(x=>x.k==="iron"))
-     bad.push({k:"iron",want:"none",got:o.actualIron||"steam"});
-   return bad;
- }
- function consequence(o,bad){
-   if(!bad.length||o.v52PreferenceHandled)return;
-   o.v52PreferenceHandled=true;o.customerComplaint=true;
-   const customer=o.customer?.name||"Khách";
-   const first=bad[0], want=item(first.k,first.want)?.name||first.want;
-   const roll=Math.random();let msg="",refund=0,pen=.12;
-   if(roll<.25){
-     msg=`😠 ${customer}: “Tôi dặn ${want} mà tiệm làm sai rồi!”`;pen=.12;
-   }else if(roll<.50){
-     msg=`⭐ ${customer} để lại đánh giá xấu vì tiệm làm sai yêu cầu ${defs[first.k].label.toLowerCase()}.`;pen=.22;
-   }else if(roll<.72){
-     refund=Math.max(6,Math.round((o.price||o.fee||24)*.35));
-     msg=`💸 ${customer} yêu cầu hoàn ${refund} xu vì dịch vụ không đúng yêu cầu.`;pen=.15;
-   }else if(roll<.90){
-     refund=Math.max(10,Math.round((o.price||o.fee||24)*.6));
-     msg=`😡 ${customer} mắng vốn và đòi hoàn ${refund} xu. Yêu cầu ban đầu: ${want}.`;pen=.28;
-   }else{
-     refund=Math.max(12,(o.price||o.fee||24));
-     msg=`🚨 ${customer} từ chối thanh toán và yêu cầu hoàn toàn bộ vì tiệm làm sai nhiều yêu cầu.`;pen=.35;
-   }
-   if(window.GameState){
-     if(refund)GameState.money=Math.max(0,(GameState.money||0)-refund);
-     GameState.rating=Math.max(1,Math.min(5,(GameState.rating||5)-pen));
-   }
-   o.v52Mismatch=bad;o.ratingPenalty=(o.ratingPenalty||0)-pen;o.refundAmount=refund;
-   window.showToast?.(msg);
-   try{window.LifeV20?.addEvent?.("complaint","Sai yêu cầu khách",msg,["ack"])}catch(_){}
-   window.updateHUD?.();
- }
- function audit(){
-   orders().forEach(o=>{
-     ensure(o);
-     /* Evaluate once the service is at/near completion, or an unauthorized iron starts. */
-     let bad=mismatch(o);
-     if(bad.length && (o.completed||o.step==="done"||o.step==="ready"||o.step==="pickup"||
-        (bad.some(x=>x.k==="iron")&&['iron','ironing'].includes(o.step)))) consequence(o,bad);
-   });
-   injectRequest();
- }
- new MutationObserver(()=>setTimeout(injectRequest,20)).observe(document.documentElement,{childList:true,subtree:true});
- setInterval(audit,650);
-})();
-</script>
-
-
-<!-- V53: MOBILE IRON HARD FIX + STRONGER NPC REACTIONS + TEN HARD SLOGAN -->
-<style id="v53-css">
-@media(max-width:700px){
-  /* iron options always tappable above all scene/gesture layers */
-  #v51IronSheet{z-index:120000!important;pointer-events:auto!important;touch-action:pan-y!important}
-  #v51IronSheet *{pointer-events:auto!important}
-  #v51IronSheet label{
-    position:relative!important;z-index:120010!important;
-    touch-action:manipulation!important;user-select:none!important;-webkit-user-select:none!important;
-  }
-  #v51IronSheet input[type=radio]{
-    position:relative!important;z-index:120020!important;
-    width:22px!important;height:22px!important;margin-right:6px!important;
-    pointer-events:auto!important;accent-color:#7258e8;
-  }
-  #v51ConfirmIron,#v53ConfirmIron{
-    position:relative!important;z-index:120030!important;pointer-events:auto!important;
-    touch-action:manipulation!important;min-height:54px!important;
-  }
-}
-/* Ten Hard permanent pixel slogan board */
-.v24npc.v53-ten-hard:before{
- content:"TẠI HỒI CHIỀU TRỜI MƯA";
- position:absolute;left:50%;bottom:70px;transform:translateX(-50%);
- width:max-content;max-width:145px;padding:4px 6px;background:#fff4a8;
- border:3px solid #3b4056;box-shadow:3px 3px 0 #3b4056;
- font:900 7px/1.25 monospace;color:#33384b;z-index:12;text-align:center;
-}
-.v24npc.v53-ten-hard.alt:before{content:"TẠI KỊCH BẢN NÓ VẬY"}
-.v53-angry{animation:v53shake .12s steps(2) 7}
-@keyframes v53shake{0%{transform:translateX(-2px)}100%{transform:translateX(2px)}}
-</style>
-
-<script id="v53-js">
-(()=>{
- const orders=()=>window.GameState?.orders||[];
- const byId=id=>orders().find(o=>String(o.id)===String(id));
-
- /* ----- Rebuild iron sheet touch handling: labels select manually on mobile ----- */
- function wireIronSheet(){
-   const sh=document.getElementById('v51IronSheet');if(!sh)return;
-   sh.querySelectorAll('label').forEach(label=>{
-     if(label.dataset.v53)return; label.dataset.v53='1';
-     const input=label.querySelector('input[type=radio]');
-     const choose=e=>{
-       e.preventDefault();e.stopPropagation();
-       if(input){input.checked=true;input.dispatchEvent(new Event('change',{bubbles:true}))}
-       sh.querySelectorAll('label').forEach(x=>x.style.background='#fff');
-       label.style.background='#ece8ff';
-     };
-     label.addEventListener('pointerup',choose,true);
-     label.addEventListener('touchend',choose,{capture:true,passive:false});
-   });
-   const old=document.getElementById('v51ConfirmIron');
-   if(old&&!old.dataset.v53){
-     old.dataset.v53='1';
-     const go=e=>{
-       e.preventDefault();e.stopImmediatePropagation();
-       const o=byId(window.currentIronId||window.__v53IronId);
-       /* V51 currentIronId is closure-private; derive from visible iron order if needed. */
-       const order=o||orders().find(x=>!x.completed&&x.step==='iron');
-       if(!order){window.showToast?.('⚠️ Không tìm thấy đơn ủi đang chờ.');return}
-       const mode=sh.querySelector('input[name=v51mode]:checked')?.value||'steam';
-       order.ironMode=mode;order.actualIron=mode;order.step='iron';
-       try{
-         if(typeof window.startIronV18==='function')window.startIronV18(order.id);
-         else {order.step='ironing';order.ironStartedAt=Date.now();order.ironDuration=7000}
-         sh.classList.remove('open');window.showToast?.('♨️ Đã bắt đầu ủi: '+mode);window.updateHUD?.();
-       }catch(err){window.showToast?.('⚠️ Không khởi động được bàn ủi.')}
-     };
-     old.addEventListener('pointerup',go,true);
-     old.addEventListener('touchend',go,{capture:true,passive:false});
-   }
- }
- new MutationObserver(()=>setTimeout(wireIronSheet,0)).observe(document.documentElement,{subtree:true,childList:true});
- setInterval(wireIronSheet,500);
-
- /* ----- Ten Hard slogans ----- */
- function tenHard(){
-   document.querySelectorAll('.v24npc').forEach(n=>{
-     const name=n.querySelector('.nm')?.textContent?.trim().toLowerCase();
-     if(name!=='ten hard')return;
-     n.classList.add('v53-ten-hard');
-     if(!n.dataset.v53Slogan){
-       n.dataset.v53Slogan=Math.random()<.5?'rain':'script';
-       n.classList.toggle('alt',n.dataset.v53Slogan==='script');
-     }
-   });
- }
- setInterval(tenHard,500);
-
- /* ----- Stronger wrong-service consequences ----- */
- function isWrong(o){
-   return (o.v52Mismatch?.length>0)||o.extraIronUnauthorized||o.customerComplaint;
- }
- function escalate(o){
-   if(!isWrong(o)||o.v53Escalated)return;
-   o.v53Escalated=true;
-   const name=o.customer?.name||'Khách';
-   const ten=String(name).toLowerCase()==='ten hard';
-   const base=Math.max(12,Number(o.price||o.fee||24));
-   const r=Math.random();
-   let refund=0,penalty=.25,msg='';
-   if(r<.20){
-     msg=`😡 ${name}: “Tôi đã dặn rõ mà tiệm còn làm sai! Làm ăn kiểu gì vậy?”`;
-     penalty=.28;
-   }else if(r<.42){
-     refund=Math.round(base*.6);
-     msg=`💢 ${name} nổi giận, đánh giá 1★ và bắt hoàn ${refund} xu vì làm sai yêu cầu.`;
-     penalty=.42;
-   }else if(r<.64){
-     refund=base;
-     msg=`💸 ${name}: “Tôi không chấp nhận đơn này.” Khách đòi hoàn TOÀN BỘ ${refund} xu.`;
-     penalty=.48;
-   }else if(r<.82){
-     refund=Math.round(base*1.2);
-     msg=`🚨 ${name} mắng vốn tại quầy, đòi hoàn ${refund} xu gồm tiền dịch vụ và bồi thường.`;
-     penalty=.55;
-   }else{
-     msg=`📱 ${name} đăng đánh giá 1★: “Tiệm tự ý làm khác yêu cầu, tôi sẽ không quay lại.”`;
-     penalty=.60;
-     o.customerBlacklistedShop=true;
-   }
-   if(ten){
-     msg=`😤 TEN HARD: “${Math.random()<.5?'TẠI HỒI CHIỀU TRỜI MƯA!':'TẠI KỊCH BẢN NÓ VẬY!'}” `+msg.replace(/^.*?:\s*/,'');
-     refund=Math.max(refund,Math.round(base*.8)); penalty=Math.max(penalty,.5);
-   }
-   if(window.GameState){
-     if(refund)GameState.money=Math.max(0,(GameState.money||0)-refund);
-     GameState.rating=Math.max(1,(GameState.rating||5)-penalty);
-   }
-   o.v53Refund=refund;o.v53RatingPenalty=penalty;
-   window.showToast?.(msg);
-   try{window.LifeV20?.addEvent?.('complaint','Khách nổi giận',msg,['ack'])}catch(_){}
-   const npc=[...document.querySelectorAll('.v24npc')].find(n=>n.querySelector('.nm')?.textContent?.trim()===name);
-   if(npc){npc.classList.add('v53-angry');setTimeout(()=>npc.classList.remove('v53-angry'),1200)}
-   window.updateHUD?.();
- }
- setInterval(()=>orders().forEach(escalate),700);
-})();
-</script>
-
-
-<!-- V54: IRON FLOW REBUILT + LONGER SHOP DAY -->
-<style id="v54-css">
-@media(max-width:700px){
-  #v54IronModal{
-    position:fixed;inset:0;z-index:250000;display:none;
-    background:#11172baa;align-items:flex-end;justify-content:center;
-    padding:10px 8px calc(72px + env(safe-area-inset-bottom));
-    touch-action:none;
-  }
-  #v54IronModal.open{display:flex!important}
-  #v54IronModal .v54-card{
-    width:100%;max-width:480px;max-height:72dvh;overflow:auto;
-    background:#fff;border:4px solid #30364d;border-radius:16px;
-    padding:13px;box-shadow:0 -8px 30px #0006;touch-action:pan-y;
-  }
-  #v54IronModal .v54-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-  #v54IronModal .v54-mode{
-    min-height:58px;border:3px solid #3b4056;border-radius:10px;background:#f7f5ef;
-    display:flex;align-items:center;gap:7px;padding:8px;font:900 10px/1.2 monospace;
-    touch-action:manipulation;pointer-events:auto;
-  }
-  #v54IronModal .v54-mode.selected{background:#ded7ff;outline:3px solid #8067ed}
-  #v54IronModal .v54-mode input{width:22px;height:22px;flex:none;pointer-events:none}
-  #v54IronGo{width:100%;min-height:54px;margin-top:11px;border:3px solid #30364d;
-    border-radius:10px;background:#7259e7;color:#fff;font-weight:900;touch-action:manipulation}
-  #v54IronClose{width:40px;height:40px;border:2px solid #30364d;border-radius:8px;background:#fff}
-  .v51-iron-accept,.v32-iron-action{
-    pointer-events:auto!important;touch-action:manipulation!important;z-index:200000!important;
-  }
-}
-</style>
-
-<div id="v54IronModal">
- <div class="v54-card">
-  <div style="display:flex;justify-content:space-between;align-items:center">
-   <b id="v54IronTitle">♨️ NHẬN ĐƠN ỦI</b>
-   <button id="v54IronClose" type="button">✕</button>
-  </div>
-  <p style="font:700 10px/1.45 monospace;margin:8px 0">Chọn đúng cách ủi theo yêu cầu của khách.</p>
-  <div class="v54-modes">
-   <button type="button" class="v54-mode selected" data-mode="steam">💨 Hơi nước</button>
-   <button type="button" class="v54-mode" data-mode="dry">♨️ Ủi khô</button>
-   <button type="button" class="v54-mode" data-mode="delicate">🌸 Dịu nhẹ</button>
-   <button type="button" class="v54-mode" data-mode="low">🌡️ Nhiệt thấp</button>
-  </div>
-  <button id="v54IronGo" type="button">✓ NHẬN & BẮT ĐẦU ỦI</button>
- </div>
-</div>
-
-<script id="v54-js">
-(()=>{
- const O=()=>window.GameState?.orders||[];
- const get=id=>O().find(o=>String(o.id)===String(id));
- let active=null,mode='steam';
-
- function ironOrderForButton(btn){
-   let id=btn.dataset.orderId||btn.dataset.ironOrderId;
-   if(id&&get(id))return get(id);
-   const npc=btn.closest?.('.v24npc');
-   const nid=npc?.id?.replace(/^v24-/,'');
-   try{
-     const v=window.V24Life?.visitors?.().find(x=>String(x.id)===String(nid));
-     if(v?.serviceOrderId!=null&&get(v.serviceOrderId))return get(v.serviceOrderId);
-   }catch(_){}
-   return O().find(o=>!o.completed && (
-     o.step==='iron'||o.step==='waiting_iron'||o.requestedIron&&o.requestedIron!=='none'||
-     /iron|ủi/i.test(String(o.requestedService||o.serviceType||''))
-   ));
- }
- function open(o){
-   if(!o){window.showToast?.('⚠️ Không tìm thấy đơn ủi của khách.');return}
-   active=o.id;mode=o.requestedIron&&o.requestedIron!=='none'?o.requestedIron:'steam';
-   if(!['steam','dry','delicate','low'].includes(mode))mode='steam';
-   document.getElementById('v54IronTitle').textContent='♨️ '+(o.customer?.name||'Khách')+' • CHỌN CÁCH ỦI';
-   document.querySelectorAll('#v54IronModal .v54-mode').forEach(b=>b.classList.toggle('selected',b.dataset.mode===mode));
-   document.getElementById('v54IronModal').classList.add('open');
- }
- function select(e){
-   const b=e.target.closest('.v54-mode');if(!b)return;
-   e.preventDefault();e.stopPropagation();mode=b.dataset.mode;
-   document.querySelectorAll('#v54IronModal .v54-mode').forEach(x=>x.classList.toggle('selected',x===b));
- }
- function start(e){
+ window.addEventListener('pointerup',e=>{
+   if(!tap||tap.pointer!==e.pointerId)return;
+   const {b,x,y,t}=tap;tap=null;
+   if(e.pointerType==='mouse')return;
+   if(Math.hypot(e.clientX-x,e.clientY-y)>12||Date.now()-t>700)return;
+   if(!document.contains(b))return;
    e.preventDefault();e.stopPropagation();
-   const o=get(active);if(!o){window.showToast?.('⚠️ Đơn ủi không còn tồn tại.');return}
-   o.actualIron=mode;o.ironMode=mode;o.step='iron';
-   let ok=false;
-   try{if(typeof window.startIronV18==='function'){window.startIronV18(o.id);ok=true}}catch(_){}
-   if(!ok){o.step='ironing';o.ironStartedAt=Date.now();o.ironDuration=8500}
-   document.getElementById('v54IronModal').classList.remove('open');
-   window.showToast?.('♨️ Bắt đầu ủi • '+({steam:'Hơi nước',dry:'Ủi khô',delicate:'Dịu nhẹ',low:'Nhiệt thấp'}[mode]));
-   window.updateHUD?.();
- }
- document.getElementById('v54IronModal').addEventListener('pointerup',select,true);
- document.getElementById('v54IronGo').addEventListener('pointerup',start,true);
- document.getElementById('v54IronClose').onclick=()=>document.getElementById('v54IronModal').classList.remove('open');
-
- /* Most important fix: intercept ANY visible iron accept button before old handlers/map. */
- document.addEventListener('pointerdown',e=>{
-   if(!matchMedia('(max-width:700px)').matches)return;
-   const b=e.target.closest?.('button');
-   if(!b||b.closest('#v54IronModal'))return;
-   const text=(b.textContent||'').toLowerCase();
-   if(!(/nhận.*ủi|chọn cách ủi|bắt đầu ủi/.test(text)||b.classList.contains('v51-iron-accept')||b.classList.contains('v32-iron-action')))return;
-   const o=ironOrderForButton(b);
-   if(!o)return;
-   e.preventDefault();e.stopImmediatePropagation();open(o);
+   setTimeout(()=>{if(document.contains(b))b.click()},0);
  },true);
 
- /* ===== Longer day =====
-    Existing project originally used roughly 5 real minutes/day.
-    Scale common day-duration constants/timers to ~7 real minutes without changing game clock UI. */
- const TARGET=7*60*1000;
- function extendDay(){
-   const gs=window.GameState;
-   if(gs){
-     ['dayDuration','dayDurationMs','DAY_DURATION','DAY_DURATION_MS'].forEach(k=>{
-       if(typeof gs[k]==='number' && gs[k]>=180000 && gs[k]<=420000)gs[k]=TARGET;
-     });
-   }
-   if(window.ShopHoursV17){
-     ['dayDuration','dayDurationMs','DAY_MS'].forEach(k=>{
-       if(typeof ShopHoursV17[k]==='number' && ShopHoursV17[k]>=180000 && ShopHoursV17[k]<=420000)ShopHoursV17[k]=TARGET;
-     });
-   }
-   window.LL_DAY_DURATION_MS=TARGET;
- }
- extendDay();setInterval(extendDay,2000);
-})();
-</script>
 
-
-<!-- V55 REMOVE BROKEN BOTTOM IRON GHOST PANEL -->
-<style id="v55-remove-ghost">
-/* V54 has its own #v54IronModal. Hide obsolete iron sheets/panels that were
-   left rendered in normal document flow and created the dark block below game. */
-#v51IronSheet:not(.open),
-#modalProcess:not(.active){
-  display:none!important;
-}
-body > #v51IronSheet:not(.open){
-  position:fixed!important;
-}
-/* Prevent accidental legacy iron panels from extending document height. */
-body{overflow-x:hidden!important}
-</style>
-<script id="v55-remove-ghost-js">
-(()=>{
- function clean(){
-   /* V54 is the only iron selector used now. Old visible iron UI is suppressed. */
-   document.querySelectorAll('#v51IronSheet').forEach(x=>{
-     if(!x.classList.contains('open')) x.style.display='none';
-   });
-   const mp=document.getElementById('modalProcess');
-   if(mp && !mp.classList.contains('active')) mp.style.display='none';
-
-   /* Catch duplicated legacy panels whose content is the old "NHẬN ĐƠN ỦI" UI
-      but do not touch V54 modal. */
-   [...document.body.children].forEach(el=>{
-     if(el.id==='v54IronModal'||el.tagName==='SCRIPT'||el.tagName==='STYLE')return;
-     const t=(el.textContent||'').trim();
-     if((t.startsWith('♨️ NHẬN ĐƠN ỦI')||t.startsWith('NHẬN ĐƠN ỦI')) &&
-        (t.includes('Hơi nước')||t.includes('Ủi khô'))){
-       el.style.display='none';
-     }
-   });
- }
- new MutationObserver(clean).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
- clean();setTimeout(clean,300);setInterval(clean,1500);
 })();
 </script>
 
