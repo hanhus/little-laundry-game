@@ -11136,5 +11136,149 @@ body.decor-mode #isoScene .pixel-station:active,body.v19-decor #isoScene .pixel-
  window.ReviewFlowV32=flow;
 })();
 </script>
+
+<!-- V47 MOBILE DOCK + RAIN STABILITY + NO EXPANSION -->
+<style id="v47-mobile-fixes">
+/* 1) Bottom dock: 6 equal cells, labels stay inside */
+@media (max-width:700px){
+  body > nav.safe-area-bottom{
+    display:grid!important;
+    grid-template-columns:repeat(6,minmax(0,1fr))!important;
+    align-items:stretch!important;
+    justify-content:stretch!important;
+    gap:3px!important;
+    width:100%!important;
+    min-height:58px!important;
+    padding:4px 4px calc(4px + env(safe-area-inset-bottom))!important;
+    overflow:hidden!important;
+  }
+  body > nav.safe-area-bottom .dock-btn{
+    width:100%!important;
+    min-width:0!important;
+    max-width:none!important;
+    height:50px!important;
+    margin:0!important;
+    padding:3px 1px!important;
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:1px!important;
+    border-radius:7px!important;
+    overflow:hidden!important;
+    line-height:1!important;
+  }
+  body > nav.safe-area-bottom .dock-btn > span:first-child{
+    font-size:15px!important;
+    line-height:17px!important;
+    height:17px!important;
+    flex:none!important;
+  }
+  body > nav.safe-area-bottom .dock-btn > span[class*="i18n-"]{
+    display:block!important;
+    width:100%!important;
+    max-width:100%!important;
+    height:13px!important;
+    line-height:13px!important;
+    font-size:6.8px!important;
+    letter-spacing:-.25px!important;
+    white-space:nowrap!important;
+    overflow:hidden!important;
+    text-overflow:clip!important;
+    text-align:center!important;
+    flex:none!important;
+  }
+  #badgeOrders,#badgePhone,#badgeBreakdown{
+    top:1px!important;right:2px!important;
+    width:12px!important;height:12px!important;
+    font-size:6px!important;
+  }
+}
+
+/* 2) Remove "new area" / expansion visuals completely */
+#starterLockV9,#floor2AccessV9,#floorSwitchV9,#floorBadgeV9,#upgradeShopV9{
+  display:none!important;
+}
+body[data-expansion="0"] #starterLockV9{display:none!important}
+
+/* 3) Rain/weather must never animate/filter the indoor game scene */
+#rainLayer{display:none!important;opacity:0!important}
+#gameStage,#isoContainer,#isoScene{
+  animation:none!important;
+}
+#isoScene{
+  filter:none!important;
+  will-change:auto!important;
+}
+#streetWindow .room-window{
+  contain:paint!important;
+  backface-visibility:hidden!important;
+  transform:translateZ(0)!important;
+}
+#streetWindow .window-rain,
+#streetWindow .window-snow,
+#streetWindow [class*="weather"]{
+  pointer-events:none!important;
+}
+@media (max-width:700px){
+  /* cheaper mobile rain: only animate outside-window drops */
+  #streetWindow .window-rain i:nth-child(n+5){display:none!important}
+  #streetWindow .window-rain i{
+    animation-duration:1.05s!important;
+    will-change:transform!important;
+  }
+  #streetWindow .room-window{
+    filter:none!important;
+  }
+}
+</style>
+
+<script id="v47-runtime-fixes">
+(()=>{
+  /* Remove expansion UI even if old scripts recreate it later. */
+  const killExpansion=()=>{
+    ['starterLockV9','floor2AccessV9','floorSwitchV9','floorBadgeV9','upgradeShopV9']
+      .forEach(id=>document.getElementById(id)?.remove());
+    if(window.ShopProgression){
+      ShopProgression.expansionTier=1;
+      ShopProgression.currentFloor=1;
+    }
+    document.body.dataset.expansion='1';
+    document.body.dataset.shopFloor='1';
+  };
+
+  /* The old updateWeatherVisual rebuilds random full-screen rain DOM.
+     Keep rain only in the window renderer, so furniture no longer jitters. */
+  const stabilizeRain=()=>{
+    const rl=document.getElementById('rainLayer');
+    if(rl){ rl.innerHTML=''; rl.style.display='none'; rl.style.opacity='0'; }
+    const stage=document.getElementById('gameStage');
+    const scene=document.getElementById('isoScene');
+    if(stage) stage.style.transform='none';
+    if(scene){ scene.style.transform=scene.style.transform||''; scene.style.filter='none'; }
+  };
+
+  const boot=()=>{
+    killExpansion();
+    stabilizeRain();
+
+    /* Override only after all legacy functions have loaded. */
+    window.updateWeatherVisual=function(){
+      stabilizeRain();
+      window.syncUnifiedWeather?.();
+    };
+
+    const mo=new MutationObserver(()=>{
+      killExpansion();
+      stabilizeRain();
+    });
+    mo.observe(document.body,{childList:true,subtree:true});
+  };
+
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',()=>setTimeout(boot,50));
+  else setTimeout(boot,50);
+})();
+</script>
+
 </body>
 </html>
