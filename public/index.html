@@ -11656,5 +11656,623 @@ body[data-expansion="0"] #starterLockV9{display:none!important}
 })();
 </script>
 
+
+<!-- V51 IRON REBUILD + UNAUTHORIZED EXTRA SERVICE CONSEQUENCES -->
+<style id="v51-iron">
+@media(max-width:700px){
+  /* Dedicated iron request button: not dependent on the old V32 class */
+  .v51-iron-accept{
+    position:absolute!important;left:50%!important;top:50px!important;transform:translateX(-50%)!important;
+    width:144px!important;min-height:46px!important;padding:9px 7px!important;
+    border:3px solid #34384d!important;border-radius:8px!important;background:#ffd96a!important;
+    font:900 10px/1.15 monospace!important;color:#2e3448!important;z-index:65000!important;
+    pointer-events:auto!important;touch-action:manipulation!important;
+    box-shadow:3px 3px 0 #34384d!important;
+  }
+  #v51IronSheet{
+    position:fixed!important;left:8px!important;right:8px!important;bottom:calc(68px + env(safe-area-inset-bottom))!important;
+    z-index:90000!important;background:#fff!important;border:4px solid #30364d!important;
+    border-radius:16px!important;box-shadow:0 -8px 30px #0005!important;padding:13px!important;
+    max-height:66dvh!important;overflow:auto!important;display:none!important;
+  }
+  #v51IronSheet.open{display:block!important}
+  #v51IronSheet button,#v51IronSheet label{min-height:48px!important;touch-action:manipulation!important}
+}
+</style>
+
+<div id="v51IronSheet">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+    <b id="v51IronTitle">♨️ NHẬN ĐƠN ỦI</b>
+    <button type="button" id="v51IronClose" style="width:38px;height:38px;border:2px solid #30364d;border-radius:8px;background:#fff">✕</button>
+  </div>
+  <div id="v51IronBody"></div>
+</div>
+
+<script id="v51-iron-rebuild">
+(()=>{
+ const mobile=()=>matchMedia('(max-width:700px)').matches;
+ const orders=()=>window.GameState?.orders||[];
+ const orderById=id=>orders().find(o=>String(o.id)===String(id));
+ let currentIronId=null;
+
+ function findVisitor(npc){
+   const nid=npc?.id?.replace(/^v24-/,'');
+   try{
+     const vs=window.V24Life?.visitors?.()||[];
+     return vs.find(v=>String(v.id)===String(nid));
+   }catch(_){return null}
+ }
+ function findIronOrder(npc){
+   const v=findVisitor(npc);
+   if(v?.serviceOrderId!=null){
+     const o=orderById(v.serviceOrderId);
+     if(o)return o;
+   }
+   /* strict fallback: only a live iron-only request */
+   return orders().find(o=>!o.completed && (o.step==='iron'||o.requestedService==='iron'||o.serviceType==='iron'));
+ }
+
+ function openSheet(o){
+   if(!o)return;
+   currentIronId=o.id;
+   const sh=document.getElementById('v51IronSheet'), body=document.getElementById('v51IronBody');
+   document.getElementById('v51IronTitle').textContent='♨️ '+(o.customer?.name||'Khách')+' • ĐƠN ỦI';
+   body.innerHTML=`
+    <p style="font:700 11px/1.45 monospace;margin:8px 0">Khách yêu cầu <b>ỦI ĐỒ</b>. Chọn chế độ rồi xác nhận nhận đơn.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
+      <label style="border:2px solid #3b4056;border-radius:9px;padding:8px;font:800 10px monospace"><input type="radio" name="v51mode" value="steam" checked> 💨 Hơi nước</label>
+      <label style="border:2px solid #3b4056;border-radius:9px;padding:8px;font:800 10px monospace"><input type="radio" name="v51mode" value="delicate"> 🌸 Dịu nhẹ</label>
+      <label style="border:2px solid #3b4056;border-radius:9px;padding:8px;font:800 10px monospace"><input type="radio" name="v51mode" value="press"> 👖 Ép phẳng</label>
+      <label style="border:2px solid #3b4056;border-radius:9px;padding:8px;font:800 10px monospace"><input type="radio" name="v51mode" value="low"> 🌡️ Nhiệt thấp</label>
+    </div>
+    <button id="v51ConfirmIron" type="button" style="width:100%;margin-top:10px;padding:11px;border:3px solid #30364d;border-radius:10px;background:#775de8;color:#fff;font-weight:900">✓ NHẬN & BẮT ĐẦU ỦI</button>`;
+   sh.classList.add('open');
+   document.getElementById('v51ConfirmIron').onclick=()=>{
+     const o=orderById(currentIronId);if(!o)return;
+     o.step='iron';o.ironMode=document.querySelector('input[name="v51mode"]:checked')?.value||'steam';
+     let ok=false;
+     try{ if(typeof window.startIronV18==='function'){window.startIronV18(o.id);ok=true} }catch(_){}
+     if(!ok){
+       o.step='ironing';o.ironStartedAt=Date.now();o.ironDuration=7000;
+       window.showToast?.('♨️ Đã nhận đơn ủi.');
+     }
+     sh.classList.remove('open');window.updateHUD?.();
+   };
+ }
+ document.getElementById('v51IronClose').onclick=()=>document.getElementById('v51IronSheet').classList.remove('open');
+
+ /* Replace old iron action with a clean button carrying its own order id. */
+ function rebuildIronButtons(){
+   if(!mobile())return;
+   document.querySelectorAll('.v24npc').forEach(npc=>{
+     const old=npc.querySelector('.v32-iron-action,.v50-iron-action');
+     const o=findIronOrder(npc);
+     if(!old&&!o)return;
+     if(old)old.style.display='none';
+     if(!o)return;
+     let b=npc.querySelector('.v51-iron-accept');
+     if(!b){b=document.createElement('button');b.type='button';b.className='v51-iron-accept';npc.appendChild(b)}
+     b.dataset.orderId=o.id;b.textContent='♨️ NHẬN ĐƠN ỦI';
+   });
+ }
+ function tap(e){
+   const b=e.target.closest?.('.v51-iron-accept');if(!b)return;
+   e.preventDefault();e.stopImmediatePropagation();
+   openSheet(orderById(b.dataset.orderId));
+ }
+ document.addEventListener('pointerdown',tap,true);
+ document.addEventListener('touchstart',tap,{capture:true,passive:false});
+ document.addEventListener('click',tap,true);
+
+ /* -------- Customer reacts if shop adds ironing without permission -------- */
+ function requested(o){
+   return String(o.requestedService||o.serviceType||o.originalService||o.requestType||'').toLowerCase();
+ }
+ function unauthorizedIron(o){
+   const r=requested(o);
+   return (r==='wash'||r==='wash_only'||r==='giặt'||r==='giat') && (o.step==='iron'||o.step==='ironing'||o.addIron===true);
+ }
+ function react(o){
+   if(o.v51ExtraIronHandled)return;o.v51ExtraIronHandled=true;
+   const customer=o.customer?.name||'Khách';
+   const roll=Math.random();
+   let msg='',refund=0,rating=0;
+   if(roll<.34){
+     msg=`😠 ${customer}: “Tôi chỉ yêu cầu GIẶT, ai cho tiệm tự ý ủi đồ vậy?”`;
+     rating=-1;
+   }else if(roll<.68){
+     msg=`⭐ ${customer} đánh giá xấu vì tiệm tự thêm dịch vụ ủi ngoài yêu cầu.`;
+     rating=-1.5;
+   }else{
+     refund=Math.max(8,Math.round((o.price||o.fee||24)*.5));
+     msg=`💸 ${customer} yêu cầu hoàn ${refund} xu vì tiệm tự ý ủi đồ.`;
+     if(window.GameState)GameState.money=Math.max(0,(GameState.money||0)-refund);
+     rating=-1;
+   }
+   o.customerComplaint=true;o.extraIronUnauthorized=true;o.ratingPenalty=rating;
+   if(window.GameState){
+     GameState.rating=Math.max(1,Math.min(5,(GameState.rating||5)+rating*.15));
+   }
+   window.showToast?.(msg);
+   try{
+     if(window.LifeV20?.addEvent)LifeV20.addEvent('complaint','Khách phàn nàn',msg,['ack']);
+   }catch(_){}
+   window.updateHUD?.();
+ }
+ function checkExtras(){orders().forEach(o=>{if(unauthorizedIron(o))react(o)})}
+
+ const mo=new MutationObserver(rebuildIronButtons);
+ mo.observe(document.documentElement,{childList:true,subtree:true});
+ setInterval(()=>{rebuildIronButtons();checkExtras()},500);
+ setTimeout(rebuildIronButtons,200);
+})();
+</script>
+
+
+<!-- V52 LAUNDRY CUSTOMER PREFERENCES + CONSEQUENCES -->
+<style id="v52-pref-css">
+.v52-request-card{margin:8px 0;padding:8px;border:2px solid #394057;border-radius:9px;background:#fff8d9;font:800 9px/1.45 monospace}
+.v52-request-card b{display:block;margin-bottom:3px}
+.v52-pref-badge{display:inline-block;margin:2px;padding:2px 5px;border:1px solid #555d75;border-radius:5px;background:#fff}
+</style>
+<script id="v52-pref-js">
+(()=>{
+ const orders=()=>window.GameState?.orders||[];
+ const pick=a=>a[Math.floor(Math.random()*a.length)];
+ const defs={
+   dry:{
+     label:"Độ khô",
+     values:[
+       {id:"normal",name:"Khô vừa",icon:"🌤️"},
+       {id:"extra",name:"Khô kỹ",icon:"☀️"},
+       {id:"gentle",name:"Khô nhẹ",icon:"🌥️"},
+       {id:"noDry",name:"Không sấy",icon:"🚫🔥"}
+     ]
+   },
+   soft:{
+     label:"Độ mềm",
+     values:[
+       {id:"normal",name:"Mềm vừa",icon:"🫧"},
+       {id:"extra",name:"Thật mềm",icon:"🧸"},
+       {id:"none",name:"Không dùng nước xả",icon:"🚫🧴"}
+     ]
+   },
+   wash:{
+     label:"Cách giặt",
+     values:[
+       {id:"normal",name:"Giặt thường",icon:"🧺"},
+       {id:"gentle",name:"Giặt nhẹ",icon:"🌸"},
+       {id:"strong",name:"Giặt kỹ",icon:"💪"},
+       {id:"cold",name:"Nước lạnh",icon:"❄️"}
+     ]
+   },
+   iron:{
+     label:"Ủi sau giặt",
+     values:[
+       {id:"none",name:"Không ủi",icon:"🚫♨️"},
+       {id:"steam",name:"Ủi hơi nước",icon:"💨"},
+       {id:"dry",name:"Ủi khô",icon:"♨️"},
+       {id:"soft",name:"Ủi nhẹ",icon:"🌸"}
+     ]
+   }
+ };
+ function isLaundry(o){
+   let r=String(o.requestedService||o.serviceType||o.originalService||o.requestType||o.service?.id||'').toLowerCase();
+   return /wash|giặt|giat|washiron/.test(r) || ['wash','washing','dry','drying'].includes(o.step);
+ }
+ function ensure(o){
+   if(!isLaundry(o)||o.v52Prefs)return;
+   /* Every wash customer has individual preferences. Iron is optional. */
+   o.v52Prefs={
+     wash:pick(defs.wash.values).id,
+     dry:pick(defs.dry.values).id,
+     soft:pick(defs.soft.values).id,
+     iron:(Math.random()<.46?pick(defs.iron.values.slice(1)):defs.iron.values[0]).id
+   };
+   o.requestedWash=o.v52Prefs.wash;
+   o.requestedDry=o.v52Prefs.dry;
+   o.requestedSoft=o.v52Prefs.soft;
+   o.requestedIron=o.v52Prefs.iron;
+ }
+ const item=(cat,id)=>defs[cat].values.find(x=>x.id===id);
+ function summary(o){
+   ensure(o);if(!o.v52Prefs)return "";
+   return Object.keys(defs).map(k=>{
+     let v=item(k,o.v52Prefs[k]);return `<span class="v52-pref-badge">${v?.icon||""} ${v?.name||o.v52Prefs[k]}</span>`
+   }).join("");
+ }
+ function injectRequest(){
+   const body=document.getElementById("procBody");if(!body)return;
+   let active=orders().find(o=>!o.completed && ['wash','washing','dry','drying','iron','ironing'].includes(o.step));
+   if(!active)return;ensure(active);
+   if(body.querySelector(".v52-request-card"))return;
+   let d=document.createElement("div");d.className="v52-request-card";
+   d.innerHTML="<b>📋 YÊU CẦU RIÊNG CỦA KHÁCH</b>"+summary(active);
+   body.prepend(d);
+ }
+ /* Record choices from current UI when possible. */
+ document.addEventListener("change",e=>{
+   let o=orders().find(x=>!x.completed && ['wash','washing','dry','drying','iron','ironing'].includes(x.step));
+   if(!o)return;ensure(o);
+   const n=(e.target.name||"").toLowerCase(),v=e.target.value;
+   if(/wash/.test(n))o.actualWash=v;
+   if(/dry/.test(n))o.actualDry=v;
+   if(/soft|conditioner/.test(n))o.actualSoft=v;
+   if(/iron|v51mode/.test(n))o.actualIron=v;
+ },true);
+
+ function mismatch(o){
+   ensure(o);if(!o.v52Prefs)return [];
+   let bad=[];
+   const check=(k,a)=>{
+     let actual=o[a];
+     if(actual!=null && String(actual)!==String(o.v52Prefs[k]))bad.push({k,want:o.v52Prefs[k],got:actual});
+   };
+   check("wash","actualWash");check("dry","actualDry");check("soft","actualSoft");check("iron","actualIron");
+   /* Detect unauthorized ironing even if old UI never recorded an iron mode. */
+   if(o.v52Prefs.iron==="none" && ['iron','ironing'].includes(o.step) && !bad.some(x=>x.k==="iron"))
+     bad.push({k:"iron",want:"none",got:o.actualIron||"steam"});
+   return bad;
+ }
+ function consequence(o,bad){
+   if(!bad.length||o.v52PreferenceHandled)return;
+   o.v52PreferenceHandled=true;o.customerComplaint=true;
+   const customer=o.customer?.name||"Khách";
+   const first=bad[0], want=item(first.k,first.want)?.name||first.want;
+   const roll=Math.random();let msg="",refund=0,pen=.12;
+   if(roll<.25){
+     msg=`😠 ${customer}: “Tôi dặn ${want} mà tiệm làm sai rồi!”`;pen=.12;
+   }else if(roll<.50){
+     msg=`⭐ ${customer} để lại đánh giá xấu vì tiệm làm sai yêu cầu ${defs[first.k].label.toLowerCase()}.`;pen=.22;
+   }else if(roll<.72){
+     refund=Math.max(6,Math.round((o.price||o.fee||24)*.35));
+     msg=`💸 ${customer} yêu cầu hoàn ${refund} xu vì dịch vụ không đúng yêu cầu.`;pen=.15;
+   }else if(roll<.90){
+     refund=Math.max(10,Math.round((o.price||o.fee||24)*.6));
+     msg=`😡 ${customer} mắng vốn và đòi hoàn ${refund} xu. Yêu cầu ban đầu: ${want}.`;pen=.28;
+   }else{
+     refund=Math.max(12,(o.price||o.fee||24));
+     msg=`🚨 ${customer} từ chối thanh toán và yêu cầu hoàn toàn bộ vì tiệm làm sai nhiều yêu cầu.`;pen=.35;
+   }
+   if(window.GameState){
+     if(refund)GameState.money=Math.max(0,(GameState.money||0)-refund);
+     GameState.rating=Math.max(1,Math.min(5,(GameState.rating||5)-pen));
+   }
+   o.v52Mismatch=bad;o.ratingPenalty=(o.ratingPenalty||0)-pen;o.refundAmount=refund;
+   window.showToast?.(msg);
+   try{window.LifeV20?.addEvent?.("complaint","Sai yêu cầu khách",msg,["ack"])}catch(_){}
+   window.updateHUD?.();
+ }
+ function audit(){
+   orders().forEach(o=>{
+     ensure(o);
+     /* Evaluate once the service is at/near completion, or an unauthorized iron starts. */
+     let bad=mismatch(o);
+     if(bad.length && (o.completed||o.step==="done"||o.step==="ready"||o.step==="pickup"||
+        (bad.some(x=>x.k==="iron")&&['iron','ironing'].includes(o.step)))) consequence(o,bad);
+   });
+   injectRequest();
+ }
+ new MutationObserver(()=>setTimeout(injectRequest,20)).observe(document.documentElement,{childList:true,subtree:true});
+ setInterval(audit,650);
+})();
+</script>
+
+
+<!-- V53: MOBILE IRON HARD FIX + STRONGER NPC REACTIONS + TEN HARD SLOGAN -->
+<style id="v53-css">
+@media(max-width:700px){
+  /* iron options always tappable above all scene/gesture layers */
+  #v51IronSheet{z-index:120000!important;pointer-events:auto!important;touch-action:pan-y!important}
+  #v51IronSheet *{pointer-events:auto!important}
+  #v51IronSheet label{
+    position:relative!important;z-index:120010!important;
+    touch-action:manipulation!important;user-select:none!important;-webkit-user-select:none!important;
+  }
+  #v51IronSheet input[type=radio]{
+    position:relative!important;z-index:120020!important;
+    width:22px!important;height:22px!important;margin-right:6px!important;
+    pointer-events:auto!important;accent-color:#7258e8;
+  }
+  #v51ConfirmIron,#v53ConfirmIron{
+    position:relative!important;z-index:120030!important;pointer-events:auto!important;
+    touch-action:manipulation!important;min-height:54px!important;
+  }
+}
+/* Ten Hard permanent pixel slogan board */
+.v24npc.v53-ten-hard:before{
+ content:"TẠI HỒI CHIỀU TRỜI MƯA";
+ position:absolute;left:50%;bottom:70px;transform:translateX(-50%);
+ width:max-content;max-width:145px;padding:4px 6px;background:#fff4a8;
+ border:3px solid #3b4056;box-shadow:3px 3px 0 #3b4056;
+ font:900 7px/1.25 monospace;color:#33384b;z-index:12;text-align:center;
+}
+.v24npc.v53-ten-hard.alt:before{content:"TẠI KỊCH BẢN NÓ VẬY"}
+.v53-angry{animation:v53shake .12s steps(2) 7}
+@keyframes v53shake{0%{transform:translateX(-2px)}100%{transform:translateX(2px)}}
+</style>
+
+<script id="v53-js">
+(()=>{
+ const orders=()=>window.GameState?.orders||[];
+ const byId=id=>orders().find(o=>String(o.id)===String(id));
+
+ /* ----- Rebuild iron sheet touch handling: labels select manually on mobile ----- */
+ function wireIronSheet(){
+   const sh=document.getElementById('v51IronSheet');if(!sh)return;
+   sh.querySelectorAll('label').forEach(label=>{
+     if(label.dataset.v53)return; label.dataset.v53='1';
+     const input=label.querySelector('input[type=radio]');
+     const choose=e=>{
+       e.preventDefault();e.stopPropagation();
+       if(input){input.checked=true;input.dispatchEvent(new Event('change',{bubbles:true}))}
+       sh.querySelectorAll('label').forEach(x=>x.style.background='#fff');
+       label.style.background='#ece8ff';
+     };
+     label.addEventListener('pointerup',choose,true);
+     label.addEventListener('touchend',choose,{capture:true,passive:false});
+   });
+   const old=document.getElementById('v51ConfirmIron');
+   if(old&&!old.dataset.v53){
+     old.dataset.v53='1';
+     const go=e=>{
+       e.preventDefault();e.stopImmediatePropagation();
+       const o=byId(window.currentIronId||window.__v53IronId);
+       /* V51 currentIronId is closure-private; derive from visible iron order if needed. */
+       const order=o||orders().find(x=>!x.completed&&x.step==='iron');
+       if(!order){window.showToast?.('⚠️ Không tìm thấy đơn ủi đang chờ.');return}
+       const mode=sh.querySelector('input[name=v51mode]:checked')?.value||'steam';
+       order.ironMode=mode;order.actualIron=mode;order.step='iron';
+       try{
+         if(typeof window.startIronV18==='function')window.startIronV18(order.id);
+         else {order.step='ironing';order.ironStartedAt=Date.now();order.ironDuration=7000}
+         sh.classList.remove('open');window.showToast?.('♨️ Đã bắt đầu ủi: '+mode);window.updateHUD?.();
+       }catch(err){window.showToast?.('⚠️ Không khởi động được bàn ủi.')}
+     };
+     old.addEventListener('pointerup',go,true);
+     old.addEventListener('touchend',go,{capture:true,passive:false});
+   }
+ }
+ new MutationObserver(()=>setTimeout(wireIronSheet,0)).observe(document.documentElement,{subtree:true,childList:true});
+ setInterval(wireIronSheet,500);
+
+ /* ----- Ten Hard slogans ----- */
+ function tenHard(){
+   document.querySelectorAll('.v24npc').forEach(n=>{
+     const name=n.querySelector('.nm')?.textContent?.trim().toLowerCase();
+     if(name!=='ten hard')return;
+     n.classList.add('v53-ten-hard');
+     if(!n.dataset.v53Slogan){
+       n.dataset.v53Slogan=Math.random()<.5?'rain':'script';
+       n.classList.toggle('alt',n.dataset.v53Slogan==='script');
+     }
+   });
+ }
+ setInterval(tenHard,500);
+
+ /* ----- Stronger wrong-service consequences ----- */
+ function isWrong(o){
+   return (o.v52Mismatch?.length>0)||o.extraIronUnauthorized||o.customerComplaint;
+ }
+ function escalate(o){
+   if(!isWrong(o)||o.v53Escalated)return;
+   o.v53Escalated=true;
+   const name=o.customer?.name||'Khách';
+   const ten=String(name).toLowerCase()==='ten hard';
+   const base=Math.max(12,Number(o.price||o.fee||24));
+   const r=Math.random();
+   let refund=0,penalty=.25,msg='';
+   if(r<.20){
+     msg=`😡 ${name}: “Tôi đã dặn rõ mà tiệm còn làm sai! Làm ăn kiểu gì vậy?”`;
+     penalty=.28;
+   }else if(r<.42){
+     refund=Math.round(base*.6);
+     msg=`💢 ${name} nổi giận, đánh giá 1★ và bắt hoàn ${refund} xu vì làm sai yêu cầu.`;
+     penalty=.42;
+   }else if(r<.64){
+     refund=base;
+     msg=`💸 ${name}: “Tôi không chấp nhận đơn này.” Khách đòi hoàn TOÀN BỘ ${refund} xu.`;
+     penalty=.48;
+   }else if(r<.82){
+     refund=Math.round(base*1.2);
+     msg=`🚨 ${name} mắng vốn tại quầy, đòi hoàn ${refund} xu gồm tiền dịch vụ và bồi thường.`;
+     penalty=.55;
+   }else{
+     msg=`📱 ${name} đăng đánh giá 1★: “Tiệm tự ý làm khác yêu cầu, tôi sẽ không quay lại.”`;
+     penalty=.60;
+     o.customerBlacklistedShop=true;
+   }
+   if(ten){
+     msg=`😤 TEN HARD: “${Math.random()<.5?'TẠI HỒI CHIỀU TRỜI MƯA!':'TẠI KỊCH BẢN NÓ VẬY!'}” `+msg.replace(/^.*?:\s*/,'');
+     refund=Math.max(refund,Math.round(base*.8)); penalty=Math.max(penalty,.5);
+   }
+   if(window.GameState){
+     if(refund)GameState.money=Math.max(0,(GameState.money||0)-refund);
+     GameState.rating=Math.max(1,(GameState.rating||5)-penalty);
+   }
+   o.v53Refund=refund;o.v53RatingPenalty=penalty;
+   window.showToast?.(msg);
+   try{window.LifeV20?.addEvent?.('complaint','Khách nổi giận',msg,['ack'])}catch(_){}
+   const npc=[...document.querySelectorAll('.v24npc')].find(n=>n.querySelector('.nm')?.textContent?.trim()===name);
+   if(npc){npc.classList.add('v53-angry');setTimeout(()=>npc.classList.remove('v53-angry'),1200)}
+   window.updateHUD?.();
+ }
+ setInterval(()=>orders().forEach(escalate),700);
+})();
+</script>
+
+
+<!-- V54: IRON FLOW REBUILT + LONGER SHOP DAY -->
+<style id="v54-css">
+@media(max-width:700px){
+  #v54IronModal{
+    position:fixed;inset:0;z-index:250000;display:none;
+    background:#11172baa;align-items:flex-end;justify-content:center;
+    padding:10px 8px calc(72px + env(safe-area-inset-bottom));
+    touch-action:none;
+  }
+  #v54IronModal.open{display:flex!important}
+  #v54IronModal .v54-card{
+    width:100%;max-width:480px;max-height:72dvh;overflow:auto;
+    background:#fff;border:4px solid #30364d;border-radius:16px;
+    padding:13px;box-shadow:0 -8px 30px #0006;touch-action:pan-y;
+  }
+  #v54IronModal .v54-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  #v54IronModal .v54-mode{
+    min-height:58px;border:3px solid #3b4056;border-radius:10px;background:#f7f5ef;
+    display:flex;align-items:center;gap:7px;padding:8px;font:900 10px/1.2 monospace;
+    touch-action:manipulation;pointer-events:auto;
+  }
+  #v54IronModal .v54-mode.selected{background:#ded7ff;outline:3px solid #8067ed}
+  #v54IronModal .v54-mode input{width:22px;height:22px;flex:none;pointer-events:none}
+  #v54IronGo{width:100%;min-height:54px;margin-top:11px;border:3px solid #30364d;
+    border-radius:10px;background:#7259e7;color:#fff;font-weight:900;touch-action:manipulation}
+  #v54IronClose{width:40px;height:40px;border:2px solid #30364d;border-radius:8px;background:#fff}
+  .v51-iron-accept,.v32-iron-action{
+    pointer-events:auto!important;touch-action:manipulation!important;z-index:200000!important;
+  }
+}
+</style>
+
+<div id="v54IronModal">
+ <div class="v54-card">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+   <b id="v54IronTitle">♨️ NHẬN ĐƠN ỦI</b>
+   <button id="v54IronClose" type="button">✕</button>
+  </div>
+  <p style="font:700 10px/1.45 monospace;margin:8px 0">Chọn đúng cách ủi theo yêu cầu của khách.</p>
+  <div class="v54-modes">
+   <button type="button" class="v54-mode selected" data-mode="steam">💨 Hơi nước</button>
+   <button type="button" class="v54-mode" data-mode="dry">♨️ Ủi khô</button>
+   <button type="button" class="v54-mode" data-mode="delicate">🌸 Dịu nhẹ</button>
+   <button type="button" class="v54-mode" data-mode="low">🌡️ Nhiệt thấp</button>
+  </div>
+  <button id="v54IronGo" type="button">✓ NHẬN & BẮT ĐẦU ỦI</button>
+ </div>
+</div>
+
+<script id="v54-js">
+(()=>{
+ const O=()=>window.GameState?.orders||[];
+ const get=id=>O().find(o=>String(o.id)===String(id));
+ let active=null,mode='steam';
+
+ function ironOrderForButton(btn){
+   let id=btn.dataset.orderId||btn.dataset.ironOrderId;
+   if(id&&get(id))return get(id);
+   const npc=btn.closest?.('.v24npc');
+   const nid=npc?.id?.replace(/^v24-/,'');
+   try{
+     const v=window.V24Life?.visitors?.().find(x=>String(x.id)===String(nid));
+     if(v?.serviceOrderId!=null&&get(v.serviceOrderId))return get(v.serviceOrderId);
+   }catch(_){}
+   return O().find(o=>!o.completed && (
+     o.step==='iron'||o.step==='waiting_iron'||o.requestedIron&&o.requestedIron!=='none'||
+     /iron|ủi/i.test(String(o.requestedService||o.serviceType||''))
+   ));
+ }
+ function open(o){
+   if(!o){window.showToast?.('⚠️ Không tìm thấy đơn ủi của khách.');return}
+   active=o.id;mode=o.requestedIron&&o.requestedIron!=='none'?o.requestedIron:'steam';
+   if(!['steam','dry','delicate','low'].includes(mode))mode='steam';
+   document.getElementById('v54IronTitle').textContent='♨️ '+(o.customer?.name||'Khách')+' • CHỌN CÁCH ỦI';
+   document.querySelectorAll('#v54IronModal .v54-mode').forEach(b=>b.classList.toggle('selected',b.dataset.mode===mode));
+   document.getElementById('v54IronModal').classList.add('open');
+ }
+ function select(e){
+   const b=e.target.closest('.v54-mode');if(!b)return;
+   e.preventDefault();e.stopPropagation();mode=b.dataset.mode;
+   document.querySelectorAll('#v54IronModal .v54-mode').forEach(x=>x.classList.toggle('selected',x===b));
+ }
+ function start(e){
+   e.preventDefault();e.stopPropagation();
+   const o=get(active);if(!o){window.showToast?.('⚠️ Đơn ủi không còn tồn tại.');return}
+   o.actualIron=mode;o.ironMode=mode;o.step='iron';
+   let ok=false;
+   try{if(typeof window.startIronV18==='function'){window.startIronV18(o.id);ok=true}}catch(_){}
+   if(!ok){o.step='ironing';o.ironStartedAt=Date.now();o.ironDuration=8500}
+   document.getElementById('v54IronModal').classList.remove('open');
+   window.showToast?.('♨️ Bắt đầu ủi • '+({steam:'Hơi nước',dry:'Ủi khô',delicate:'Dịu nhẹ',low:'Nhiệt thấp'}[mode]));
+   window.updateHUD?.();
+ }
+ document.getElementById('v54IronModal').addEventListener('pointerup',select,true);
+ document.getElementById('v54IronGo').addEventListener('pointerup',start,true);
+ document.getElementById('v54IronClose').onclick=()=>document.getElementById('v54IronModal').classList.remove('open');
+
+ /* Most important fix: intercept ANY visible iron accept button before old handlers/map. */
+ document.addEventListener('pointerdown',e=>{
+   if(!matchMedia('(max-width:700px)').matches)return;
+   const b=e.target.closest?.('button');
+   if(!b||b.closest('#v54IronModal'))return;
+   const text=(b.textContent||'').toLowerCase();
+   if(!(/nhận.*ủi|chọn cách ủi|bắt đầu ủi/.test(text)||b.classList.contains('v51-iron-accept')||b.classList.contains('v32-iron-action')))return;
+   const o=ironOrderForButton(b);
+   if(!o)return;
+   e.preventDefault();e.stopImmediatePropagation();open(o);
+ },true);
+
+ /* ===== Longer day =====
+    Existing project originally used roughly 5 real minutes/day.
+    Scale common day-duration constants/timers to ~7 real minutes without changing game clock UI. */
+ const TARGET=7*60*1000;
+ function extendDay(){
+   const gs=window.GameState;
+   if(gs){
+     ['dayDuration','dayDurationMs','DAY_DURATION','DAY_DURATION_MS'].forEach(k=>{
+       if(typeof gs[k]==='number' && gs[k]>=180000 && gs[k]<=420000)gs[k]=TARGET;
+     });
+   }
+   if(window.ShopHoursV17){
+     ['dayDuration','dayDurationMs','DAY_MS'].forEach(k=>{
+       if(typeof ShopHoursV17[k]==='number' && ShopHoursV17[k]>=180000 && ShopHoursV17[k]<=420000)ShopHoursV17[k]=TARGET;
+     });
+   }
+   window.LL_DAY_DURATION_MS=TARGET;
+ }
+ extendDay();setInterval(extendDay,2000);
+})();
+</script>
+
+
+<!-- V55 REMOVE BROKEN BOTTOM IRON GHOST PANEL -->
+<style id="v55-remove-ghost">
+/* V54 has its own #v54IronModal. Hide obsolete iron sheets/panels that were
+   left rendered in normal document flow and created the dark block below game. */
+#v51IronSheet:not(.open),
+#modalProcess:not(.active){
+  display:none!important;
+}
+body > #v51IronSheet:not(.open){
+  position:fixed!important;
+}
+/* Prevent accidental legacy iron panels from extending document height. */
+body{overflow-x:hidden!important}
+</style>
+<script id="v55-remove-ghost-js">
+(()=>{
+ function clean(){
+   /* V54 is the only iron selector used now. Old visible iron UI is suppressed. */
+   document.querySelectorAll('#v51IronSheet').forEach(x=>{
+     if(!x.classList.contains('open')) x.style.display='none';
+   });
+   const mp=document.getElementById('modalProcess');
+   if(mp && !mp.classList.contains('active')) mp.style.display='none';
+
+   /* Catch duplicated legacy panels whose content is the old "NHẬN ĐƠN ỦI" UI
+      but do not touch V54 modal. */
+   [...document.body.children].forEach(el=>{
+     if(el.id==='v54IronModal'||el.tagName==='SCRIPT'||el.tagName==='STYLE')return;
+     const t=(el.textContent||'').trim();
+     if((t.startsWith('♨️ NHẬN ĐƠN ỦI')||t.startsWith('NHẬN ĐƠN ỦI')) &&
+        (t.includes('Hơi nước')||t.includes('Ủi khô'))){
+       el.style.display='none';
+     }
+   });
+ }
+ new MutationObserver(clean).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+ clean();setTimeout(clean,300);setInterval(clean,1500);
+})();
+</script>
+
 </body>
 </html>
